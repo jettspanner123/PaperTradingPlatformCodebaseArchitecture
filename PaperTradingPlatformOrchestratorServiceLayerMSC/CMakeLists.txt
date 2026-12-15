@@ -33,7 +33,24 @@ add_executable(${PROJECT_NAME} main.${DEFAULT_SOURCE_EXTENSION}
         GlobalValidators/ApplicationHostnameAndPortValidator.h
         GlobalModals/Enumumarators/GlobalValidationStateEnum.h
         GlobalExceptions/ValidationFailedException.h
-        GlobalConstants/ApplicationCoreConstants.h)
+        GlobalConstants/ApplicationCoreConstants.h
+        Features/Authentication/HeaderFiles/AuthenticationControllerHeaderFile.h
+        GlobalHelpers/ValueConversionsHelper.h
+        GlobalServices/ApplicationDatabaseClientService.h
+        GlobalExceptions/DatabaseClientAlreadyExistsException.h
+        GlobalExceptions/DatabaseClientInitialisationFailedException.h
+        GlobalServices/ApplicationLoggerService.h
+        GlobalModals/Enumumarators/ApplicationLoggerLevelsEnum.h
+        GlobalStateStore.h
+        GlobalModals/Enumumarators/GlobalOperationStatusEnum.h
+        Features/HealthCheck/HeaderFiles/HealthCheckControllerHeaderFile.h
+        Features/HealthCheck/HealthCheckController.cpp
+        GlobalModals/APIResponseModal.h
+        GlobalConstants/ApplicationEndpointsConstants.h
+        GlobalHelpers/ApplicationEndpointsHelper.h
+        Features/Authentication/AuthenticationController.cpp
+        Features/Authentication/Validators/AuthenticationLoginRequestValidator.h
+)
 
 # ##############################################################################
 # If you include the drogon source code locally in your project, use this method

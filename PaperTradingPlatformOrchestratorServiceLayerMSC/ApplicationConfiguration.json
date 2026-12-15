@@ -1,0 +1,15 @@
+{
+  "db_clients": [
+    {
+      "name": "default",
+      "rdbms": "postgresql",
+      "host": "127.0.0.1",
+      "port": 5432,
+      "dbname": "PaperTradingPlatformDatabase",
+      "user": "jettspanner123",
+      "passwd": "LoveVanshika@08",
+      "is_fast": false,
+      "number_of_connections": 5
+    }
+  ]
+}

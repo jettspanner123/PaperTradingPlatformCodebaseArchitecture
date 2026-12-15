@@ -1,0 +1,12 @@
+#pragma once
+
+#ifndef PAPERTRADINGPLATFORMORCHESTRATORSERVICELAYERMSC_DATABASECLIENTALREADYEXISTSEXCEPTION_H
+#define PAPERTRADINGPLATFORMORCHESTRATORSERVICELAYERMSC_DATABASECLIENTALREADYEXISTSEXCEPTION_H
+#include <stdexcept>
+
+class DatabaseClientAlreadyExistsException : public std::runtime_error {
+public:
+    explicit DatabaseClientAlreadyExistsException(const std::string& message) : runtime_error(message) {}
+};
+
+#endif //PAPERTRADINGPLATFORMORCHESTRATORSERVICELAYERMSC_DATABASECLIENTALREADYEXISTSEXCEPTION_H

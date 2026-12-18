@@ -37,7 +37,7 @@ namespace ApplicationStartupService {
 
         static void PrintStartupMessage() {
 
-            constexpr auto Reset = "\033[0m";
+            constexpr const char* Reset = "\033[0m";
             constexpr const char* Cyan = "\033[36m";
             constexpr const char* Green = "\033[32m";
             constexpr const char* Magenta = "\033[35m";

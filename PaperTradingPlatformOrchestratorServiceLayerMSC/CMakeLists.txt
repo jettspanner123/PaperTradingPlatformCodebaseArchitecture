@@ -50,6 +50,14 @@ add_executable(${PROJECT_NAME} main.${DEFAULT_SOURCE_EXTENSION}
         GlobalHelpers/ApplicationEndpointsHelper.h
         Features/Authentication/AuthenticationController.cpp
         Features/Authentication/Validators/AuthenticationLoginRequestValidator.h
+        GlobalRepositories/PTPUserEntryRepository.h
+        GlobalRepositories/PTPUserEntryRepository.cc
+        Features/Authentication/AuthenticationService.h
+        Features/Authentication/HeaderFiles/AuthenticationServiceHeaderFile.h
+        GlobalModals/DataTransferObjects/SafeUserDTO.h
+        GlobalServices/JsonWebTokenSErvice.h
+        GlobalConstants/JsonWebTokenConstants.h
+        GlobalHelpers/ENValidatorHelper.h
 )
 
 # ##############################################################################
@@ -59,8 +67,33 @@ add_executable(${PROJECT_NAME} main.${DEFAULT_SOURCE_EXTENSION}
 # target_link_libraries(${PROJECT_NAME} PRIVATE drogon)
 #
 # and comment out the following lines
+list(APPEND CMAKE_PREFIX_PATH "/opt/homebrew/opt/libpq")
 find_package(Drogon CONFIG REQUIRED)
-target_link_libraries(${PROJECT_NAME} PRIVATE Drogon::Drogon)
+find_package(PostgreSQL REQUIRED)
+
+include(FetchContent)
+FetchContent_Declare(
+    jwt-cpp
+    GIT_REPOSITORY https://github.com/Thalhammer/jwt-cpp.git
+    GIT_TAG        v0.7.0
+)
+set(JWT_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(JWT_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
+FetchContent_MakeAvailable(jwt-cpp)
+
+FetchContent_Declare(
+    dotenv
+    GIT_REPOSITORY https://github.com/laserpants/dotenv-cpp.git
+    GIT_TAG        master
+)
+FetchContent_MakeAvailable(dotenv)
+
+target_link_libraries(${PROJECT_NAME} PRIVATE
+    Drogon::Drogon
+    PostgreSQL::PostgreSQL
+    jwt-cpp::jwt-cpp
+)
 
 # ##############################################################################
 
@@ -89,7 +122,8 @@ drogon_create_views(${PROJECT_NAME} ${CMAKE_CURRENT_SOURCE_DIR}/views
 
 target_include_directories(${PROJECT_NAME}
                            PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}
-                                   ${CMAKE_CURRENT_SOURCE_DIR}/models)
+                                   ${CMAKE_CURRENT_SOURCE_DIR}/models
+                                   ${dotenv_SOURCE_DIR}/include)
 target_sources(${PROJECT_NAME}
                PRIVATE
                ${SRC_DIR}

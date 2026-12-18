@@ -2,12 +2,15 @@
 
 #include<drogon/orm/DbClient.h>
 #include<mutex>
-#include<memory>
 #include<string>
-#include <drogon/HttpAppFramework.h>
+#include<drogon/HttpAppFramework.h>
+#include <libpq-fe.h>
+#include <drogon/orm/Mapper.h>
 
+#include "GlobalConstants/ApplicationCoreConstants.h"
 #include "GlobalExceptions/DatabaseClientAlreadyExistsException.h"
 #include "GlobalExceptions/DatabaseClientInitialisationFailedException.h"
+#include "GlobalRepositories/PTPUserEntryRepository.h"
 
 #ifndef PAPERTRADINGPLATFORMORCHESTRATORSERVICELAYERMSC_APPLICATIONDATABASECLIENTSERVICE_H
 #define PAPERTRADINGPLATFORMORCHESTRATORSERVICELAYERMSC_APPLICATIONDATABASECLIENTSERVICE_H
@@ -25,7 +28,7 @@ namespace ApplicationDatabaseClientService {
     public:
         ClassInstance() = delete;
 
-        static void GetStateStore(const std::string& database_client_name = "default") {
+        static DatabaseClientPointerDF GetStateStore(const std::string& database_client_name = "default") {
             std::lock_guard<std::mutex> Lock(DatabaseClientMutex);
 
             if (DatabaseClientPointer) {
@@ -41,12 +44,21 @@ namespace ApplicationDatabaseClientService {
                     "Failed to initialised database client!"
                 );
             }
+            return DatabaseClientPointer;
         }
 
         static bool DoesStateStoreExists() {
             std::lock_guard Lock(DatabaseClientMutex);
             return static_cast<bool>(DatabaseClientPointer);
         }
+
+        static drogon::orm::Mapper<ApplicationDatabaseRepositories::PTPUserEntryRepository> GetUserEntryRepository() {
+            drogon::orm::Mapper<ApplicationDatabaseRepositories::PTPUserEntryRepository> user_entry_repository(
+                GetStateStore()
+            );
+            return user_entry_repository;
+        }
+
     };
 }
 

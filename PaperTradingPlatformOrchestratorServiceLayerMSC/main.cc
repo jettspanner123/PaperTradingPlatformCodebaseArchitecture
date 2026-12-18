@@ -1,4 +1,5 @@
 #include "GlobalConstants/ApplicationCoreConstants.h"
+#include "GlobalHelpers/ENValidatorHelper.h"
 #include "GlobalHelpers/ValueConversionsHelper.h"
 #include "GlobalServices/ApplicationLoggerService.h"
 #include "GlobalServices/ApplicationStartupService.h"
@@ -36,6 +37,7 @@ int main() {
     }
 
 
+    ENValidatorHelper::ClassInstance::Initialize();
     ApplicationStartupService::ClassInstance::PrintStartupMessage();
 
     // Init core application service

@@ -10,7 +10,7 @@ namespace GlobalStateStore {
     class ApplicationStartupRepository {
 
         inline static auto ApplicationConfigurationLoadedResult = GlobalOperationStatusENUM::NONE;
-        inline static auto LoadApplicationConfigurationFile = false;
+        inline static auto LoadApplicationConfigurationFile = true;
     public:
         ApplicationStartupRepository() = delete;
 

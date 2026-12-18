@@ -1,0 +1,13 @@
+{
+  "rdbms": "postgresql",
+  "host": "127.0.0.1",
+  "port": 5432,
+  "dbname": "PaperTradingPlatformDatabase",
+  "schema": "public",
+  "user": "jettspanner123",
+  "password": "LoveVanshika@08",
+  "tables": [],
+  "convert": {
+    "enabled": false
+  }
+}

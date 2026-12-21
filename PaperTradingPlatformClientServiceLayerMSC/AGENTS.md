@@ -23,6 +23,10 @@ npx expo install --fix      # fix incompatible package versions
 
 Run lint and typecheck before declaring any task done.
 
+## Simulator Testing (`mobile-mcp`)
+
+- `@mobilenext/mobile-mcp` is installed in `~/.gemini/config/mcp_config.json` (`mobile-mcp`). Use it to interact with and test the app on the local iOS Simulator or Android Emulator (screenshots, taps, typing, accessibility tree inspection).
+
 ## Navigation & Routing
 
 - Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.

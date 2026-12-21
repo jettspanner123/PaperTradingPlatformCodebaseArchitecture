@@ -93,7 +93,7 @@ export default function App(): React.JSX.Element {
               }}
               className="text-[#111113]"
             >
-              {"Discover.\nTrade.\nAchieve."}
+              {"Learn.\nPractice.\nTrade."}
             </Text>
 
             <Text
@@ -105,7 +105,7 @@ export default function App(): React.JSX.Element {
               }}
               className="mt-5 text-[#222226]"
             >
-              {"Master cryptocurrency trading\non our advanced exchange platform."}
+              {"Practice stock trading risk-free with\nvirtual money and live market prices."}
             </Text>
 
             <Pressable

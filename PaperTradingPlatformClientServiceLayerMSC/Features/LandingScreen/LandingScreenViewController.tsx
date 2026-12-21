@@ -12,6 +12,9 @@ import Animated, {
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Circle, Path } from "react-native-svg";
 import GradientBackgroundView from "../../GlobalComponents/GradientBackgroundView";
+import ApplicationHapticFeedbackService, {
+  ApplicationHapticFeedbackType,
+} from "../../GlobalServices/ApplicationHapticFeedbackService";
 import LandingScreenConstants from "./LandingScreenConstants";
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
@@ -269,7 +272,11 @@ export default function LandingScreenViewController(): React.JSX.Element {
               <Animated.View style={buttonStyle} className="mt-8">
                 <Pressable
                   className="h-[56px] w-full items-center justify-center rounded-full bg-[#2E5CFF] active:opacity-90"
-                  onPress={() => {}}
+                  onPress={() => {
+                    ApplicationHapticFeedbackService.Current.Haptic(
+                      ApplicationHapticFeedbackType.LIGHT
+                    );
+                  }}
                 >
                   <Text
                     style={{ fontFamily: "Inter_400Regular" }}

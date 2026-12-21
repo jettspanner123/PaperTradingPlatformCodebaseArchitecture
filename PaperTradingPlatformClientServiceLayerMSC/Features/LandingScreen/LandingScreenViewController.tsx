@@ -39,28 +39,28 @@ export default function LandingScreenViewController(): React.JSX.Element {
   useEffect(() => {
     if (reducedMotion) return;
 
-    // 1. Chart path draws 0 -> full in 650ms, arrowhead completes at the tip
-    curveProgress.set(withTiming(1, { duration: 650, easing: EASE_OUT }));
+    // 1. Chart path draws 0 -> full in 950ms, arrowhead completes at the tip
+    curveProgress.set(withTiming(1, { duration: 950, easing: EASE_OUT }));
     arrowProgress.set(
-      withDelay(510, withTiming(1, { duration: 150, easing: EASE_OUT }))
+      withDelay(760, withTiming(1, { duration: 200, easing: EASE_OUT }))
     );
 
     // 2. Just after path completes, nodes and percentage pills scale 0 -> 1
     node1Scale.set(
-      withDelay(650, withSpring(1, { duration: 280, dampingRatio: 0.72 }))
+      withDelay(950, withSpring(1, { duration: 360, dampingRatio: 0.78 }))
     );
     node2Scale.set(
-      withDelay(740, withSpring(1, { duration: 280, dampingRatio: 0.72 }))
+      withDelay(1080, withSpring(1, { duration: 360, dampingRatio: 0.78 }))
     );
 
     // 3. In parallel, 3 heading words + description slide in from off-screen left
-    word1X.set(withTiming(0, { duration: 420, easing: EASE_OUT }));
-    word2X.set(withDelay(80, withTiming(0, { duration: 420, easing: EASE_OUT })));
-    word3X.set(withDelay(160, withTiming(0, { duration: 420, easing: EASE_OUT })));
-    descX.set(withDelay(240, withTiming(0, { duration: 420, easing: EASE_OUT })));
+    word1X.set(withTiming(0, { duration: 600, easing: EASE_OUT }));
+    word2X.set(withDelay(120, withTiming(0, { duration: 600, easing: EASE_OUT })));
+    word3X.set(withDelay(240, withTiming(0, { duration: 600, easing: EASE_OUT })));
+    descX.set(withDelay(360, withTiming(0, { duration: 600, easing: EASE_OUT })));
 
     // 4. Bottom CTA button slides up from off-screen bottom
-    buttonY.set(withDelay(120, withTiming(0, { duration: 480, easing: EASE_OUT })));
+    buttonY.set(withDelay(180, withTiming(0, { duration: 650, easing: EASE_OUT })));
   }, [
     reducedMotion,
     curveProgress,

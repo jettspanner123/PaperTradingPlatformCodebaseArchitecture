@@ -33,13 +33,14 @@ export default function GradientBackgroundView({
           style={{ position: "absolute", inset: 0 }}
         >
           <Defs>
-            {/* 1. Purely vertical black -> navy -> royal blue -> light base (0% -> 58% height) */}
-            <SvgLinearGradient id="blueBody" x1="0" y1="0" x2="0" y2="0.58">
+            {/* 1. Purely vertical black -> midnight navy -> royal blue -> light base (0% -> 60% height) */}
+            <SvgLinearGradient id="blueBody" x1="0" y1="0" x2="0" y2="0.60">
               <Stop offset="0%" stopColor="#020203" stopOpacity="1" />
-              <Stop offset="24%" stopColor="#040A1E" stopOpacity="1" />
-              <Stop offset="48%" stopColor="#0E256E" stopOpacity="1" />
-              <Stop offset="70%" stopColor="#3566F2" stopOpacity="0.92" />
-              <Stop offset="88%" stopColor="#B8CEFC" stopOpacity="0.45" />
+              <Stop offset="18%" stopColor="#040818" stopOpacity="1" />
+              <Stop offset="34%" stopColor="#091848" stopOpacity="1" />
+              <Stop offset="50%" stopColor="#14328A" stopOpacity="1" />
+              <Stop offset="68%" stopColor="#3162F0" stopOpacity="0.92" />
+              <Stop offset="86%" stopColor="#B2CAFE" stopOpacity="0.45" />
               <Stop offset="100%" stopColor="#F2F2F4" stopOpacity="0" />
             </SvgLinearGradient>
 
@@ -73,12 +74,13 @@ export default function GradientBackgroundView({
               <Stop offset="100%" stopColor="#F2F2F4" stopOpacity="0" />
             </RadialGradient>
 
-            {/* 4. Pure black top cap across full width (0% -> 26%) */}
-            <SvgLinearGradient id="topBlackCap" x1="0" y1="0" x2="0" y2="0.28">
+            {/* 4. Extended, silky black-to-navy top transition across full width (0% -> 40%) */}
+            <SvgLinearGradient id="topBlackCap" x1="0" y1="0" x2="0" y2="0.40">
               <Stop offset="0%" stopColor="#020203" stopOpacity="1" />
-              <Stop offset="46%" stopColor="#020307" stopOpacity="0.95" />
-              <Stop offset="78%" stopColor="#040A1E" stopOpacity="0.55" />
-              <Stop offset="100%" stopColor="#081542" stopOpacity="0" />
+              <Stop offset="25%" stopColor="#020306" stopOpacity="0.92" />
+              <Stop offset="55%" stopColor="#04091B" stopOpacity="0.62" />
+              <Stop offset="80%" stopColor="#071236" stopOpacity="0.24" />
+              <Stop offset="100%" stopColor="#0B1C54" stopOpacity="0" />
             </SvgLinearGradient>
 
             {/* 5. Clean vertical bottom fade into #F2F2F4 (50% -> 62%) */}

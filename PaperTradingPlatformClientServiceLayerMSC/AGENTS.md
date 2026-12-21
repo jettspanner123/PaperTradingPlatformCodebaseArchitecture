@@ -27,6 +27,11 @@ Run lint and typecheck before declaring any task done.
 
 - `@mobilenext/mobile-mcp` is installed in `~/.gemini/config/mcp_config.json` (`mobile-mcp`). Use it to interact with and test the app on the local iOS Simulator or Android Emulator (screenshots, taps, typing, accessibility tree inspection).
 
+## Git Commits
+
+- Automatically commit changes using git after writing or updating any code.
+- Commit message format: `<Verb>: <Whatever you did>` (e.g., `Added: Gradient File`) or `<Verb1> && <Verb2>: <Item 1> | <Item 2>` (e.g., `Added && Updated: Constant File | Gradient File`).
+
 ## Navigation & Routing
 
 - Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.

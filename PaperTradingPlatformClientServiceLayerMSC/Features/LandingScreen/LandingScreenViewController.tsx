@@ -1,7 +1,6 @@
 import React, { useEffect } from "react";
 import { Pressable, Text, useWindowDimensions, View } from "react-native";
 import Animated, {
-  Easing,
   useAnimatedProps,
   useAnimatedStyle,
   useReducedMotion,
@@ -13,13 +12,14 @@ import Animated, {
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Circle, Path } from "react-native-svg";
 import GradientBackgroundView from "../../GlobalComponents/GradientBackgroundView";
+import LandingScreenConstants from "./LandingScreenConstants";
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
-const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
-const CURVE_LENGTH = 620;
-const ARROW_LENGTH = 55;
+const { EASE_OUT, CURVE_LENGTH, ARROW_LENGTH } = LandingScreenConstants;
+
+
 
 export default function LandingScreenViewController(): React.JSX.Element {
   const { width, height } = useWindowDimensions();

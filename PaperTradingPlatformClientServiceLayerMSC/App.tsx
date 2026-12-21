@@ -3,9 +3,23 @@ import React from "react";
 import { Pressable, Text, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Circle, Path } from "react-native-svg";
+import {
+  Inter_400Regular,
+  Inter_500Medium,
+  useFonts,
+} from "@expo-google-fonts/inter";
 import GradientBackgroundView from "./GlobalComponents/GradientBackgroundView";
 
 export default function App(): React.JSX.Element {
+  const [fontsLoaded] = useFonts({
+    Inter_400Regular,
+    Inter_500Medium,
+  });
+
+  if (!fontsLoaded) {
+    return <GradientBackgroundView />;
+  }
+
   return (
     <SafeAreaProvider>
       <GradientBackgroundView>
@@ -49,26 +63,48 @@ export default function App(): React.JSX.Element {
 
             {/* +3.28% pill */}
             <View className="absolute left-[21%] top-[14%] rounded-full bg-[#2C5BF5] px-3.5 py-1.5">
-              <Text className="text-[13px] font-medium text-white tracking-tight">
+              <Text
+                style={{ fontFamily: "Inter_500Medium" }}
+                className="text-[13px] text-white tracking-tight"
+              >
                 +3.28%
               </Text>
             </View>
 
             {/* +12.76% pill */}
             <View className="absolute right-[10%] top-[61%] rounded-full bg-[#2C5BF5] px-3.5 py-1.5">
-              <Text className="text-[13px] font-medium text-white tracking-tight">
+              <Text
+                style={{ fontFamily: "Inter_500Medium" }}
+                className="text-[13px] text-white tracking-tight"
+              >
                 +12.76%
               </Text>
             </View>
           </View>
 
           {/* Bottom headline, subtitle, and Next CTA */}
-          <View className="px-7 pb-4">
-            <Text className="text-[62px] font-medium leading-[66px] tracking-[-1.6px] text-[#111113]">
+          <View className="px-6 pb-3">
+            <Text
+              style={{
+                fontFamily: "Inter_500Medium",
+                fontSize: 70,
+                lineHeight: 74,
+                letterSpacing: -2.0,
+              }}
+              className="text-[#111113]"
+            >
               {"Discover.\nTrade.\nAchieve."}
             </Text>
 
-            <Text className="mt-6 text-[17px] font-normal leading-[24px] text-[#222226]">
+            <Text
+              style={{
+                fontFamily: "Inter_400Regular",
+                fontSize: 16.5,
+                lineHeight: 24,
+                letterSpacing: -0.2,
+              }}
+              className="mt-5 text-[#222226]"
+            >
               {"Master cryptocurrency trading\non our advanced exchange platform."}
             </Text>
 
@@ -76,7 +112,12 @@ export default function App(): React.JSX.Element {
               className="mt-8 h-[56px] w-full items-center justify-center rounded-full bg-[#2E5CFF] active:opacity-90"
               onPress={() => {}}
             >
-              <Text className="text-[17px] font-medium text-white">Next</Text>
+              <Text
+                style={{ fontFamily: "Inter_400Regular" }}
+                className="text-[17px] text-white"
+              >
+                Next
+              </Text>
             </Pressable>
           </View>
         </SafeAreaView>

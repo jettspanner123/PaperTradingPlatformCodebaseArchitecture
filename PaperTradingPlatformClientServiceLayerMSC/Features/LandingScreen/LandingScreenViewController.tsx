@@ -42,18 +42,20 @@ export default function LandingScreenViewController(): React.JSX.Element {
   useEffect(() => {
     if (reducedMotion) return;
 
-    // 1. Chart path draws 0 -> full in 950ms, arrowhead completes at the tip
-    curveProgress.set(withTiming(1, { duration: 950, easing: EASE_OUT }));
+    // 1. Chart path draws 0 -> full in 950ms (slightly delayed), arrowhead completes at the tip
+    curveProgress.set(
+      withDelay(250, withTiming(1, { duration: 950, easing: EASE_OUT }))
+    );
     arrowProgress.set(
-      withDelay(760, withTiming(1, { duration: 200, easing: EASE_OUT }))
+      withDelay(1010, withTiming(1, { duration: 200, easing: EASE_OUT }))
     );
 
     // 2. Just after path completes, nodes and percentage pills scale 0 -> 1
     node1Scale.set(
-      withDelay(950, withSpring(1, { duration: 360, dampingRatio: 0.78 }))
+      withDelay(1200, withSpring(1, { duration: 360, dampingRatio: 0.78 }))
     );
     node2Scale.set(
-      withDelay(1080, withSpring(1, { duration: 360, dampingRatio: 0.78 }))
+      withDelay(1330, withSpring(1, { duration: 360, dampingRatio: 0.78 }))
     );
 
     // 3. In parallel, 3 heading words + description slide in from off-screen left

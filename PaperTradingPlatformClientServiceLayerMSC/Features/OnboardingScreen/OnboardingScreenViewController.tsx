@@ -1,19 +1,22 @@
 import React from "react";
+import { View } from "react-native";
 import OnboardingScreenOptions from "./OnboardingScreenOptions";
-import {View} from "react-native";
 import OnboardingScreenHelper from "./OnboardingScreenHelper";
 
-
 export default function OnboardingScreenViewController(): React.JSX.Element {
+  const [currentScreenState, setCurrentScreenState] =
+    React.useState<OnboardingScreenOptions>(OnboardingScreenOptions.WELCOME);
 
-    const [currentScreenState, setCurrentScreenState] = React.useState<OnboardingScreenOptions>(OnboardingScreenOptions.WELCOME);
-    const currentScreen = OnboardingScreenHelper.Current.GetScreenForValue(currentScreenState);
+  const handleNext = (): void => {
+    if (currentScreenState === OnboardingScreenOptions.WELCOME) {
+      setCurrentScreenState(OnboardingScreenOptions.LIVE_MARKET);
+    }
+  };
 
-    return (
-        <React.Fragment>
-            <View className={"flex-1 bg-red-300"}>
-                {currentScreen}
-            </View>
-        </React.Fragment>
-    )
+  const currentScreen = OnboardingScreenHelper.Current.GetScreenForValue(
+    currentScreenState,
+    handleNext
+  );
+
+  return <View className="flex-1 bg-black">{currentScreen}</View>;
 }

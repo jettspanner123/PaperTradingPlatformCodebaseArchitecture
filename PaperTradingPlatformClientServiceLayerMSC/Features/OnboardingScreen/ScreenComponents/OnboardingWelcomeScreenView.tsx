@@ -207,7 +207,13 @@ function PromptCard({ variant }: { variant: CardVariant }): React.JSX.Element {
   );
 }
 
-export default function OnboardingWelcomeScreenView(): React.JSX.Element {
+export interface OnboardingWelcomeScreenViewProps {
+  onNext?: () => void;
+}
+
+export default function OnboardingWelcomeScreenView({
+  onNext,
+}: OnboardingWelcomeScreenViewProps): React.JSX.Element {
   return (
     <SafeAreaProvider>
       <View className="flex-1 bg-black">
@@ -278,6 +284,7 @@ export default function OnboardingWelcomeScreenView(): React.JSX.Element {
                 ApplicationHapticFeedbackService.Current.Haptic(
                   ApplicationHapticFeedbackType.LIGHT
                 );
+                onNext?.();
               }}
             >
               <Text

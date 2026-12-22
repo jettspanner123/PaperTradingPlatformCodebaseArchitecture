@@ -1,6 +1,6 @@
-
 enum OnboardingScreenOptions {
-    WELCOME,
+  WELCOME,
+  LIVE_MARKET,
 }
 
 export default OnboardingScreenOptions;

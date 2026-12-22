@@ -1,30 +1,29 @@
 import React from "react";
+import { View, Text } from "react-native";
 import OnboardingScreenOptions from "./OnboardingScreenOptions";
 import OnboardingWelcomeScreenView from "./ScreenComponents/OnboardingWelcomeScreenView";
-import { View, Text } from "react-native";
+import OnboardingLiveMarketScreenView from "./ScreenComponents/OnboardingLiveMarketScreenView";
 
 export default class OnboardingScreenHelper {
+  public static Current = new OnboardingScreenHelper();
 
-    public static Current = new OnboardingScreenHelper();
+  private constructor() {}
 
-    private constructor() {
+  public GetScreenForValue(
+    state: OnboardingScreenOptions,
+    onNext?: () => void
+  ): React.JSX.Element {
+    switch (state) {
+      case OnboardingScreenOptions.WELCOME:
+        return <OnboardingWelcomeScreenView onNext={onNext} />;
+      case OnboardingScreenOptions.LIVE_MARKET:
+        return <OnboardingLiveMarketScreenView onNext={onNext} />;
+      default:
+        return (
+          <View className="flex-1 items-center justify-center bg-black">
+            <Text className="text-white">Invalid onboarding screen state</Text>
+          </View>
+        );
     }
-
-    public GetScreenForValue(state: OnboardingScreenOptions): React.JSX.Element {
-        switch (state) {
-            case OnboardingScreenOptions.WELCOME:
-                return <OnboardingWelcomeScreenView />
-            default:
-                return (
-                    <React.Fragment>
-                        <View>
-                            <Text>
-                                How the fuck did you even get here?
-                            </Text>
-                        </View>
-                    </React.Fragment>
-                )
-        }
-    }
-
+  }
 }

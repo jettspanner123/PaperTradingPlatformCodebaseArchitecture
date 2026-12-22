@@ -260,6 +260,18 @@ export default function OnboardingWelcomeScreenView(): React.JSX.Element {
               {"Learn real trading.\nZero real risk."}
             </Text>
 
+            <Text
+              style={{
+                fontFamily: "Inter_400Regular",
+                fontSize: 16.5,
+                lineHeight: 24,
+                letterSpacing: -0.2,
+              }}
+              className="mt-5 text-[#A1A1AA]"
+            >
+              {"Explore real Indian market moves and\nbuild confidence with ₹1,00,000 virtual cash."}
+            </Text>
+
             <Pressable
               className="mt-8 h-[56px] w-full items-center justify-center rounded-full bg-white active:opacity-90"
               onPress={() => {

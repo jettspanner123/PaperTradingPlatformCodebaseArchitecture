@@ -21,14 +21,14 @@ interface NavTabItem {
   label: string;
 }
 
-const NAV_TABS: NavTabItem[] = [
+const MAIN_NAV_TABS: NavTabItem[] = [
   { option: HomeScreenNavigationBarOptions.STOCKS, label: "Stocks" },
   { option: HomeScreenNavigationBarOptions.PORTFOLIO, label: "Portfolio" },
   { option: HomeScreenNavigationBarOptions.SETTINGS, label: "Settings" },
-  { option: HomeScreenNavigationBarOptions.GENIE, label: "Genie" },
 ];
 
 const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
+const BAR_HEIGHT = 70;
 const BAR_PADDING = 5;
 
 function TabIcon({
@@ -80,13 +80,7 @@ function TabIcon({
     case HomeScreenNavigationBarOptions.SETTINGS:
       return (
         <Svg width={23} height={23} viewBox="0 0 24 24" fill="none">
-          <Circle
-            cx={12}
-            cy={12}
-            r={3}
-            stroke={color}
-            strokeWidth={1.8}
-          />
+          <Circle cx={12} cy={12} r={3} stroke={color} strokeWidth={1.8} />
           <Path
             d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"
             stroke={color}
@@ -122,26 +116,48 @@ export default function HomeScreenNavigationBarViewComponent(): React.JSX.Elemen
     HomeScreenNavigationBarStateStore();
 
   const [barWidth, setBarWidth] = useState(0);
-  const activeIndex = Math.max(
-    0,
-    NAV_TABS.findIndex((t) => t.option === CurrentSelectedScreen)
+  const isGenieActive =
+    CurrentSelectedScreen === HomeScreenNavigationBarOptions.GENIE;
+  const activeMainIndex = MAIN_NAV_TABS.findIndex(
+    (t) => t.option === CurrentSelectedScreen
   );
   const tabWidth =
-    barWidth > 0 ? (barWidth - BAR_PADDING * 2) / NAV_TABS.length : 0;
+    barWidth > 0 ? (barWidth - BAR_PADDING * 2) / MAIN_NAV_TABS.length : 0;
 
   const indicatorX = useSharedValue(0);
+  const indicatorOpacity = useSharedValue(isGenieActive ? 0 : 1);
 
   useEffect(() => {
-    if (tabWidth <= 0) return;
-    const targetX = activeIndex * tabWidth;
-    indicatorX.set(
-      reducedMotion
-        ? targetX
-        : withTiming(targetX, { duration: 240, easing: EASE_OUT })
+    if (isGenieActive) {
+      indicatorOpacity.set(
+        reducedMotion ? 0 : withTiming(0, { duration: 180, easing: EASE_OUT })
+      );
+      return;
+    }
+
+    indicatorOpacity.set(
+      reducedMotion ? 1 : withTiming(1, { duration: 180, easing: EASE_OUT })
     );
-  }, [activeIndex, tabWidth, reducedMotion, indicatorX]);
+
+    if (tabWidth > 0 && activeMainIndex >= 0) {
+      const targetX = activeMainIndex * tabWidth;
+      indicatorX.set(
+        reducedMotion
+          ? targetX
+          : withTiming(targetX, { duration: 240, easing: EASE_OUT })
+      );
+    }
+  }, [
+    isGenieActive,
+    activeMainIndex,
+    tabWidth,
+    reducedMotion,
+    indicatorX,
+    indicatorOpacity,
+  ]);
 
   const indicatorStyle = useAnimatedStyle(() => ({
+    opacity: indicatorOpacity.get(),
     transform: [{ translateX: indicatorX.get() }],
   }));
 
@@ -151,6 +167,8 @@ export default function HomeScreenNavigationBarViewComponent(): React.JSX.Elemen
       setBarWidth(measuredWidth);
     }
   };
+
+  const genieTintColor = isGenieActive ? "#111113" : "rgba(255, 255, 255, 0.72)";
 
   return (
     <>
@@ -168,79 +186,133 @@ export default function HomeScreenNavigationBarViewComponent(): React.JSX.Elemen
         }}
       />
 
-      {/* Floating dark pill navigation bar */}
+      {/* Row holding main 3-tab floating pill + separate floating Genie circle */}
       <View
-        onLayout={handleLayout}
         style={{
           position: "absolute",
           left: 15,
           right: 15,
           bottom: insets.bottom + 5,
-          height: 70,
-          padding: BAR_PADDING,
-          borderRadius: 999,
-          backgroundColor: "#18181B",
-          borderWidth: 1,
-          borderColor: "rgba(255, 255, 255, 0.14)",
-          shadowColor: "#000000",
-          shadowOffset: { width: 0, height: 10 },
-          shadowOpacity: 0.35,
-          shadowRadius: 18,
-          elevation: 10,
+          height: BAR_HEIGHT,
         }}
-        className="flex-row items-center"
+        className="flex-row items-center gap-3"
       >
-        {/* Sliding white active pill */}
-        {tabWidth > 0 && (
-          <Animated.View
-            pointerEvents="none"
-            style={[
-              {
-                position: "absolute",
-                left: BAR_PADDING,
-                top: BAR_PADDING,
-                bottom: BAR_PADDING,
-                width: tabWidth,
-                borderRadius: 999,
-                backgroundColor: "#FFFFFF",
-              },
-              indicatorStyle,
-            ]}
-          />
-        )}
+        {/* Main 3-tab floating pill */}
+        <View
+          onLayout={handleLayout}
+          style={{
+            height: BAR_HEIGHT,
+            padding: BAR_PADDING,
+            borderRadius: 999,
+            backgroundColor: "#18181B",
+            borderWidth: 1,
+            borderColor: "rgba(255, 255, 255, 0.14)",
+            shadowColor: "#000000",
+            shadowOffset: { width: 0, height: 10 },
+            shadowOpacity: 0.35,
+            shadowRadius: 18,
+            elevation: 10,
+          }}
+          className="flex-1 flex-row items-center"
+        >
+          {/* Sliding white active pill */}
+          {tabWidth > 0 && (
+            <Animated.View
+              pointerEvents="none"
+              style={[
+                {
+                  position: "absolute",
+                  left: BAR_PADDING,
+                  top: BAR_PADDING,
+                  bottom: BAR_PADDING,
+                  width: tabWidth,
+                  borderRadius: 999,
+                  backgroundColor: "#FFFFFF",
+                },
+                indicatorStyle,
+              ]}
+            />
+          )}
 
-        {NAV_TABS.map((tab) => {
-          const isActive = tab.option === CurrentSelectedScreen;
-          const tintColor = isActive ? "#111113" : "rgba(255, 255, 255, 0.62)";
+          {MAIN_NAV_TABS.map((tab) => {
+            const isActive = tab.option === CurrentSelectedScreen;
+            const tintColor = isActive
+              ? "#111113"
+              : "rgba(255, 255, 255, 0.62)";
 
-          return (
-            <Pressable
-              key={tab.option}
-              className="h-full flex-1 items-center justify-center gap-1 active:opacity-80"
-              onPress={() => {
-                if (!isActive) {
-                  ApplicationHapticFeedbackService.Current.Haptic(
-                    ApplicationHapticFeedbackType.SELECTION
-                  );
-                  SetCurrentSelectedScreen(tab.option);
-                }
-              }}
-            >
-              <TabIcon option={tab.option} color={tintColor} />
-              <Text
-                style={{
-                  fontFamily: isActive
-                    ? "Inter_500Medium"
-                    : "Inter_400Regular",
-                  color: tintColor,
+            return (
+              <Pressable
+                key={tab.option}
+                className="h-full flex-1 items-center justify-center gap-1 active:opacity-80"
+                onPress={() => {
+                  if (!isActive) {
+                    ApplicationHapticFeedbackService.Current.Haptic(
+                      ApplicationHapticFeedbackType.SELECTION
+                    );
+                    SetCurrentSelectedScreen(tab.option);
+                  }
                 }}
-                className="text-[12.5px] tracking-tight"
               >
-                {tab.label}
-              </Text>
-            </Pressable>
-          );
-        })}
+                <TabIcon option={tab.option} color={tintColor} />
+                <Text
+                  style={{
+                    fontFamily: isActive
+                      ? "Inter_500Medium"
+                      : "Inter_400Regular",
+                    color: tintColor,
+                  }}
+                  className="text-[12.5px] tracking-tight"
+                >
+                  {tab.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+
+        {/* Separate floating Genie circle (same height as navbar) */}
+        <Pressable
+          style={{
+            width: BAR_HEIGHT,
+            height: BAR_HEIGHT,
+            borderRadius: 999,
+            backgroundColor: isGenieActive ? "#FFFFFF" : "#18181B",
+            borderWidth: 1,
+            borderColor: isGenieActive
+              ? "rgba(255, 255, 255, 0.9)"
+              : "rgba(255, 255, 255, 0.14)",
+            shadowColor: "#000000",
+            shadowOffset: { width: 0, height: 10 },
+            shadowOpacity: 0.35,
+            shadowRadius: 18,
+            elevation: 10,
+          }}
+          className="items-center justify-center gap-1 active:opacity-80"
+          onPress={() => {
+            if (!isGenieActive) {
+              ApplicationHapticFeedbackService.Current.Haptic(
+                ApplicationHapticFeedbackType.SELECTION
+              );
+              SetCurrentSelectedScreen(HomeScreenNavigationBarOptions.GENIE);
+            }
+          }}
+        >
+          <TabIcon
+            option={HomeScreenNavigationBarOptions.GENIE}
+            color={genieTintColor}
+          />
+          <Text
+            style={{
+              fontFamily: isGenieActive
+                ? "Inter_500Medium"
+                : "Inter_400Regular",
+              color: genieTintColor,
+            }}
+            className="text-[12px] tracking-tight"
+          >
+            Genie
+          </Text>
+        </Pressable>
       </View>
     </>
   );

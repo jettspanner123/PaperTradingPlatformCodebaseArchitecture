@@ -137,10 +137,10 @@ export default function HomeScreenNavigationBarViewComponent(): React.JSX.Elemen
 
     if (isGenieActive) {
       indicatorScale.set(
-        reducedMotion ? 0 : withTiming(0, { duration: 220, easing: EASE_OUT })
+        reducedMotion ? 0 : withTiming(0, { duration: 300, easing: EASE_OUT })
       );
       genieScale.set(
-        reducedMotion ? 1 : withTiming(1, { duration: 220, easing: EASE_OUT })
+        reducedMotion ? 1 : withTiming(1, { duration: 300, easing: EASE_OUT })
       );
       return;
     }
@@ -152,10 +152,10 @@ export default function HomeScreenNavigationBarViewComponent(): React.JSX.Elemen
         indicatorX.set(targetX);
         swellProgress.set(1);
         indicatorScale.set(
-          reducedMotion ? 1 : withTiming(1, { duration: 220, easing: EASE_OUT })
+          reducedMotion ? 1 : withTiming(1, { duration: 300, easing: EASE_OUT })
         );
         genieScale.set(
-          reducedMotion ? 0 : withTiming(0, { duration: 220, easing: EASE_OUT })
+          reducedMotion ? 0 : withTiming(0, { duration: 300, easing: EASE_OUT })
         );
       } else {
         indicatorScale.set(1);
@@ -165,9 +165,9 @@ export default function HomeScreenNavigationBarViewComponent(): React.JSX.Elemen
           swellProgress.set(1);
         } else {
           // Simultaneously slide X and swell outside navbar bounds (1 -> 1.18 -> 1)
-          indicatorX.set(withTiming(targetX, { duration: 280, easing: EASE_OUT }));
+          indicatorX.set(withTiming(targetX, { duration: 420, easing: EASE_OUT }));
           swellProgress.set(0);
-          swellProgress.set(withTiming(1, { duration: 280, easing: EASE_OUT }));
+          swellProgress.set(withTiming(1, { duration: 420, easing: EASE_OUT }));
         }
       }
     }

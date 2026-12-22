@@ -207,7 +207,7 @@ export default function OnboardingVirtualCapitalScreenView({
     const y = scrollY.get();
     const translateY = reducedMotion
       ? 0
-      : interpolate(y, [0, 560], [0, -160], Extrapolation.CLAMP);
+      : interpolate(y, [0, 520], [0, -360], Extrapolation.CLAMP);
     const scale = reducedMotion
       ? 1
       : interpolate(y, [-120, 0], [1.08, 1], Extrapolation.CLAMP);
@@ -220,7 +220,7 @@ export default function OnboardingVirtualCapitalScreenView({
 
   return (
     <View className="flex-1 bg-[#F2F2F4]">
-      {/* Scroll-reactive parallax GradientBackgroundView */}
+      {/* Scroll-reactive parallax GradientBackgroundView (red variant) */}
       <Animated.View
         pointerEvents="none"
         style={[
@@ -229,12 +229,12 @@ export default function OnboardingVirtualCapitalScreenView({
             top: 0,
             left: 0,
             right: 0,
-            height: height + 180,
+            height: height + 380,
           },
           gradientParallaxStyle,
         ]}
       >
-        <GradientBackgroundView />
+        <GradientBackgroundView accentVariant="red" />
       </Animated.View>
 
       <Animated.ScrollView

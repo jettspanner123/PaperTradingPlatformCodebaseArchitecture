@@ -279,7 +279,15 @@ export default function OnboardingVirtualCapitalScreenView({
         className="flex-row items-center gap-3"
       >
         <Pressable
-          style={{ width: 56, height: 56 }}
+          style={{
+            width: 56,
+            height: 56,
+            shadowColor: "#000000",
+            shadowOffset: { width: 0, height: 8 },
+            shadowOpacity: 0.24,
+            shadowRadius: 16,
+            elevation: 8,
+          }}
           className="items-center justify-center rounded-full border border-white/15 bg-[#18181B] active:opacity-80"
           onPress={() => {
             ApplicationHapticFeedbackService.Current.Haptic(
@@ -300,8 +308,15 @@ export default function OnboardingVirtualCapitalScreenView({
         </Pressable>
 
         <Pressable
-          style={{ height: 56 }}
-          className="flex-1 items-center justify-center rounded-full bg-white active:opacity-90"
+          style={{
+            height: 56,
+            shadowColor: "#1E40AF",
+            shadowOffset: { width: 0, height: 8 },
+            shadowOpacity: 0.3,
+            shadowRadius: 16,
+            elevation: 8,
+          }}
+          className="flex-1 items-center justify-center rounded-full bg-[#2E5CFF] active:opacity-90"
           onPress={() => {
             ApplicationHapticFeedbackService.Current.Haptic(
               ApplicationHapticFeedbackType.LIGHT
@@ -310,8 +325,8 @@ export default function OnboardingVirtualCapitalScreenView({
           }}
         >
           <Text
-            style={{ fontFamily: "Inter_400Regular" }}
-            className="text-[17px] text-black"
+            style={{ fontFamily: "Inter_500Medium" }}
+            className="text-[17px] text-white"
           >
             Continue with Free
           </Text>

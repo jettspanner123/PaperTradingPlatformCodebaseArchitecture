@@ -265,20 +265,6 @@ export default function OnboardingVirtualCapitalScreenView({
         </View>
       </ScrollView>
 
-      {/* Subtle bottom gradient + floating action bar */}
-      <LinearGradient
-        pointerEvents="none"
-        colors={["rgba(0, 0, 0, 0)", "rgba(0, 0, 0, 0.86)", "#000000"]}
-        locations={[0, 0.45, 1]}
-        style={{
-          position: "absolute",
-          left: 0,
-          right: 0,
-          bottom: 0,
-          height: insets.bottom + 96,
-        }}
-      />
-
       <Animated.View
         style={[
           {

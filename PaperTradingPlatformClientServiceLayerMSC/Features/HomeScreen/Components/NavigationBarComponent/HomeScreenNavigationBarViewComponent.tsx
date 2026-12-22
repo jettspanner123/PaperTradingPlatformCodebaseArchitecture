@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { LayoutChangeEvent, Pressable, Text, View } from "react-native";
 import Animated, {
   Easing,
+  interpolate,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
@@ -127,6 +128,7 @@ export default function HomeScreenNavigationBarViewComponent(): React.JSX.Elemen
 
   const indicatorX = useSharedValue(0);
   const indicatorScale = useSharedValue(isGenieActive ? 0 : 1);
+  const swellProgress = useSharedValue(1);
   const genieScale = useSharedValue(isGenieActive ? 1 : 0);
 
   useEffect(() => {
@@ -148,6 +150,7 @@ export default function HomeScreenNavigationBarViewComponent(): React.JSX.Elemen
       if (cameFromGenie) {
         // Snap X to target tab and scale both pills simultaneously
         indicatorX.set(targetX);
+        swellProgress.set(1);
         indicatorScale.set(
           reducedMotion ? 1 : withTiming(1, { duration: 220, easing: EASE_OUT })
         );
@@ -157,11 +160,15 @@ export default function HomeScreenNavigationBarViewComponent(): React.JSX.Elemen
       } else {
         indicatorScale.set(1);
         genieScale.set(0);
-        indicatorX.set(
-          reducedMotion
-            ? targetX
-            : withTiming(targetX, { duration: 240, easing: EASE_OUT })
-        );
+        if (reducedMotion) {
+          indicatorX.set(targetX);
+          swellProgress.set(1);
+        } else {
+          // Simultaneously slide X and swell outside navbar bounds (1 -> 1.18 -> 1)
+          indicatorX.set(withTiming(targetX, { duration: 280, easing: EASE_OUT }));
+          swellProgress.set(0);
+          swellProgress.set(withTiming(1, { duration: 280, easing: EASE_OUT }));
+        }
       }
     }
   }, [
@@ -171,15 +178,23 @@ export default function HomeScreenNavigationBarViewComponent(): React.JSX.Elemen
     reducedMotion,
     indicatorX,
     indicatorScale,
+    swellProgress,
     genieScale,
   ]);
 
-  const indicatorStyle = useAnimatedStyle(() => ({
-    transform: [
-      { translateX: indicatorX.get() },
-      { scale: indicatorScale.get() },
-    ],
-  }));
+  const indicatorStyle = useAnimatedStyle(() => {
+    const swellScale = interpolate(
+      swellProgress.get(),
+      [0, 0.5, 1],
+      [1, 1.18, 1]
+    );
+    return {
+      transform: [
+        { translateX: indicatorX.get() },
+        { scale: indicatorScale.get() * swellScale },
+      ],
+    };
+  });
 
   const genieIndicatorStyle = useAnimatedStyle(() => ({
     transform: [{ scale: genieScale.get() }],
@@ -269,6 +284,7 @@ export default function HomeScreenNavigationBarViewComponent(): React.JSX.Elemen
             return (
               <Pressable
                 key={tab.option}
+                style={{ zIndex: 2 }}
                 className="h-full flex-1 items-center justify-center gap-1 active:opacity-80"
                 onPress={() => {
                   if (!isActive) {

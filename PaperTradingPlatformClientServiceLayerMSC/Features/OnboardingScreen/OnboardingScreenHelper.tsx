@@ -61,7 +61,6 @@ export default class OnboardingScreenHelper {
             <OnboardingVirtualCapitalScreenView
               isExiting={callbacks?.isExiting}
               onExitComplete={callbacks?.onExitComplete}
-              onPrevious={callbacks?.onPrevious}
               onSkip={callbacks?.onSkip}
               onSelectPlan={callbacks?.onSelectPlan}
             />

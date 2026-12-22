@@ -29,6 +29,7 @@ export default function OnboardingScreenViewController(): React.JSX.Element {
   const headingX = useSharedValue(reducedMotion ? 0 : -width);
   const descX = useSharedValue(reducedMotion ? 0 : -width);
   const buttonY = useSharedValue(reducedMotion ? 0 : height);
+  const fullScreenExitDriver = useSharedValue(0);
 
   useEffect(() => {
     if (currentScreenState === OnboardingScreenOptions.VIRTUAL_CAPITAL) {
@@ -68,10 +69,7 @@ export default function OnboardingScreenViewController(): React.JSX.Element {
   const transitionTo = (target: OnboardingScreenOptions): void => {
     if (isExiting) return;
 
-    if (
-      reducedMotion ||
-      currentScreenState === OnboardingScreenOptions.VIRTUAL_CAPITAL
-    ) {
+    if (reducedMotion) {
       setCurrentScreenState(target);
       return;
     }
@@ -82,6 +80,18 @@ export default function OnboardingScreenViewController(): React.JSX.Element {
       setCurrentScreenState(target);
       setIsExiting(false);
     };
+
+    if (currentScreenState === OnboardingScreenOptions.VIRTUAL_CAPITAL) {
+      fullScreenExitDriver.set(0);
+      fullScreenExitDriver.set(
+        withTiming(1, { duration: 380, easing: EASE_OUT }, (finished) => {
+          if (finished) {
+            scheduleOnRN(completeTransition);
+          }
+        })
+      );
+      return;
+    }
 
     descX.set(withTiming(-width, { duration: 380, easing: EASE_OUT }));
     headingX.set(

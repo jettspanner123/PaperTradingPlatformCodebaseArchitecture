@@ -14,11 +14,9 @@ import Animated, {
   withDelay,
   withTiming,
 } from "react-native-reanimated";
+import { scheduleOnRN } from "react-native-worklets";
 import { LinearGradient } from "expo-linear-gradient";
-import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 import ApplicationHapticFeedbackService, {
   ApplicationHapticFeedbackType,
@@ -27,6 +25,7 @@ import OnboardingScreenPlanCardViewComponent from "../Components/OnboardingScree
 
 export interface OnboardingVirtualCapitalScreenViewProps {
   isExiting?: boolean;
+  onExitComplete?: () => void;
   onPrevious?: () => void;
   onSkip?: () => void;
   onComplete?: () => void;
@@ -80,8 +79,9 @@ const PLANS = [
   },
 ];
 
-function VirtualCapitalContent({
+export default function OnboardingVirtualCapitalScreenView({
   isExiting = false,
+  onExitComplete,
   onPrevious,
   onSkip,
   onComplete,
@@ -125,10 +125,16 @@ function VirtualCapitalContent({
       card1Opacity.set(withTiming(0, { duration: 300, easing: EASE_OUT }));
       card1Y.set(withTiming(36, { duration: 300, easing: EASE_OUT }));
 
-      card2Opacity.set(withTiming(0, { duration: 300, easing: EASE_OUT }));
-      card2Y.set(withTiming(36, { duration: 300, easing: EASE_OUT }));
+      card2Opacity.set(withTiming(0, { duration: 320, easing: EASE_OUT }));
+      card2Y.set(withTiming(36, { duration: 320, easing: EASE_OUT }));
 
-      barY.set(withTiming(height, { duration: 360, easing: EASE_OUT }));
+      barY.set(
+        withTiming(height, { duration: 380, easing: EASE_OUT }, (finished) => {
+          if (finished && onExitComplete) {
+            scheduleOnRN(onExitComplete);
+          }
+        })
+      );
       return;
     }
 
@@ -173,6 +179,7 @@ function VirtualCapitalContent({
   }, [
     animate,
     isExiting,
+    onExitComplete,
     height,
     badgeScale,
     badgeOpacity,
@@ -378,15 +385,5 @@ function VirtualCapitalContent({
         </Pressable>
       </Animated.View>
     </View>
-  );
-}
-
-export default function OnboardingVirtualCapitalScreenView(
-  props: OnboardingVirtualCapitalScreenViewProps
-): React.JSX.Element {
-  return (
-    <SafeAreaProvider>
-      <VirtualCapitalContent {...props} />
-    </SafeAreaProvider>
   );
 }

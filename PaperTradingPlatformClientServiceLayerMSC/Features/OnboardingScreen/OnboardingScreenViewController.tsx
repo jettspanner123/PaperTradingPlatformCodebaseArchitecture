@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Pressable, Text, useWindowDimensions, View } from "react-native";
 import Animated, {
   Easing,
@@ -25,11 +25,11 @@ export default function OnboardingScreenViewController(): React.JSX.Element {
   const [currentScreenState, setCurrentScreenState] =
     useState<OnboardingScreenOptions>(OnboardingScreenOptions.WELCOME);
   const [isExiting, setIsExiting] = useState(false);
+  const pendingTargetRef = useRef<OnboardingScreenOptions | null>(null);
 
   const headingX = useSharedValue(reducedMotion ? 0 : -width);
   const descX = useSharedValue(reducedMotion ? 0 : -width);
   const buttonY = useSharedValue(reducedMotion ? 0 : height);
-  const fullScreenExitDriver = useSharedValue(0);
 
   useEffect(() => {
     if (currentScreenState === OnboardingScreenOptions.VIRTUAL_CAPITAL) {
@@ -66,6 +66,21 @@ export default function OnboardingScreenViewController(): React.JSX.Element {
     transform: [{ translateY: buttonY.get() }],
   }));
 
+  const completePendingTransition = (): void => {
+    const target = pendingTargetRef.current;
+    pendingTargetRef.current = null;
+    if (target === null) return;
+
+    if (!reducedMotion && target !== OnboardingScreenOptions.VIRTUAL_CAPITAL) {
+      headingX.set(-width);
+      descX.set(-width);
+      buttonY.set(height);
+    }
+
+    setCurrentScreenState(target);
+    setIsExiting(false);
+  };
+
   const transitionTo = (target: OnboardingScreenOptions): void => {
     if (isExiting) return;
 
@@ -74,22 +89,10 @@ export default function OnboardingScreenViewController(): React.JSX.Element {
       return;
     }
 
+    pendingTargetRef.current = target;
     setIsExiting(true);
 
-    const completeTransition = (): void => {
-      setCurrentScreenState(target);
-      setIsExiting(false);
-    };
-
     if (currentScreenState === OnboardingScreenOptions.VIRTUAL_CAPITAL) {
-      fullScreenExitDriver.set(0);
-      fullScreenExitDriver.set(
-        withTiming(1, { duration: 380, easing: EASE_OUT }, (finished) => {
-          if (finished) {
-            scheduleOnRN(completeTransition);
-          }
-        })
-      );
       return;
     }
 
@@ -105,7 +108,7 @@ export default function OnboardingScreenViewController(): React.JSX.Element {
           { duration: 400, easing: EASE_OUT },
           (finished) => {
             if (finished) {
-              scheduleOnRN(completeTransition);
+              scheduleOnRN(completePendingTransition);
             }
           }
         )
@@ -133,103 +136,104 @@ export default function OnboardingScreenViewController(): React.JSX.Element {
     currentScreenState,
     {
       isExiting,
+      onExitComplete: completePendingTransition,
       onPrevious: handlePrevious,
     }
   );
 
-  if (step.isFullScreen) {
-    return <View className="flex-1 bg-black">{step.visual}</View>;
-  }
-
   return (
     <SafeAreaProvider>
       <View className="flex-1 bg-black">
-        <SafeAreaView className="flex-1 justify-between px-6 pb-3">
-          {/* Top visual area: swaps per step without shifting bottom layout */}
-          <View className="flex-1 items-center justify-center pb-4">
-            {step.visual}
-          </View>
+        {step.isFullScreen ? (
+          step.visual
+        ) : (
+          <SafeAreaView className="flex-1 justify-between px-6 pb-3">
+            {/* Top visual area: swaps per step without shifting bottom layout */}
+            <View className="flex-1 items-center justify-center pb-4">
+              {step.visual}
+            </View>
 
-          {/* Locked bottom section: exact same position and heights across all screens */}
-          <View>
-            <Animated.Text
-              style={[
-                {
-                  fontFamily: "Inter_500Medium",
-                  fontSize: 40,
-                  lineHeight: 50,
-                  letterSpacing: -2.0,
-                  height: 100,
-                },
-                headingStyle,
-              ]}
-              numberOfLines={2}
-              className="text-white"
-            >
-              {step.heading}
-            </Animated.Text>
+            {/* Locked bottom section: exact same position and heights across all screens */}
+            <View>
+              <Animated.Text
+                style={[
+                  {
+                    fontFamily: "Inter_500Medium",
+                    fontSize: 40,
+                    lineHeight: 50,
+                    letterSpacing: -2.0,
+                    height: 100,
+                  },
+                  headingStyle,
+                ]}
+                numberOfLines={2}
+                className="text-white"
+              >
+                {step.heading}
+              </Animated.Text>
 
-            <Animated.Text
-              style={[
-                {
-                  fontFamily: "Inter_400Regular",
-                  fontSize: 16.5,
-                  lineHeight: 24,
-                  letterSpacing: -0.2,
-                  height: 48,
-                },
-                descStyle,
-              ]}
-              numberOfLines={2}
-              className="mt-5 text-[#A1A1AA]"
-            >
-              {step.description}
-            </Animated.Text>
+              <Animated.Text
+                style={[
+                  {
+                    fontFamily: "Inter_400Regular",
+                    fontSize: 16.5,
+                    lineHeight: 24,
+                    letterSpacing: -0.2,
+                    height: 48,
+                  },
+                  descStyle,
+                ]}
+                numberOfLines={2}
+                className="mt-5 text-[#A1A1AA]"
+              >
+                {step.description}
+              </Animated.Text>
 
-            <Animated.View
-              style={[{ height: 56 }, buttonRowStyle]}
-              className="mt-8 flex-row items-center gap-3"
-            >
-              {step.showPrevious && (
+              <Animated.View
+                style={[{ height: 56 }, buttonRowStyle]}
+                className="mt-8 flex-row items-center gap-3"
+              >
+                {step.showPrevious && (
+                  <Pressable
+                    style={{ height: 56 }}
+                    className="flex-1 items-center justify-center rounded-full border border-white/15 bg-[#18181B] active:opacity-80"
+                    onPress={() => {
+                      ApplicationHapticFeedbackService.Current.Haptic(
+                        ApplicationHapticFeedbackType.LIGHT
+                      );
+                      handlePrevious();
+                    }}
+                  >
+                    <Text
+                      style={{ fontFamily: "Inter_400Regular" }}
+                      className="text-[17px] text-white"
+                    >
+                      Previous
+                    </Text>
+                  </Pressable>
+                )}
+
                 <Pressable
                   style={{ height: 56 }}
-                  className="flex-1 items-center justify-center rounded-full border border-white/15 bg-[#18181B] active:opacity-80"
+                  className="flex-1 items-center justify-center rounded-full bg-white active:opacity-90"
                   onPress={() => {
                     ApplicationHapticFeedbackService.Current.Haptic(
                       ApplicationHapticFeedbackType.LIGHT
                     );
-                    handlePrevious();
+                    handleNext();
                   }}
                 >
                   <Text
                     style={{ fontFamily: "Inter_400Regular" }}
-                    className="text-[17px] text-white"
+                    className="text-[17px] text-black"
                   >
-                    Previous
+                    Next
                   </Text>
                 </Pressable>
-              )}
-
-              <Pressable
-                style={{ height: 56 }}
-                className="flex-1 items-center justify-center rounded-full bg-white active:opacity-90"
-                onPress={() => {
-                  ApplicationHapticFeedbackService.Current.Haptic(
-                    ApplicationHapticFeedbackType.LIGHT
-                  );
-                  handleNext();
-                }}
-              >
-                <Text
-                  style={{ fontFamily: "Inter_400Regular" }}
-                  className="text-[17px] text-black"
-                >
-                  Next
-                </Text>
-              </Pressable>
-            </Animated.View>
-          </View>
-        </SafeAreaView>
+              </Animated.View>
+            </View>
+          </SafeAreaView>
+        )}
       </View>
     </SafeAreaProvider>
   );

@@ -15,6 +15,7 @@ export interface OnboardingStepConfig {
 
 export interface OnboardingStepCallbacks {
   isExiting?: boolean;
+  onExitComplete?: () => void;
   onPrevious?: () => void;
   onSkip?: () => void;
   onSelectPlan?: (tier: "MAX" | "Pro" | "Free") => void;
@@ -59,6 +60,7 @@ export default class OnboardingScreenHelper {
           visual: (
             <OnboardingVirtualCapitalScreenView
               isExiting={callbacks?.isExiting}
+              onExitComplete={callbacks?.onExitComplete}
               onPrevious={callbacks?.onPrevious}
               onSkip={callbacks?.onSkip}
               onSelectPlan={callbacks?.onSelectPlan}

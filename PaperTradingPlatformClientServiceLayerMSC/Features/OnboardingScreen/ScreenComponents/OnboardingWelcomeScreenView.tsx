@@ -1,11 +1,7 @@
 import React from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Path, Rect } from "react-native-svg";
-import ApplicationHapticFeedbackService, {
-  ApplicationHapticFeedbackType,
-} from "../../../GlobalServices/ApplicationHapticFeedbackService";
 
 type CardVariant = "front" | "backLeft" | "backRight";
 
@@ -207,96 +203,37 @@ function PromptCard({ variant }: { variant: CardVariant }): React.JSX.Element {
   );
 }
 
-export interface OnboardingWelcomeScreenViewProps {
-  onNext?: () => void;
-}
-
-export default function OnboardingWelcomeScreenView({
-  onNext,
-}: OnboardingWelcomeScreenViewProps): React.JSX.Element {
+export default function OnboardingWelcomeScreenView(): React.JSX.Element {
   return (
-    <SafeAreaProvider>
-      <View className="flex-1 bg-black">
-        <SafeAreaView className="flex-1 justify-between px-6 pb-3">
-          {/* Upper/center 3-card stack pushed slightly above center */}
-          <View className="flex-1 items-center justify-center pb-6">
-            <View className="relative h-[340px] w-[330px] items-center justify-center">
-              {/* Back-left tilted blue card */}
-              <View
-                style={{
-                  position: "absolute",
-                  left: -4,
-                  bottom: 18,
-                  transform: [{ rotate: "-14deg" }],
-                }}
-              >
-                <PromptCard variant="backLeft" />
-              </View>
-
-              {/* Back-right tilted amber/rose card */}
-              <View
-                style={{
-                  position: "absolute",
-                  right: -4,
-                  top: 18,
-                  transform: [{ rotate: "12deg" }],
-                }}
-              >
-                <PromptCard variant="backRight" />
-              </View>
-
-              {/* Front center dark frosted card */}
-              <View style={{ zIndex: 10 }}>
-                <PromptCard variant="front" />
-              </View>
-            </View>
-          </View>
-
-          {/* Bottom heading and white CTA button */}
-          <View>
-            <Text
-              style={{
-                fontFamily: "Inter_500Medium",
-                fontSize: 40,
-                lineHeight: 50,
-                letterSpacing: -2.0,
-              }}
-              className="text-white"
-            >
-              {"Learn real trading.\nZero real risk."}
-            </Text>
-
-            <Text
-              style={{
-                fontFamily: "Inter_400Regular",
-                fontSize: 16.5,
-                lineHeight: 24,
-                letterSpacing: -0.2,
-              }}
-              className="mt-5 text-[#A1A1AA]"
-            >
-              {"Explore real Indian market moves and\nbuild confidence with ₹1,00,000 virtual cash."}
-            </Text>
-
-            <Pressable
-              className="mt-8 h-[56px] w-full items-center justify-center rounded-full bg-white active:opacity-90"
-              onPress={() => {
-                ApplicationHapticFeedbackService.Current.Haptic(
-                  ApplicationHapticFeedbackType.LIGHT
-                );
-                onNext?.();
-              }}
-            >
-              <Text
-                style={{ fontFamily: "Inter_400Regular" }}
-                className="text-[17px] text-black"
-              >
-                Next
-              </Text>
-            </Pressable>
-          </View>
-        </SafeAreaView>
+    <View className="relative h-[340px] w-[330px] items-center justify-center">
+      {/* Back-left tilted blue card */}
+      <View
+        style={{
+          position: "absolute",
+          left: -4,
+          bottom: 18,
+          transform: [{ rotate: "-14deg" }],
+        }}
+      >
+        <PromptCard variant="backLeft" />
       </View>
-    </SafeAreaProvider>
+
+      {/* Back-right tilted amber/rose card */}
+      <View
+        style={{
+          position: "absolute",
+          right: -4,
+          top: 18,
+          transform: [{ rotate: "12deg" }],
+        }}
+      >
+        <PromptCard variant="backRight" />
+      </View>
+
+      {/* Front center dark frosted card */}
+      <View style={{ zIndex: 10 }}>
+        <PromptCard variant="front" />
+      </View>
+    </View>
   );
 }

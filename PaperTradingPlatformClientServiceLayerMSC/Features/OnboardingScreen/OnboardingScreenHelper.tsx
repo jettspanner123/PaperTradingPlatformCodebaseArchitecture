@@ -1,35 +1,47 @@
 import React from "react";
-import { View, Text } from "react-native";
+import { View } from "react-native";
 import OnboardingScreenOptions from "./OnboardingScreenOptions";
 import OnboardingWelcomeScreenView from "./ScreenComponents/OnboardingWelcomeScreenView";
 import OnboardingLiveMarketScreenView from "./ScreenComponents/OnboardingLiveMarketScreenView";
+
+export interface OnboardingStepConfig {
+  heading: string;
+  description: string;
+  showPrevious: boolean;
+  visual: React.JSX.Element;
+}
 
 export default class OnboardingScreenHelper {
   public static Current = new OnboardingScreenHelper();
 
   private constructor() {}
 
-  public GetScreenForValue(
-    state: OnboardingScreenOptions,
-    onNext?: () => void,
-    onPrevious?: () => void
-  ): React.JSX.Element {
+  public GetStepConfig(state: OnboardingScreenOptions): OnboardingStepConfig {
     switch (state) {
       case OnboardingScreenOptions.WELCOME:
-        return <OnboardingWelcomeScreenView onNext={onNext} />;
+        return {
+          heading: "Learn real trading.\nZero real risk.",
+          description:
+            "Explore real Indian market moves and\nbuild confidence with ₹1,00,000 virtual cash.",
+          showPrevious: false,
+          visual: <OnboardingWelcomeScreenView />,
+        };
       case OnboardingScreenOptions.LIVE_MARKET:
-        return (
-          <OnboardingLiveMarketScreenView
-            onNext={onNext}
-            onPrevious={onPrevious}
-          />
-        );
+        return {
+          heading: "Live market data.\nAlways in sync.",
+          description:
+            "Track real-time NSE & BSE stock prices\nsourced directly from trusted market feeds.",
+          showPrevious: true,
+          visual: <OnboardingLiveMarketScreenView />,
+        };
       default:
-        return (
-          <View className="flex-1 items-center justify-center bg-black">
-            <Text className="text-white">Invalid onboarding screen state</Text>
-          </View>
-        );
+        return {
+          heading: "Learn real trading.\nZero real risk.",
+          description:
+            "Explore real Indian market moves and\nbuild confidence with ₹1,00,000 virtual cash.",
+          showPrevious: false,
+          visual: <View className="flex-1" />,
+        };
     }
   }
 }

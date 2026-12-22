@@ -175,7 +175,7 @@ export default function HomeScreenNavigationBarViewComponent(): React.JSX.Elemen
           position: "absolute",
           left: 15,
           right: 15,
-          bottom: insets.bottom + 12,
+          bottom: insets.bottom + 5,
           height: 70,
           padding: BAR_PADDING,
           borderRadius: 999,

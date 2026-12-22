@@ -187,8 +187,8 @@ function StockCard({
         zIndex: 20,
         opacity: interpolate(progress, [0, 1], [0.92, 1]),
         transform: [
-          { translateY: interpolate(progress, [0, 1], [-22, 0]) },
-          { scale: interpolate(progress, [0, 1], [0.9, 1]) },
+          { translateY: interpolate(progress, [0, 1], [-44, 0]) },
+          { scale: interpolate(progress, [0, 1], [0.91, 1]) },
         ],
       };
     }
@@ -196,10 +196,10 @@ function StockCard({
     // slot === 2 (back-most card)
     return {
       zIndex: 10,
-      opacity: interpolate(progress, [0, 1], [0.76, 0.92]),
+      opacity: interpolate(progress, [0, 1], [0.78, 0.92]),
       transform: [
-        { translateY: interpolate(progress, [0, 1], [-42, -22]) },
-        { scale: interpolate(progress, [0, 1], [0.8, 0.9]) },
+        { translateY: interpolate(progress, [0, 1], [-82, -44]) },
+        { scale: interpolate(progress, [0, 1], [0.82, 0.91]) },
       ],
     };
   }, [slot, reducedMotion]);
@@ -239,15 +239,15 @@ function StockCard({
       style={[
         {
           position: "absolute",
-          bottom: 14,
-          width: 304,
+          bottom: 34,
+          width: 326,
         },
         cardAnimatedStyle,
       ]}
     >
       <View
         style={{
-          width: 304,
+          width: 326,
           borderRadius: 24,
           borderWidth: 1,
           borderColor: "rgba(255, 255, 255, 0.12)",
@@ -546,7 +546,7 @@ export default function OnboardingLiveMarketScreenView(): React.JSX.Element {
 
   return (
     <GestureDetector gesture={panGesture}>
-      <View className="relative h-[340px] w-[326px] items-center justify-end">
+      <View className="relative h-[380px] w-[348px] items-center justify-end">
         {STOCK_CARDS.map((card, index) => {
           const slot =
             (index - activeIndex + STOCK_CARDS.length) % STOCK_CARDS.length;

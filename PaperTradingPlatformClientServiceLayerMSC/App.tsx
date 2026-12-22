@@ -10,6 +10,8 @@ import {
 import GradientBackgroundView from "./GlobalComponents/GradientBackgroundView";
 import LandingScreenViewController from "./Features/LandingScreen/LandingScreenViewController";
 import OnboardingScreenViewController from "./Features/OnboardingScreen/OnboardingScreenViewController";
+import ComponentTestingViewController from "./Features/ComponentTestingViewController";
+import HomeScreenViewController from "./Features/HomeScreen/HomeScreenViewController";
 
 export default function App(): React.JSX.Element {
   const [fontsLoaded] = useFonts({
@@ -23,8 +25,10 @@ export default function App(): React.JSX.Element {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      {/* <LandingScreenViewController /> */}
-      <OnboardingScreenViewController />
+       {/*<LandingScreenViewController />*/}
+      {/*<OnboardingScreenViewController />*/}
+      {/*<ComponentTestingViewController />*/}
+      <HomeScreenViewController />
     </GestureHandlerRootView>
   );
 }

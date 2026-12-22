@@ -6,7 +6,7 @@ import HomeScreenNavigationBarViewComponent from "./Components/NavigationBarComp
 export default function HomeScreenViewController(): React.JSX.Element {
   return (
     <SafeAreaProvider>
-      <View className="flex-1 bg-blue-300 relative">
+      <View className="flex-1 bg-black relative">
         <HomeScreenNavigationBarViewComponent />
       </View>
     </SafeAreaProvider>

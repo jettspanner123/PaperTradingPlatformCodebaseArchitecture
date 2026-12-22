@@ -1,5 +1,13 @@
-import React from "react";
-import { Pressable, Text, View } from "react-native";
+import React, { useEffect, useRef } from "react";
+import { Pressable, Text, useWindowDimensions, View } from "react-native";
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withDelay,
+  withTiming,
+} from "react-native-reanimated";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import ApplicationHapticFeedbackService, {
   ApplicationHapticFeedbackType,
@@ -7,9 +15,50 @@ import ApplicationHapticFeedbackService, {
 import OnboardingScreenOptions from "./OnboardingScreenOptions";
 import OnboardingScreenHelper from "./OnboardingScreenHelper";
 
+const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
+
 export default function OnboardingScreenViewController(): React.JSX.Element {
+  const { width, height } = useWindowDimensions();
+  const reducedMotion = useReducedMotion();
+
   const [currentScreenState, setCurrentScreenState] =
     React.useState<OnboardingScreenOptions>(OnboardingScreenOptions.WELCOME);
+
+  const hasAnimatedWelcome = useRef(false);
+  const shouldAnimateWelcome = !hasAnimatedWelcome.current;
+
+  const headingX = useSharedValue(
+    shouldAnimateWelcome && !reducedMotion ? -width : 0
+  );
+  const descX = useSharedValue(
+    shouldAnimateWelcome && !reducedMotion ? -width : 0
+  );
+  const buttonY = useSharedValue(
+    shouldAnimateWelcome && !reducedMotion ? height : 0
+  );
+
+  useEffect(() => {
+    if (hasAnimatedWelcome.current) return;
+    hasAnimatedWelcome.current = true;
+
+    if (reducedMotion) return;
+
+    headingX.set(withTiming(0, { duration: 600, easing: EASE_OUT }));
+    descX.set(withDelay(140, withTiming(0, { duration: 600, easing: EASE_OUT })));
+    buttonY.set(withDelay(120, withTiming(0, { duration: 650, easing: EASE_OUT })));
+  }, [reducedMotion, headingX, descX, buttonY]);
+
+  const headingStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: headingX.get() }],
+  }));
+
+  const descStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: descX.get() }],
+  }));
+
+  const buttonRowStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: buttonY.get() }],
+  }));
 
   const handleNext = (): void => {
     if (currentScreenState === OnboardingScreenOptions.WELCOME) {
@@ -30,6 +79,7 @@ export default function OnboardingScreenViewController(): React.JSX.Element {
   const step = OnboardingScreenHelper.Current.GetStepConfig(
     currentScreenState,
     {
+      shouldAnimateWelcome,
       onPrevious: handlePrevious,
     }
   );
@@ -49,36 +99,42 @@ export default function OnboardingScreenViewController(): React.JSX.Element {
 
           {/* Locked bottom section: exact same position and heights across all screens */}
           <View>
-            <Text
-              style={{
-                fontFamily: "Inter_500Medium",
-                fontSize: 40,
-                lineHeight: 50,
-                letterSpacing: -2.0,
-                height: 100,
-              }}
+            <Animated.Text
+              style={[
+                {
+                  fontFamily: "Inter_500Medium",
+                  fontSize: 40,
+                  lineHeight: 50,
+                  letterSpacing: -2.0,
+                  height: 100,
+                },
+                headingStyle,
+              ]}
               numberOfLines={2}
               className="text-white"
             >
               {step.heading}
-            </Text>
+            </Animated.Text>
 
-            <Text
-              style={{
-                fontFamily: "Inter_400Regular",
-                fontSize: 16.5,
-                lineHeight: 24,
-                letterSpacing: -0.2,
-                height: 48,
-              }}
+            <Animated.Text
+              style={[
+                {
+                  fontFamily: "Inter_400Regular",
+                  fontSize: 16.5,
+                  lineHeight: 24,
+                  letterSpacing: -0.2,
+                  height: 48,
+                },
+                descStyle,
+              ]}
               numberOfLines={2}
               className="mt-5 text-[#A1A1AA]"
             >
               {step.description}
-            </Text>
+            </Animated.Text>
 
-            <View
-              style={{ height: 56 }}
+            <Animated.View
+              style={[{ height: 56 }, buttonRowStyle]}
               className="mt-8 flex-row items-center gap-3"
             >
               {step.showPrevious && (
@@ -118,7 +174,7 @@ export default function OnboardingScreenViewController(): React.JSX.Element {
                   Next
                 </Text>
               </Pressable>
-            </View>
+            </Animated.View>
           </View>
         </SafeAreaView>
       </View>

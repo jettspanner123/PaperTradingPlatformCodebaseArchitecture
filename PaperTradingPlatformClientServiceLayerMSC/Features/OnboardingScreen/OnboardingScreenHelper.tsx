@@ -14,6 +14,7 @@ export interface OnboardingStepConfig {
 }
 
 export interface OnboardingStepCallbacks {
+  shouldAnimateWelcome?: boolean;
   onPrevious?: () => void;
   onSkip?: () => void;
   onSelectPlan?: (tier: "MAX" | "Pro" | "Free") => void;
@@ -35,7 +36,11 @@ export default class OnboardingScreenHelper {
           description:
             "Explore real Indian market moves and\nbuild confidence with ₹1,00,000 virtual cash.",
           showPrevious: false,
-          visual: <OnboardingWelcomeScreenView />,
+          visual: (
+            <OnboardingWelcomeScreenView
+              shouldAnimate={callbacks?.shouldAnimateWelcome}
+            />
+          ),
         };
       case OnboardingScreenOptions.LIVE_MARKET:
         return {

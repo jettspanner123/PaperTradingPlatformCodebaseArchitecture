@@ -1,7 +1,18 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { Text, View } from "react-native";
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withDelay,
+  withSpring,
+  withTiming,
+} from "react-native-reanimated";
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Path, Rect } from "react-native-svg";
+
+const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
 
 type CardVariant = "front" | "backLeft" | "backRight";
 
@@ -203,37 +214,101 @@ function PromptCard({ variant }: { variant: CardVariant }): React.JSX.Element {
   );
 }
 
-export default function OnboardingWelcomeScreenView(): React.JSX.Element {
+export interface OnboardingWelcomeScreenViewProps {
+  shouldAnimate?: boolean;
+}
+
+export default function OnboardingWelcomeScreenView({
+  shouldAnimate = true,
+}: OnboardingWelcomeScreenViewProps): React.JSX.Element {
+  const reducedMotion = useReducedMotion();
+  const animate = shouldAnimate && !reducedMotion;
+
+  const frontScale = useSharedValue(animate ? 0 : 1);
+  const frontRotate = useSharedValue(animate ? -12 : 0);
+
+  const leftScale = useSharedValue(animate ? 0 : 1);
+  const leftRotate = useSharedValue(animate ? -26 : -14);
+
+  const rightScale = useSharedValue(animate ? 0 : 1);
+  const rightRotate = useSharedValue(animate ? 24 : 12);
+
+  useEffect(() => {
+    if (!animate) return;
+
+    // 1. Front center card first (0ms)
+    frontScale.set(withSpring(1, { duration: 480, dampingRatio: 0.78 }));
+    frontRotate.set(withTiming(0, { duration: 520, easing: EASE_OUT }));
+
+    // 2. Back-left blue card (+120ms)
+    leftScale.set(
+      withDelay(120, withSpring(1, { duration: 480, dampingRatio: 0.78 }))
+    );
+    leftRotate.set(
+      withDelay(120, withTiming(-14, { duration: 520, easing: EASE_OUT }))
+    );
+
+    // 3. Back-right amber/rose card (+240ms)
+    rightScale.set(
+      withDelay(240, withSpring(1, { duration: 480, dampingRatio: 0.78 }))
+    );
+    rightRotate.set(
+      withDelay(240, withTiming(12, { duration: 520, easing: EASE_OUT }))
+    );
+  }, [
+    animate,
+    frontScale,
+    frontRotate,
+    leftScale,
+    leftRotate,
+    rightScale,
+    rightRotate,
+  ]);
+
+  const frontStyle = useAnimatedStyle(() => ({
+    zIndex: 10,
+    transform: [
+      { rotate: `${frontRotate.get()}deg` },
+      { scale: frontScale.get() },
+    ],
+  }));
+
+  const leftStyle = useAnimatedStyle(() => ({
+    position: "absolute",
+    left: -4,
+    bottom: 18,
+    transform: [
+      { rotate: `${leftRotate.get()}deg` },
+      { scale: leftScale.get() },
+    ],
+  }));
+
+  const rightStyle = useAnimatedStyle(() => ({
+    position: "absolute",
+    right: -4,
+    top: 18,
+    transform: [
+      { rotate: `${rightRotate.get()}deg` },
+      { scale: rightScale.get() },
+    ],
+  }));
+
   return (
     <View className="relative h-[340px] w-[330px] items-center justify-center">
       {/* Back-left tilted blue card */}
-      <View
-        style={{
-          position: "absolute",
-          left: -4,
-          bottom: 18,
-          transform: [{ rotate: "-14deg" }],
-        }}
-      >
+      <Animated.View style={leftStyle}>
         <PromptCard variant="backLeft" />
-      </View>
+      </Animated.View>
 
       {/* Back-right tilted amber/rose card */}
-      <View
-        style={{
-          position: "absolute",
-          right: -4,
-          top: 18,
-          transform: [{ rotate: "12deg" }],
-        }}
-      >
+      <Animated.View style={rightStyle}>
         <PromptCard variant="backRight" />
-      </View>
+      </Animated.View>
 
       {/* Front center dark frosted card */}
-      <View style={{ zIndex: 10 }}>
+      <Animated.View style={frontStyle}>
         <PromptCard variant="front" />
-      </View>
+      </Animated.View>
     </View>
   );
 }

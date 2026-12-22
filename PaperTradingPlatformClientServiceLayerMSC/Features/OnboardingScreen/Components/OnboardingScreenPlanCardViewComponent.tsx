@@ -9,7 +9,6 @@ import ApplicationHapticFeedbackService, {
 export interface OnboardingScreenPlanCardViewComponentProps {
   tierName: string;
   subtitle: string;
-  virtualCapitalLabel: string;
   price: string;
   ctaLabel: string;
   features: string[];
@@ -19,7 +18,6 @@ export interface OnboardingScreenPlanCardViewComponentProps {
 export default function OnboardingScreenPlanCardViewComponent({
   tierName,
   subtitle,
-  virtualCapitalLabel,
   price,
   ctaLabel,
   features,
@@ -59,31 +57,6 @@ export default function OnboardingScreenPlanCardViewComponent({
         >
           {subtitle}
         </Text>
-
-        {/* Virtual money selector box */}
-        <View
-          style={{
-            backgroundColor: "rgba(255, 255, 255, 0.08)",
-            borderRadius: 14,
-          }}
-          className="mt-4 flex-row items-center justify-between px-4 py-3.5"
-        >
-          <Text
-            style={{ fontFamily: "Inter_400Regular" }}
-            className="text-[15px] text-white"
-          >
-            {virtualCapitalLabel}
-          </Text>
-          <Svg width={14} height={14} viewBox="0 0 16 16" fill="none">
-            <Path
-              d="M4 6L8 10L12 6"
-              stroke="rgba(255, 255, 255, 0.72)"
-              strokeWidth={1.6}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </Svg>
-        </View>
 
         {/* Price */}
         <View className="mt-5 flex-row items-baseline">

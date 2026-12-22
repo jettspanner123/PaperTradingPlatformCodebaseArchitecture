@@ -23,7 +23,6 @@ const PLANS = [
     tier: "MAX" as const,
     tierName: "MAX",
     subtitle: "For serious traders practicing at scale:",
-    virtualCapitalLabel: "Unlimited virtual ₹",
     price: "₹499.00",
     ctaLabel: "Start 3 day free trial",
     features: [
@@ -38,7 +37,6 @@ const PLANS = [
     tier: "Pro" as const,
     tierName: "Pro",
     subtitle: "For active learners building daily consistency:",
-    virtualCapitalLabel: "₹42,000 virtual cash",
     price: "₹199.00",
     ctaLabel: "Start 3 day free trial",
     features: [
@@ -53,7 +51,6 @@ const PLANS = [
     tier: "Free" as const,
     tierName: "Free",
     subtitle: "For beginners starting risk-free stock trading:",
-    virtualCapitalLabel: "₹15,000 virtual cash",
     price: "₹0.00",
     ctaLabel: "Continue with Free",
     features: [
@@ -155,7 +152,6 @@ function VirtualCapitalContent({
             key={plan.tier}
             tierName={plan.tierName}
             subtitle={plan.subtitle}
-            virtualCapitalLabel={plan.virtualCapitalLabel}
             price={plan.price}
             ctaLabel={plan.ctaLabel}
             features={plan.features}
@@ -224,7 +220,7 @@ function VirtualCapitalContent({
             style={{ fontFamily: "Inter_400Regular" }}
             className="text-[17px] text-black"
           >
-            Complete
+            Continue with Free
           </Text>
         </Pressable>
       </View>

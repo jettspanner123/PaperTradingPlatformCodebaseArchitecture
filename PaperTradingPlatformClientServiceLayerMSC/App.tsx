@@ -1,5 +1,6 @@
 import "./global.css";
 import React from "react";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 import {
   Inter_400Regular,
@@ -21,7 +22,9 @@ export default function App(): React.JSX.Element {
   }
 
   return (
-     // <LandingScreenViewController />
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      {/* <LandingScreenViewController /> */}
       <OnboardingScreenViewController />
+    </GestureHandlerRootView>
   );
 }

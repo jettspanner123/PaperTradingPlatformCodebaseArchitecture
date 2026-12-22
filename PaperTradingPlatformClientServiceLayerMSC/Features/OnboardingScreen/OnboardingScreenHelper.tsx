@@ -18,7 +18,7 @@ export interface OnboardingStepCallbacks {
   onExitComplete?: () => void;
   onPrevious?: () => void;
   onSkip?: () => void;
-  onSelectPlan?: (tier: "MAX" | "Pro" | "Free") => void;
+  onSelectPlan?: (tier: "MAX" | "Pro") => void;
 }
 
 export default class OnboardingScreenHelper {

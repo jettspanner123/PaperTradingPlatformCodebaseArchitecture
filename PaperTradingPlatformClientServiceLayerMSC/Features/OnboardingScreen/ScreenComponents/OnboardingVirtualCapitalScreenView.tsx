@@ -29,7 +29,7 @@ export interface OnboardingVirtualCapitalScreenViewProps {
   onPrevious?: () => void;
   onSkip?: () => void;
   onComplete?: () => void;
-  onSelectPlan?: (tier: "MAX" | "Pro" | "Free") => void;
+  onSelectPlan?: (tier: "MAX" | "Pro") => void;
 }
 
 const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
@@ -63,20 +63,6 @@ const PLANS = [
       "Zero real-money risk",
     ],
   },
-  {
-    tier: "Free" as const,
-    tierName: "Free",
-    subtitle: "For beginners starting risk-free stock trading:",
-    price: "₹0.00",
-    ctaLabel: "Continue with Free",
-    features: [
-      "₹15,000 virtual starting balance",
-      "Live market quotes from trusted feeds",
-      "Buy & sell simulated Indian stocks",
-      "Basic portfolio tracker",
-      "Learn at your own pace",
-    ],
-  },
 ];
 
 export default function OnboardingVirtualCapitalScreenView({
@@ -104,9 +90,6 @@ export default function OnboardingVirtualCapitalScreenView({
   const card1Opacity = useSharedValue(animate ? 0 : 1);
   const card1Y = useSharedValue(animate ? 48 : 0);
 
-  const card2Opacity = useSharedValue(animate ? 0 : 1);
-  const card2Y = useSharedValue(animate ? 48 : 0);
-
   const barY = useSharedValue(animate ? height : 0);
 
   useEffect(() => {
@@ -124,9 +107,6 @@ export default function OnboardingVirtualCapitalScreenView({
 
       card1Opacity.set(withTiming(0, { duration: 300, easing: EASE_OUT }));
       card1Y.set(withTiming(36, { duration: 300, easing: EASE_OUT }));
-
-      card2Opacity.set(withTiming(0, { duration: 320, easing: EASE_OUT }));
-      card2Y.set(withTiming(36, { duration: 320, easing: EASE_OUT }));
 
       barY.set(
         withTiming(height, { duration: 380, easing: EASE_OUT }, (finished) => {
@@ -165,13 +145,6 @@ export default function OnboardingVirtualCapitalScreenView({
       withDelay(220, withTiming(0, { duration: 600, easing: EASE_OUT }))
     );
 
-    card2Opacity.set(
-      withDelay(320, withTiming(1, { duration: 600, easing: EASE_OUT }))
-    );
-    card2Y.set(
-      withDelay(320, withTiming(0, { duration: 600, easing: EASE_OUT }))
-    );
-
     // 4. Floating bottom action bar
     barY.set(
       withDelay(140, withTiming(0, { duration: 680, easing: EASE_OUT }))
@@ -189,8 +162,6 @@ export default function OnboardingVirtualCapitalScreenView({
     card0Y,
     card1Opacity,
     card1Y,
-    card2Opacity,
-    card2Y,
     barY,
   ]);
 
@@ -212,11 +183,7 @@ export default function OnboardingVirtualCapitalScreenView({
     opacity: card1Opacity.get(),
     transform: [{ translateY: card1Y.get() }],
   }));
-  const card2Style = useAnimatedStyle(() => ({
-    opacity: card2Opacity.get(),
-    transform: [{ translateY: card2Y.get() }],
-  }));
-  const cardStyles = [card0Style, card1Style, card2Style];
+  const cardStyles = [card0Style, card1Style];
 
   const barStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: barY.get() }],

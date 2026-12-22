@@ -1,6 +1,7 @@
 import React from "react";
 import { Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Path, Rect } from "react-native-svg";
 
 type CardVariant = "front" | "backLeft" | "backRight";
@@ -205,37 +206,57 @@ function PromptCard({ variant }: { variant: CardVariant }): React.JSX.Element {
 
 export default function OnboardingWelcomeScreenView(): React.JSX.Element {
   return (
-    <View className="flex-1 items-center justify-center bg-black">
-      <View className="relative h-[340px] w-[330px] items-center justify-center">
-        {/* Back-left tilted blue card */}
-        <View
-          style={{
-            position: "absolute",
-            left: -4,
-            bottom: 18,
-            transform: [{ rotate: "-14deg" }],
-          }}
-        >
-          <PromptCard variant="backLeft" />
-        </View>
+    <SafeAreaProvider>
+      <View className="flex-1 bg-black">
+        <SafeAreaView className="flex-1 justify-between px-6 pb-8">
+          {/* Upper/center 3-card stack pushed slightly above center */}
+          <View className="flex-1 items-center justify-center pb-6">
+            <View className="relative h-[340px] w-[330px] items-center justify-center">
+              {/* Back-left tilted blue card */}
+              <View
+                style={{
+                  position: "absolute",
+                  left: -4,
+                  bottom: 18,
+                  transform: [{ rotate: "-14deg" }],
+                }}
+              >
+                <PromptCard variant="backLeft" />
+              </View>
 
-        {/* Back-right tilted amber/rose card */}
-        <View
-          style={{
-            position: "absolute",
-            right: -4,
-            top: 18,
-            transform: [{ rotate: "12deg" }],
-          }}
-        >
-          <PromptCard variant="backRight" />
-        </View>
+              {/* Back-right tilted amber/rose card */}
+              <View
+                style={{
+                  position: "absolute",
+                  right: -4,
+                  top: 18,
+                  transform: [{ rotate: "12deg" }],
+                }}
+              >
+                <PromptCard variant="backRight" />
+              </View>
 
-        {/* Front center dark frosted card */}
-        <View style={{ zIndex: 10 }}>
-          <PromptCard variant="front" />
-        </View>
+              {/* Front center dark frosted card */}
+              <View style={{ zIndex: 10 }}>
+                <PromptCard variant="front" />
+              </View>
+            </View>
+          </View>
+
+          {/* 2-line paper trading heading matching LandingScreenViewController typography */}
+          <Text
+            style={{
+              fontFamily: "Inter_500Medium",
+              fontSize: 50,
+              lineHeight: 58,
+              letterSpacing: -2.0,
+            }}
+            className="text-white"
+          >
+            {"Learn real trading.\nZero real risk."}
+          </Text>
+        </SafeAreaView>
       </View>
-    </View>
+    </SafeAreaProvider>
   );
 }

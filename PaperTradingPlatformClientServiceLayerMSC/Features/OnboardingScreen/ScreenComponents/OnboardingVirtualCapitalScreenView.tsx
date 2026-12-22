@@ -228,7 +228,7 @@ export default function OnboardingVirtualCapitalScreenView({
         className="flex-1 bg-black"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
-          paddingTop: insets.top,
+          paddingTop: insets.top + 15,
           paddingBottom: insets.bottom + 96,
           paddingHorizontal: 20,
         }}

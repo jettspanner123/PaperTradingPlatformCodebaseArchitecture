@@ -33,7 +33,11 @@ export default function OnboardingScreenPlanCardViewComponent({
       }}
     >
       <LinearGradient
-        colors={["#1E2025", "#17181C", "#131417"]}
+        colors={[
+          "rgba(38, 40, 46, 0.78)",
+          "rgba(26, 28, 34, 0.84)",
+          "rgba(19, 20, 24, 0.92)",
+        ]}
         start={{ x: 0.2, y: 0 }}
         end={{ x: 0.8, y: 1 }}
         style={{ paddingHorizontal: 20, paddingTop: 20, paddingBottom: 22 }}

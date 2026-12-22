@@ -1,5 +1,6 @@
 import React, { useEffect } from "react";
 import {
+  Image,
   Pressable,
   ScrollView,
   Text,
@@ -191,8 +192,38 @@ export default function OnboardingVirtualCapitalScreenView({
 
   return (
     <View className="flex-1 bg-black">
+      {/* Blurred wallpaper background fading smoothly into pure black */}
+      <Animated.View
+        pointerEvents="none"
+        style={[{ position: "absolute", inset: 0 }, { opacity: badgeOpacity }]}
+      >
+        <Image
+          source={require("../../../assets/Images/PAYWALL_BG_WALLPPER.png")}
+          resizeMode="cover"
+          blurRadius={20}
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            right: 0,
+            height: "62%",
+            width: "100%",
+          }}
+        />
+        <LinearGradient
+          colors={[
+            "rgba(0, 0, 0, 0.12)",
+            "rgba(0, 0, 0, 0.35)",
+            "rgba(0, 0, 0, 0.88)",
+            "#000000",
+          ]}
+          locations={[0, 0.28, 0.5, 0.62]}
+          style={{ position: "absolute", inset: 0 }}
+        />
+      </Animated.View>
+
       <ScrollView
-        className="flex-1 bg-black"
+        className="flex-1"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
           paddingTop: insets.top + 15,

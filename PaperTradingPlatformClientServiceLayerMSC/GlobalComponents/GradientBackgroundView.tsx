@@ -8,7 +8,7 @@ import Svg, {
   Stop,
 } from "react-native-svg";
 
-export type GradientAccentVariant = "blue" | "red";
+export type GradientAccentVariant = "blue" | "emerald";
 
 export interface GradientBackgroundViewProps {
   children?: React.ReactNode;
@@ -35,22 +35,22 @@ const ACCENT_PALETTES = {
     cap3: "#071236",
     cap4: "#0B1C54",
   },
-  red: {
-    body1: "#180408",
-    body2: "#480914",
-    body3: "#8A1424",
-    body4: "#EF2D42",
-    body5: "#FC8392",
-    body6: "#FECFD5",
-    glow0: "#FF243E",
-    glow1: "#FF2E47",
-    glow2: "#FF5C70",
-    glow3: "#FFA6B1",
-    lift1: "#FEE4E8",
-    lift2: "#FED8DE",
-    cap2: "#1B0408",
-    cap3: "#360710",
-    cap4: "#540B18",
+  emerald: {
+    body1: "#041810",
+    body2: "#09482C",
+    body3: "#128A54",
+    body4: "#10B981",
+    body5: "#6EE7B7",
+    body6: "#D1FAE5",
+    glow0: "#10B981",
+    glow1: "#059669",
+    glow2: "#34D399",
+    glow3: "#A7F3D0",
+    lift1: "#E4FEF2",
+    lift2: "#D8FDEA",
+    cap2: "#041B11",
+    cap3: "#073621",
+    cap4: "#0B5434",
   },
 } as const;
 

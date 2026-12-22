@@ -220,7 +220,7 @@ export default function OnboardingVirtualCapitalScreenView({
 
   return (
     <View className="flex-1 bg-[#F2F2F4]">
-      {/* Scroll-reactive parallax GradientBackgroundView (red variant) */}
+      {/* Scroll-reactive parallax GradientBackgroundView (emerald variant) */}
       <Animated.View
         pointerEvents="none"
         style={[
@@ -234,7 +234,7 @@ export default function OnboardingVirtualCapitalScreenView({
           gradientParallaxStyle,
         ]}
       >
-        <GradientBackgroundView accentVariant="red" />
+        <GradientBackgroundView accentVariant="emerald" />
       </Animated.View>
 
       <Animated.ScrollView

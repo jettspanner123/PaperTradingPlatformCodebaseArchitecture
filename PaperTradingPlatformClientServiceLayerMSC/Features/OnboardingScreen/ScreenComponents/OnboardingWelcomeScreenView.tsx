@@ -42,8 +42,8 @@ const CARD_CONFIGS: Record<CardVariant, CardConfig> = {
     iconColor: "rgba(255, 255, 255, 0.14)",
     pillBorderColor: "rgba(255, 255, 255, 0.10)",
     plusBg: "rgba(255, 255, 255, 0.08)",
-    sendBg: "rgba(255, 255, 255, 0.42)",
-    sendIconColor: "rgba(17, 17, 19, 0.65)",
+    sendBg: "rgba(255, 255, 255, 0.16)",
+    sendIconColor: "rgba(17, 17, 19, 0.38)",
   },
   backRight: {
     colors: [
@@ -56,8 +56,8 @@ const CARD_CONFIGS: Record<CardVariant, CardConfig> = {
     iconColor: "rgba(255, 255, 255, 0.14)",
     pillBorderColor: "rgba(255, 255, 255, 0.10)",
     plusBg: "rgba(255, 255, 255, 0.08)",
-    sendBg: "rgba(255, 255, 255, 0.25)",
-    sendIconColor: "rgba(17, 17, 19, 0.55)",
+    sendBg: "rgba(255, 255, 255, 0.14)",
+    sendIconColor: "rgba(17, 17, 19, 0.35)",
   },
 };
 

@@ -41,7 +41,7 @@ function TabIcon({
   switch (option) {
     case HomeScreenNavigationBarOptions.STOCKS:
       return (
-        <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
+        <Svg width={23} height={23} viewBox="0 0 24 24" fill="none">
           <Path
             d="M3 17L9 11L13 15L21 7"
             stroke={color}
@@ -60,7 +60,7 @@ function TabIcon({
       );
     case HomeScreenNavigationBarOptions.PORTFOLIO:
       return (
-        <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
+        <Svg width={23} height={23} viewBox="0 0 24 24" fill="none">
           <Path
             d="M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3V12H21Z"
             stroke={color}
@@ -79,7 +79,7 @@ function TabIcon({
       );
     case HomeScreenNavigationBarOptions.SETTINGS:
       return (
-        <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
+        <Svg width={23} height={23} viewBox="0 0 24 24" fill="none">
           <Circle
             cx={12}
             cy={12}
@@ -98,7 +98,7 @@ function TabIcon({
       );
     case HomeScreenNavigationBarOptions.GENIE:
       return (
-        <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
+        <Svg width={23} height={23} viewBox="0 0 24 24" fill="none">
           <Path
             d="M12 3L14.2 9.2L20.5 11.5L14.2 13.8L12 20L9.8 13.8L3.5 11.5L9.8 9.2L12 3Z"
             stroke={color}
@@ -164,7 +164,7 @@ export default function HomeScreenNavigationBarViewComponent(): React.JSX.Elemen
           left: 0,
           right: 0,
           bottom: 0,
-          height: insets.bottom + 102,
+          height: insets.bottom + 114,
         }}
       />
 
@@ -173,10 +173,10 @@ export default function HomeScreenNavigationBarViewComponent(): React.JSX.Elemen
         onLayout={handleLayout}
         style={{
           position: "absolute",
-          left: 20,
-          right: 20,
+          left: 15,
+          right: 15,
           bottom: insets.bottom + 12,
-          height: 62,
+          height: 70,
           padding: BAR_PADDING,
           borderRadius: 999,
           backgroundColor: "#18181B",
@@ -216,7 +216,7 @@ export default function HomeScreenNavigationBarViewComponent(): React.JSX.Elemen
           return (
             <Pressable
               key={tab.option}
-              className="h-full flex-1 items-center justify-center gap-0.5 active:opacity-80"
+              className="h-full flex-1 items-center justify-center gap-1 active:opacity-80"
               onPress={() => {
                 if (!isActive) {
                   ApplicationHapticFeedbackService.Current.Haptic(
@@ -234,7 +234,7 @@ export default function HomeScreenNavigationBarViewComponent(): React.JSX.Elemen
                     : "Inter_400Regular",
                   color: tintColor,
                 }}
-                className="text-[11px] tracking-tight"
+                className="text-[12.5px] tracking-tight"
               >
                 {tab.label}
               </Text>

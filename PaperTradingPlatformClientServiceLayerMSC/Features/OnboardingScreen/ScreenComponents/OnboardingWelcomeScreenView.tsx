@@ -237,23 +237,23 @@ export default function OnboardingWelcomeScreenView({
     if (!animate) return;
 
     // 1. Front center card first (0ms)
-    frontScale.set(withSpring(1, { duration: 480, dampingRatio: 0.78 }));
-    frontRotate.set(withTiming(0, { duration: 520, easing: EASE_OUT }));
+    frontScale.set(withSpring(1, { duration: 650, dampingRatio: 0.8 }));
+    frontRotate.set(withTiming(0, { duration: 700, easing: EASE_OUT }));
 
-    // 2. Back-left blue card (+120ms)
+    // 2. Back-left blue card (+150ms)
     leftScale.set(
-      withDelay(120, withSpring(1, { duration: 480, dampingRatio: 0.78 }))
+      withDelay(150, withSpring(1, { duration: 650, dampingRatio: 0.8 }))
     );
     leftRotate.set(
-      withDelay(120, withTiming(-14, { duration: 520, easing: EASE_OUT }))
+      withDelay(150, withTiming(-14, { duration: 700, easing: EASE_OUT }))
     );
 
-    // 3. Back-right amber/rose card (+240ms)
+    // 3. Back-right amber/rose card (+300ms)
     rightScale.set(
-      withDelay(240, withSpring(1, { duration: 480, dampingRatio: 0.78 }))
+      withDelay(300, withSpring(1, { duration: 650, dampingRatio: 0.8 }))
     );
     rightRotate.set(
-      withDelay(240, withTiming(12, { duration: 520, easing: EASE_OUT }))
+      withDelay(300, withTiming(12, { duration: 700, easing: EASE_OUT }))
     );
   }, [
     animate,

@@ -43,9 +43,9 @@ export default function OnboardingScreenViewController(): React.JSX.Element {
 
     if (reducedMotion) return;
 
-    headingX.set(withTiming(0, { duration: 600, easing: EASE_OUT }));
-    descX.set(withDelay(140, withTiming(0, { duration: 600, easing: EASE_OUT })));
-    buttonY.set(withDelay(120, withTiming(0, { duration: 650, easing: EASE_OUT })));
+    headingX.set(withTiming(0, { duration: 780, easing: EASE_OUT }));
+    descX.set(withDelay(180, withTiming(0, { duration: 780, easing: EASE_OUT })));
+    buttonY.set(withDelay(160, withTiming(0, { duration: 820, easing: EASE_OUT })));
   }, [reducedMotion, headingX, descX, buttonY]);
 
   const headingStyle = useAnimatedStyle(() => ({

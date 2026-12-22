@@ -228,42 +228,13 @@ export default function OnboardingVirtualCapitalScreenView({
         className="flex-1 bg-black"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
-          paddingTop: insets.top + 8,
+          paddingTop: insets.top,
           paddingBottom: insets.bottom + 96,
           paddingHorizontal: 20,
         }}
       >
-        {/* Skip -> button inside the ScrollView at top-right */}
-        <Animated.View style={headerStyle} className="flex-row justify-end">
-          <Pressable
-            className="flex-row items-center gap-1.5 py-1.5 active:opacity-70"
-            onPress={() => {
-              ApplicationHapticFeedbackService.Current.Haptic(
-                ApplicationHapticFeedbackType.LIGHT
-              );
-              onSkip?.();
-            }}
-          >
-            <Text
-              style={{ fontFamily: "Inter_400Regular" }}
-              className="text-[15px] text-white"
-            >
-              Skip
-            </Text>
-            <Svg width={14} height={14} viewBox="0 0 16 16" fill="none">
-              <Path
-                d="M3 8H13M13 8L8.5 3.5M13 8L8.5 12.5"
-                stroke="#FFFFFF"
-                strokeWidth={1.6}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </Svg>
-          </Pressable>
-        </Animated.View>
-
         {/* Centered blue square + PaperTrade MAX title + subtitle */}
-        <View className="mt-2 items-center">
+        <View className="items-center">
           <Animated.View
             style={badgeStyle}
             className="h-[64px] w-[64px] rounded-[16px] bg-[#2E5CFF]"
@@ -302,7 +273,7 @@ export default function OnboardingVirtualCapitalScreenView({
         </View>
 
         {/* 3 staggered stacked plan cards */}
-        <View className="mt-7 gap-4">
+        <View className="mt-5 gap-4">
           {PLANS.map((plan, index) => (
             <Animated.View key={plan.tier} style={cardStyles[index]}>
               <OnboardingScreenPlanCardViewComponent

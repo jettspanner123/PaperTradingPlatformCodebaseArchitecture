@@ -1,5 +1,6 @@
 import React from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
 import {
   SafeAreaProvider,
   useSafeAreaInsets,
@@ -11,7 +12,9 @@ import ApplicationHapticFeedbackService, {
 import OnboardingScreenPlanCardViewComponent from "../Components/OnboardingScreenPlanCardViewComponent";
 
 export interface OnboardingVirtualCapitalScreenViewProps {
+  onPrevious?: () => void;
   onSkip?: () => void;
+  onComplete?: () => void;
   onSelectPlan?: (tier: "MAX" | "Pro" | "Free") => void;
 }
 
@@ -64,21 +67,24 @@ const PLANS = [
 ];
 
 function VirtualCapitalContent({
+  onPrevious,
   onSkip,
+  onComplete,
   onSelectPlan,
 }: OnboardingVirtualCapitalScreenViewProps): React.JSX.Element {
   const insets = useSafeAreaInsets();
 
   return (
-    <ScrollView
-      className="flex-1 bg-black"
-      showsVerticalScrollIndicator={false}
-      contentContainerStyle={{
-        paddingTop: insets.top + 8,
-        paddingBottom: insets.bottom + 28,
-        paddingHorizontal: 20,
-      }}
-    >
+    <View className="flex-1 bg-black">
+      <ScrollView
+        className="flex-1 bg-black"
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{
+          paddingTop: insets.top + 8,
+          paddingBottom: insets.bottom + 96,
+          paddingHorizontal: 20,
+        }}
+      >
       {/* Skip -> button inside the ScrollView at top-right */}
       <View className="flex-row justify-end">
         <Pressable
@@ -158,6 +164,71 @@ function VirtualCapitalContent({
         ))}
       </View>
     </ScrollView>
+
+      {/* Subtle bottom gradient + floating action bar */}
+      <LinearGradient
+        pointerEvents="none"
+        colors={["rgba(0, 0, 0, 0)", "rgba(0, 0, 0, 0.86)", "#000000"]}
+        locations={[0, 0.45, 1]}
+        style={{
+          position: "absolute",
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: insets.bottom + 96,
+        }}
+      />
+
+      <View
+        style={{
+          position: "absolute",
+          left: 24,
+          right: 24,
+          bottom: insets.bottom + 12,
+          height: 56,
+        }}
+        className="flex-row items-center gap-3"
+      >
+        <Pressable
+          style={{ width: 56, height: 56 }}
+          className="items-center justify-center rounded-full border border-white/15 bg-[#18181B] active:opacity-80"
+          onPress={() => {
+            ApplicationHapticFeedbackService.Current.Haptic(
+              ApplicationHapticFeedbackType.LIGHT
+            );
+            onPrevious?.();
+          }}
+        >
+          <Svg width={18} height={18} viewBox="0 0 18 18" fill="none">
+            <Path
+              d="M11.25 4.5L6.75 9L11.25 13.5"
+              stroke="#FFFFFF"
+              strokeWidth={1.8}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </Svg>
+        </Pressable>
+
+        <Pressable
+          style={{ height: 56 }}
+          className="flex-1 items-center justify-center rounded-full bg-white active:opacity-90"
+          onPress={() => {
+            ApplicationHapticFeedbackService.Current.Haptic(
+              ApplicationHapticFeedbackType.LIGHT
+            );
+            onComplete?.();
+          }}
+        >
+          <Text
+            style={{ fontFamily: "Inter_400Regular" }}
+            className="text-[17px] text-black"
+          >
+            Complete
+          </Text>
+        </Pressable>
+      </View>
+    </View>
   );
 }
 

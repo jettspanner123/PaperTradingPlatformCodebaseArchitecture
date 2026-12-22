@@ -53,6 +53,7 @@ export default class OnboardingScreenHelper {
           isFullScreen: true,
           visual: (
             <OnboardingVirtualCapitalScreenView
+              onPrevious={callbacks?.onPrevious}
               onSkip={callbacks?.onSkip}
               onSelectPlan={callbacks?.onSelectPlan}
             />

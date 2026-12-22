@@ -13,9 +13,16 @@ export default function OnboardingScreenViewController(): React.JSX.Element {
     }
   };
 
+  const handlePrevious = (): void => {
+    if (currentScreenState === OnboardingScreenOptions.LIVE_MARKET) {
+      setCurrentScreenState(OnboardingScreenOptions.WELCOME);
+    }
+  };
+
   const currentScreen = OnboardingScreenHelper.Current.GetScreenForValue(
     currentScreenState,
-    handleNext
+    handleNext,
+    handlePrevious
   );
 
   return <View className="flex-1 bg-black">{currentScreen}</View>;

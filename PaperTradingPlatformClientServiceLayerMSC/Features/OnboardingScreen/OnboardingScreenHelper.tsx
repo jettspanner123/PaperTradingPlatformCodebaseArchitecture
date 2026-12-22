@@ -11,13 +11,19 @@ export default class OnboardingScreenHelper {
 
   public GetScreenForValue(
     state: OnboardingScreenOptions,
-    onNext?: () => void
+    onNext?: () => void,
+    onPrevious?: () => void
   ): React.JSX.Element {
     switch (state) {
       case OnboardingScreenOptions.WELCOME:
         return <OnboardingWelcomeScreenView onNext={onNext} />;
       case OnboardingScreenOptions.LIVE_MARKET:
-        return <OnboardingLiveMarketScreenView onNext={onNext} />;
+        return (
+          <OnboardingLiveMarketScreenView
+            onNext={onNext}
+            onPrevious={onPrevious}
+          />
+        );
       default:
         return (
           <View className="flex-1 items-center justify-center bg-black">

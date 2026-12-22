@@ -1,7 +1,6 @@
 import React from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import Svg, {
   Circle,
   Defs,
@@ -10,14 +9,6 @@ import Svg, {
   Path,
   Stop,
 } from "react-native-svg";
-import ApplicationHapticFeedbackService, {
-  ApplicationHapticFeedbackType,
-} from "../../../GlobalServices/ApplicationHapticFeedbackService";
-
-export interface OnboardingLiveMarketScreenViewProps {
-  onNext?: () => void;
-  onPrevious?: () => void;
-}
 
 const CHART_POINTS = [
   { x: 18, y: 88 },
@@ -42,17 +33,9 @@ const CHART_AREA_PATH = `${CHART_LINE_PATH} L 298 118 L 18 118 Z`;
 
 const TIME_LABELS = ["9:30", "10:30", "11:30", "12:30", "1:30", "2:30", "3:30"];
 
-export default function OnboardingLiveMarketScreenView({
-  onNext,
-  onPrevious,
-}: OnboardingLiveMarketScreenViewProps): React.JSX.Element {
+export default function OnboardingLiveMarketScreenView(): React.JSX.Element {
   return (
-    <SafeAreaProvider>
-      <View className="flex-1 bg-black">
-        <SafeAreaView className="flex-1 justify-between px-6 pb-3">
-          {/* Upper/center stacked live market card deck */}
-          <View className="flex-1 items-center justify-center pb-4">
-            <View className="relative h-[320px] w-[326px] items-center justify-end pb-4">
+    <View className="relative h-[320px] w-[326px] items-center justify-end pb-4">
               {/* Back-most dim card */}
               <View
                 style={{
@@ -345,72 +328,5 @@ export default function OnboardingLiveMarketScreenView({
                 </Text>
               </View>
             </View>
-          </View>
-
-          {/* Bottom heading, description, and white Next CTA */}
-          <View>
-            <Text
-              style={{
-                fontFamily: "Inter_500Medium",
-                fontSize: 40,
-                lineHeight: 50,
-                letterSpacing: -2.0,
-              }}
-              className="text-white"
-            >
-              {"Live market data.\nAlways in sync."}
-            </Text>
-
-            <Text
-              style={{
-                fontFamily: "Inter_400Regular",
-                fontSize: 16.5,
-                lineHeight: 24,
-                letterSpacing: -0.2,
-              }}
-              className="mt-5 text-[#A1A1AA]"
-            >
-              {"Track real-time NSE & BSE stock prices\nsourced directly from trusted market feeds."}
-            </Text>
-
-            <View className="mt-8 flex-row items-center gap-3">
-              <Pressable
-                className="h-[56px] flex-1 items-center justify-center rounded-full border border-white/15 bg-[#18181B] active:opacity-80"
-                onPress={() => {
-                  ApplicationHapticFeedbackService.Current.Haptic(
-                    ApplicationHapticFeedbackType.LIGHT
-                  );
-                  onPrevious?.();
-                }}
-              >
-                <Text
-                  style={{ fontFamily: "Inter_400Regular" }}
-                  className="text-[17px] text-white"
-                >
-                  Previous
-                </Text>
-              </Pressable>
-
-              <Pressable
-                className="h-[56px] flex-1 items-center justify-center rounded-full bg-white active:opacity-90"
-                onPress={() => {
-                  ApplicationHapticFeedbackService.Current.Haptic(
-                    ApplicationHapticFeedbackType.LIGHT
-                  );
-                  onNext?.();
-                }}
-              >
-                <Text
-                  style={{ fontFamily: "Inter_400Regular" }}
-                  className="text-[17px] text-black"
-                >
-                  Next
-                </Text>
-              </Pressable>
-            </View>
-          </View>
-        </SafeAreaView>
-      </View>
-    </SafeAreaProvider>
   );
 }

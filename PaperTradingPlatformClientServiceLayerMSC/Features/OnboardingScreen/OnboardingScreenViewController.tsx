@@ -14,17 +14,29 @@ export default function OnboardingScreenViewController(): React.JSX.Element {
   const handleNext = (): void => {
     if (currentScreenState === OnboardingScreenOptions.WELCOME) {
       setCurrentScreenState(OnboardingScreenOptions.LIVE_MARKET);
+    } else if (currentScreenState === OnboardingScreenOptions.LIVE_MARKET) {
+      setCurrentScreenState(OnboardingScreenOptions.VIRTUAL_CAPITAL);
     }
   };
 
   const handlePrevious = (): void => {
     if (currentScreenState === OnboardingScreenOptions.LIVE_MARKET) {
       setCurrentScreenState(OnboardingScreenOptions.WELCOME);
+    } else if (currentScreenState === OnboardingScreenOptions.VIRTUAL_CAPITAL) {
+      setCurrentScreenState(OnboardingScreenOptions.LIVE_MARKET);
     }
   };
 
-  const step =
-    OnboardingScreenHelper.Current.GetStepConfig(currentScreenState);
+  const step = OnboardingScreenHelper.Current.GetStepConfig(
+    currentScreenState,
+    {
+      onPrevious: handlePrevious,
+    }
+  );
+
+  if (step.isFullScreen) {
+    return <View className="flex-1 bg-black">{step.visual}</View>;
+  }
 
   return (
     <SafeAreaProvider>

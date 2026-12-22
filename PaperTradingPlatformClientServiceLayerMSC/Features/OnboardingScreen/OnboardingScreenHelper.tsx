@@ -3,12 +3,20 @@ import { View } from "react-native";
 import OnboardingScreenOptions from "./OnboardingScreenOptions";
 import OnboardingWelcomeScreenView from "./ScreenComponents/OnboardingWelcomeScreenView";
 import OnboardingLiveMarketScreenView from "./ScreenComponents/OnboardingLiveMarketScreenView";
+import OnboardingVirtualCapitalScreenView from "./ScreenComponents/OnboardingVirtualCapitalScreenView";
 
 export interface OnboardingStepConfig {
   heading: string;
   description: string;
   showPrevious: boolean;
+  isFullScreen?: boolean;
   visual: React.JSX.Element;
+}
+
+export interface OnboardingStepCallbacks {
+  onPrevious?: () => void;
+  onSkip?: () => void;
+  onSelectPlan?: (tier: "MAX" | "Pro" | "Free") => void;
 }
 
 export default class OnboardingScreenHelper {
@@ -16,7 +24,10 @@ export default class OnboardingScreenHelper {
 
   private constructor() {}
 
-  public GetStepConfig(state: OnboardingScreenOptions): OnboardingStepConfig {
+  public GetStepConfig(
+    state: OnboardingScreenOptions,
+    callbacks?: OnboardingStepCallbacks
+  ): OnboardingStepConfig {
     switch (state) {
       case OnboardingScreenOptions.WELCOME:
         return {
@@ -33,6 +44,20 @@ export default class OnboardingScreenHelper {
             "Track real-time NSE & BSE stock prices\nsourced directly from trusted market feeds.",
           showPrevious: true,
           visual: <OnboardingLiveMarketScreenView />,
+        };
+      case OnboardingScreenOptions.VIRTUAL_CAPITAL:
+        return {
+          heading: "",
+          description: "",
+          showPrevious: true,
+          isFullScreen: true,
+          visual: (
+            <OnboardingVirtualCapitalScreenView
+              onPrevious={callbacks?.onPrevious}
+              onSkip={callbacks?.onSkip}
+              onSelectPlan={callbacks?.onSelectPlan}
+            />
+          ),
         };
       default:
         return {

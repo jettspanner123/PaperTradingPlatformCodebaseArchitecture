@@ -1,8 +1,11 @@
 import React from "react";
-import { Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Path, Rect } from "react-native-svg";
+import ApplicationHapticFeedbackService, {
+  ApplicationHapticFeedbackType,
+} from "../../../GlobalServices/ApplicationHapticFeedbackService";
 
 type CardVariant = "front" | "backLeft" | "backRight";
 
@@ -208,7 +211,7 @@ export default function OnboardingWelcomeScreenView(): React.JSX.Element {
   return (
     <SafeAreaProvider>
       <View className="flex-1 bg-black">
-        <SafeAreaView className="flex-1 justify-between px-6 pb-8">
+        <SafeAreaView className="flex-1 justify-between px-6 pb-3">
           {/* Upper/center 3-card stack pushed slightly above center */}
           <View className="flex-1 items-center justify-center pb-6">
             <View className="relative h-[340px] w-[330px] items-center justify-center">
@@ -243,18 +246,36 @@ export default function OnboardingWelcomeScreenView(): React.JSX.Element {
             </View>
           </View>
 
-          {/* 2-line paper trading heading matching LandingScreenViewController typography */}
-          <Text
-            style={{
-              fontFamily: "Inter_500Medium",
-              fontSize: 50,
-              lineHeight: 58,
-              letterSpacing: -2.0,
-            }}
-            className="text-white"
-          >
-            {"Learn real trading.\nZero real risk."}
-          </Text>
+          {/* Bottom heading and white CTA button */}
+          <View>
+            <Text
+              style={{
+                fontFamily: "Inter_500Medium",
+                fontSize: 40,
+                lineHeight: 50,
+                letterSpacing: -2.0,
+              }}
+              className="text-white"
+            >
+              {"Learn real trading.\nZero real risk."}
+            </Text>
+
+            <Pressable
+              className="mt-8 h-[56px] w-full items-center justify-center rounded-full bg-white active:opacity-90"
+              onPress={() => {
+                ApplicationHapticFeedbackService.Current.Haptic(
+                  ApplicationHapticFeedbackType.LIGHT
+                );
+              }}
+            >
+              <Text
+                style={{ fontFamily: "Inter_400Regular" }}
+                className="text-[17px] text-black"
+              >
+                Next
+              </Text>
+            </Pressable>
+          </View>
         </SafeAreaView>
       </View>
     </SafeAreaProvider>

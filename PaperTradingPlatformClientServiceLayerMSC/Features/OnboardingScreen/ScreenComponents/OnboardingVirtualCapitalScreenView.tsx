@@ -252,7 +252,7 @@ export default function OnboardingVirtualCapitalScreenView({
         <View className="items-center">
           <Animated.View
             style={badgeStyle}
-            className="h-[64px] w-[64px] rounded-[16px] bg-[#2E5CFF]"
+            className="h-[64px] w-[64px] rounded-[16px] bg-[#212121]"
           />
 
           <Animated.View style={headerStyle} className="items-center">

@@ -1,7 +1,10 @@
 import React, { useEffect } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Text, useWindowDimensions, View } from "react-native";
 import Animated, {
   Easing,
+  Extrapolation,
+  interpolate,
+  useAnimatedScrollHandler,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
@@ -73,8 +76,11 @@ export default function OnboardingVirtualCapitalScreenView({
   onSelectPlan,
 }: OnboardingVirtualCapitalScreenViewProps): React.JSX.Element {
   const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
   const reducedMotion = useReducedMotion();
   const animate = !reducedMotion;
+
+  const scrollY = useSharedValue(0);
 
   const badgeScale = useSharedValue(animate ? 0.75 : 1);
   const badgeOpacity = useSharedValue(animate ? 0 : 1);
@@ -191,19 +197,51 @@ export default function OnboardingVirtualCapitalScreenView({
   }));
   const cardStyles = [card0Style, card1Style, card2Style];
 
+  const scrollHandler = useAnimatedScrollHandler({
+    onScroll: (event) => {
+      scrollY.set(event.contentOffset.y);
+    },
+  });
+
+  const gradientParallaxStyle = useAnimatedStyle(() => {
+    const y = scrollY.get();
+    const translateY = reducedMotion
+      ? 0
+      : interpolate(y, [0, 560], [0, -160], Extrapolation.CLAMP);
+    const scale = reducedMotion
+      ? 1
+      : interpolate(y, [-120, 0], [1.08, 1], Extrapolation.CLAMP);
+
+    return {
+      opacity: badgeOpacity.get(),
+      transform: [{ translateY }, { scale }],
+    };
+  });
+
   return (
-    <View className="flex-1 bg-black">
-      {/* GradientBackgroundView background */}
+    <View className="flex-1 bg-[#F2F2F4]">
+      {/* Scroll-reactive parallax GradientBackgroundView */}
       <Animated.View
         pointerEvents="none"
-        style={[{ position: "absolute", inset: 0 }, { opacity: badgeOpacity }]}
+        style={[
+          {
+            position: "absolute",
+            top: 0,
+            left: 0,
+            right: 0,
+            height: height + 180,
+          },
+          gradientParallaxStyle,
+        ]}
       >
         <GradientBackgroundView />
       </Animated.View>
 
-      <ScrollView
+      <Animated.ScrollView
         className="flex-1"
         showsVerticalScrollIndicator={false}
+        scrollEventThrottle={16}
+        onScroll={scrollHandler}
         contentContainerStyle={{
           paddingTop: insets.top + 15,
           paddingBottom: insets.bottom + 28,
@@ -264,7 +302,7 @@ export default function OnboardingVirtualCapitalScreenView({
             </Animated.View>
           ))}
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
     </View>
   );
 }

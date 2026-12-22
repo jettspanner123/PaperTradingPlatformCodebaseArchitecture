@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { LayoutChangeEvent, Pressable, Text, View } from "react-native";
 import Animated, {
   Easing,
@@ -118,6 +118,7 @@ export default function HomeScreenNavigationBarViewComponent(): React.JSX.Elemen
   const [barWidth, setBarWidth] = useState(0);
   const isGenieActive =
     CurrentSelectedScreen === HomeScreenNavigationBarOptions.GENIE;
+  const wasGenieActive = useRef(isGenieActive);
   const activeMainIndex = MAIN_NAV_TABS.findIndex(
     (t) => t.option === CurrentSelectedScreen
   );
@@ -125,27 +126,43 @@ export default function HomeScreenNavigationBarViewComponent(): React.JSX.Elemen
     barWidth > 0 ? (barWidth - BAR_PADDING * 2) / MAIN_NAV_TABS.length : 0;
 
   const indicatorX = useSharedValue(0);
-  const indicatorOpacity = useSharedValue(isGenieActive ? 0 : 1);
+  const indicatorScale = useSharedValue(isGenieActive ? 0 : 1);
+  const genieScale = useSharedValue(isGenieActive ? 1 : 0);
 
   useEffect(() => {
+    const cameFromGenie = wasGenieActive.current;
+    wasGenieActive.current = isGenieActive;
+
     if (isGenieActive) {
-      indicatorOpacity.set(
-        reducedMotion ? 0 : withTiming(0, { duration: 180, easing: EASE_OUT })
+      indicatorScale.set(
+        reducedMotion ? 0 : withTiming(0, { duration: 220, easing: EASE_OUT })
+      );
+      genieScale.set(
+        reducedMotion ? 1 : withTiming(1, { duration: 220, easing: EASE_OUT })
       );
       return;
     }
 
-    indicatorOpacity.set(
-      reducedMotion ? 1 : withTiming(1, { duration: 180, easing: EASE_OUT })
-    );
-
     if (tabWidth > 0 && activeMainIndex >= 0) {
       const targetX = activeMainIndex * tabWidth;
-      indicatorX.set(
-        reducedMotion
-          ? targetX
-          : withTiming(targetX, { duration: 240, easing: EASE_OUT })
-      );
+      if (cameFromGenie) {
+        // Snap X to target tab and scale both pills simultaneously
+        indicatorX.set(targetX);
+        indicatorScale.set(
+          reducedMotion ? 1 : withTiming(1, { duration: 220, easing: EASE_OUT })
+        );
+        genieScale.set(
+          reducedMotion ? 0 : withTiming(0, { duration: 220, easing: EASE_OUT })
+        );
+      } else {
+        indicatorScale.set(1);
+        genieScale.set(0);
+        indicatorX.set(
+          reducedMotion
+            ? targetX
+            : withTiming(targetX, { duration: 240, easing: EASE_OUT })
+        );
+      }
     }
   }, [
     isGenieActive,
@@ -153,12 +170,19 @@ export default function HomeScreenNavigationBarViewComponent(): React.JSX.Elemen
     tabWidth,
     reducedMotion,
     indicatorX,
-    indicatorOpacity,
+    indicatorScale,
+    genieScale,
   ]);
 
   const indicatorStyle = useAnimatedStyle(() => ({
-    opacity: indicatorOpacity.get(),
-    transform: [{ translateX: indicatorX.get() }],
+    transform: [
+      { translateX: indicatorX.get() },
+      { scale: indicatorScale.get() },
+    ],
+  }));
+
+  const genieIndicatorStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: genieScale.get() }],
   }));
 
   const handleLayout = (e: LayoutChangeEvent): void => {
@@ -168,7 +192,9 @@ export default function HomeScreenNavigationBarViewComponent(): React.JSX.Elemen
     }
   };
 
-  const genieTintColor = isGenieActive ? "#111113" : "rgba(255, 255, 255, 0.72)";
+  const genieTintColor = isGenieActive
+    ? "#111113"
+    : "rgba(255, 255, 255, 0.72)";
 
   return (
     <>
@@ -215,7 +241,7 @@ export default function HomeScreenNavigationBarViewComponent(): React.JSX.Elemen
           }}
           className="flex-1 flex-row items-center"
         >
-          {/* Sliding white active pill */}
+          {/* Sliding / scaling white active pill */}
           {tabWidth > 0 && (
             <Animated.View
               pointerEvents="none"
@@ -270,17 +296,16 @@ export default function HomeScreenNavigationBarViewComponent(): React.JSX.Elemen
           })}
         </View>
 
-        {/* Separate floating Genie circle (same height as navbar) */}
+        {/* Separate floating Genie circle (same height & inner padding as navbar) */}
         <Pressable
           style={{
             width: BAR_HEIGHT,
             height: BAR_HEIGHT,
+            padding: BAR_PADDING,
             borderRadius: 999,
-            backgroundColor: isGenieActive ? "#FFFFFF" : "#18181B",
+            backgroundColor: "#18181B",
             borderWidth: 1,
-            borderColor: isGenieActive
-              ? "rgba(255, 255, 255, 0.9)"
-              : "rgba(255, 255, 255, 0.14)",
+            borderColor: "rgba(255, 255, 255, 0.14)",
             shadowColor: "#000000",
             shadowOffset: { width: 0, height: 10 },
             shadowOpacity: 0.35,
@@ -297,6 +322,21 @@ export default function HomeScreenNavigationBarViewComponent(): React.JSX.Elemen
             }
           }}
         >
+          <Animated.View
+            pointerEvents="none"
+            style={[
+              {
+                position: "absolute",
+                top: BAR_PADDING,
+                left: BAR_PADDING,
+                right: BAR_PADDING,
+                bottom: BAR_PADDING,
+                borderRadius: 999,
+                backgroundColor: "#FFFFFF",
+              },
+              genieIndicatorStyle,
+            ]}
+          />
           <TabIcon
             option={HomeScreenNavigationBarOptions.GENIE}
             color={genieTintColor}

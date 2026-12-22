@@ -17,7 +17,6 @@ import Animated, {
 import { scheduleOnRN } from "react-native-worklets";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Svg, { Path } from "react-native-svg";
 import ApplicationHapticFeedbackService, {
   ApplicationHapticFeedbackType,
 } from "../../../GlobalServices/ApplicationHapticFeedbackService";
@@ -27,7 +26,6 @@ import OnboardingScreenPlanCardViewComponent from "../Components/OnboardingScree
 export interface OnboardingVirtualCapitalScreenViewProps {
   isExiting?: boolean;
   onExitComplete?: () => void;
-  onPrevious?: () => void;
   onSkip?: () => void;
   onComplete?: () => void;
   onSelectPlan?: (tier: "MAX" | "Pro") => void;
@@ -69,7 +67,6 @@ const PLANS = [
 export default function OnboardingVirtualCapitalScreenView({
   isExiting = false,
   onExitComplete,
-  onPrevious,
   onSkip,
   onComplete,
   onSelectPlan,
@@ -276,37 +273,7 @@ export default function OnboardingVirtualCapitalScreenView({
           },
           barStyle,
         ]}
-        className="flex-row items-center gap-3"
       >
-        <Pressable
-          style={{
-            width: 56,
-            height: 56,
-            shadowColor: "#000000",
-            shadowOffset: { width: 0, height: 8 },
-            shadowOpacity: 0.24,
-            shadowRadius: 16,
-            elevation: 8,
-          }}
-          className="items-center justify-center rounded-full border border-white/15 bg-[#18181B] active:opacity-80"
-          onPress={() => {
-            ApplicationHapticFeedbackService.Current.Haptic(
-              ApplicationHapticFeedbackType.LIGHT
-            );
-            onPrevious?.();
-          }}
-        >
-          <Svg width={18} height={18} viewBox="0 0 18 18" fill="none">
-            <Path
-              d="M11.25 4.5L6.75 9L11.25 13.5"
-              stroke="#FFFFFF"
-              strokeWidth={1.8}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </Svg>
-        </Pressable>
-
         <Pressable
           style={{
             height: 56,
@@ -316,7 +283,7 @@ export default function OnboardingVirtualCapitalScreenView({
             shadowRadius: 16,
             elevation: 8,
           }}
-          className="flex-1 items-center justify-center rounded-full bg-[#2E5CFF] active:opacity-90"
+          className="w-full items-center justify-center rounded-full bg-[#2E5CFF] active:opacity-90"
           onPress={() => {
             ApplicationHapticFeedbackService.Current.Haptic(
               ApplicationHapticFeedbackType.LIGHT

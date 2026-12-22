@@ -1,11 +1,5 @@
 import React, { useEffect } from "react";
-import {
-  Pressable,
-  ScrollView,
-  Text,
-  useWindowDimensions,
-  View,
-} from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -15,11 +9,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
-import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import ApplicationHapticFeedbackService, {
-  ApplicationHapticFeedbackType,
-} from "../../../GlobalServices/ApplicationHapticFeedbackService";
 import GradientBackgroundView from "../../../GlobalComponents/GradientBackgroundView";
 import OnboardingScreenPlanCardViewComponent from "../Components/OnboardingScreenPlanCardViewComponent";
 
@@ -27,8 +17,7 @@ export interface OnboardingVirtualCapitalScreenViewProps {
   isExiting?: boolean;
   onExitComplete?: () => void;
   onSkip?: () => void;
-  onComplete?: () => void;
-  onSelectPlan?: (tier: "MAX" | "Pro") => void;
+  onSelectPlan?: (tier: "MAX" | "Pro" | "Free") => void;
 }
 
 const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
@@ -62,17 +51,28 @@ const PLANS = [
       "Zero real-money risk",
     ],
   },
+  {
+    tier: "Free" as const,
+    tierName: "Free",
+    subtitle: "For beginners starting risk-free stock trading:",
+    price: "₹0.00",
+    ctaLabel: "Continue with Free",
+    features: [
+      "₹15,000 virtual starting balance",
+      "Live market quotes from trusted feeds",
+      "Buy & sell simulated Indian stocks",
+      "Basic portfolio tracker",
+      "Learn at your own pace",
+    ],
+  },
 ];
 
 export default function OnboardingVirtualCapitalScreenView({
   isExiting = false,
   onExitComplete,
-  onSkip,
-  onComplete,
   onSelectPlan,
 }: OnboardingVirtualCapitalScreenViewProps): React.JSX.Element {
   const insets = useSafeAreaInsets();
-  const { height } = useWindowDimensions();
   const reducedMotion = useReducedMotion();
   const animate = !reducedMotion;
 
@@ -88,7 +88,8 @@ export default function OnboardingVirtualCapitalScreenView({
   const card1Opacity = useSharedValue(animate ? 0 : 1);
   const card1Y = useSharedValue(animate ? 48 : 0);
 
-  const barY = useSharedValue(animate ? height : 0);
+  const card2Opacity = useSharedValue(animate ? 0 : 1);
+  const card2Y = useSharedValue(animate ? 48 : 0);
 
   useEffect(() => {
     if (!animate) return;
@@ -106,8 +107,9 @@ export default function OnboardingVirtualCapitalScreenView({
       card1Opacity.set(withTiming(0, { duration: 300, easing: EASE_OUT }));
       card1Y.set(withTiming(36, { duration: 300, easing: EASE_OUT }));
 
-      barY.set(
-        withTiming(height, { duration: 380, easing: EASE_OUT }, (finished) => {
+      card2Y.set(withTiming(36, { duration: 340, easing: EASE_OUT }));
+      card2Opacity.set(
+        withTiming(0, { duration: 340, easing: EASE_OUT }, (finished) => {
           if (finished && onExitComplete) {
             scheduleOnRN(onExitComplete);
           }
@@ -120,7 +122,7 @@ export default function OnboardingVirtualCapitalScreenView({
     badgeScale.set(withTiming(1, { duration: 500, easing: EASE_OUT }));
     badgeOpacity.set(withTiming(1, { duration: 500, easing: EASE_OUT }));
 
-    // 2. Title, subtitle & Skip ->
+    // 2. Title & subtitle
     headerOpacity.set(
       withDelay(80, withTiming(1, { duration: 550, easing: EASE_OUT }))
     );
@@ -143,15 +145,16 @@ export default function OnboardingVirtualCapitalScreenView({
       withDelay(220, withTiming(0, { duration: 600, easing: EASE_OUT }))
     );
 
-    // 4. Floating bottom action bar
-    barY.set(
-      withDelay(140, withTiming(0, { duration: 680, easing: EASE_OUT }))
+    card2Opacity.set(
+      withDelay(320, withTiming(1, { duration: 600, easing: EASE_OUT }))
+    );
+    card2Y.set(
+      withDelay(320, withTiming(0, { duration: 600, easing: EASE_OUT }))
     );
   }, [
     animate,
     isExiting,
     onExitComplete,
-    height,
     badgeScale,
     badgeOpacity,
     headerOpacity,
@@ -160,7 +163,8 @@ export default function OnboardingVirtualCapitalScreenView({
     card0Y,
     card1Opacity,
     card1Y,
-    barY,
+    card2Opacity,
+    card2Y,
   ]);
 
   const badgeStyle = useAnimatedStyle(() => ({
@@ -181,11 +185,11 @@ export default function OnboardingVirtualCapitalScreenView({
     opacity: card1Opacity.get(),
     transform: [{ translateY: card1Y.get() }],
   }));
-  const cardStyles = [card0Style, card1Style];
-
-  const barStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: barY.get() }],
+  const card2Style = useAnimatedStyle(() => ({
+    opacity: card2Opacity.get(),
+    transform: [{ translateY: card2Y.get() }],
   }));
+  const cardStyles = [card0Style, card1Style, card2Style];
 
   return (
     <View className="flex-1 bg-black">
@@ -202,7 +206,7 @@ export default function OnboardingVirtualCapitalScreenView({
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
           paddingTop: insets.top + 15,
-          paddingBottom: insets.bottom + 96,
+          paddingBottom: insets.bottom + 28,
           paddingHorizontal: 20,
         }}
       >
@@ -261,44 +265,6 @@ export default function OnboardingVirtualCapitalScreenView({
           ))}
         </View>
       </ScrollView>
-
-      <Animated.View
-        style={[
-          {
-            position: "absolute",
-            left: 24,
-            right: 24,
-            bottom: insets.bottom + 12,
-            height: 56,
-          },
-          barStyle,
-        ]}
-      >
-        <Pressable
-          style={{
-            height: 56,
-            shadowColor: "#1E40AF",
-            shadowOffset: { width: 0, height: 8 },
-            shadowOpacity: 0.3,
-            shadowRadius: 16,
-            elevation: 8,
-          }}
-          className="w-full items-center justify-center rounded-full bg-[#2E5CFF] active:opacity-90"
-          onPress={() => {
-            ApplicationHapticFeedbackService.Current.Haptic(
-              ApplicationHapticFeedbackType.LIGHT
-            );
-            onComplete?.();
-          }}
-        >
-          <Text
-            style={{ fontFamily: "Inter_500Medium" }}
-            className="text-[17px] text-white"
-          >
-            Continue with Free
-          </Text>
-        </Pressable>
-      </Animated.View>
     </View>
   );
 }

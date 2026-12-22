@@ -8,6 +8,7 @@ import {
 } from "@expo-google-fonts/inter";
 import GradientBackgroundView from "./GlobalComponents/GradientBackgroundView";
 import LandingScreenViewController from "./Features/LandingScreen/LandingScreenViewController";
+import OnboardingScreenViewController from "./Features/OnboardingScreen/OnboardingScreenViewController";
 
 export default function App(): React.JSX.Element {
   const [fontsLoaded] = useFonts({
@@ -20,6 +21,7 @@ export default function App(): React.JSX.Element {
   }
 
   return (
-     <LandingScreenViewController />
+     // <LandingScreenViewController />
+      <OnboardingScreenViewController />
   );
 }

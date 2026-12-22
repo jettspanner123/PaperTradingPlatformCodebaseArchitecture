@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useState } from "react";
 import { Pressable, Text, useWindowDimensions, View } from "react-native";
 import Animated, {
   Easing,
@@ -8,6 +8,7 @@ import Animated, {
   withDelay,
   withTiming,
 } from "react-native-reanimated";
+import { scheduleOnRN } from "react-native-worklets";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import ApplicationHapticFeedbackService, {
   ApplicationHapticFeedbackType,
@@ -22,31 +23,35 @@ export default function OnboardingScreenViewController(): React.JSX.Element {
   const reducedMotion = useReducedMotion();
 
   const [currentScreenState, setCurrentScreenState] =
-    React.useState<OnboardingScreenOptions>(OnboardingScreenOptions.WELCOME);
+    useState<OnboardingScreenOptions>(OnboardingScreenOptions.WELCOME);
+  const [isExiting, setIsExiting] = useState(false);
 
-  const hasAnimatedWelcome = useRef(false);
-  const shouldAnimateWelcome = !hasAnimatedWelcome.current;
-
-  const headingX = useSharedValue(
-    shouldAnimateWelcome && !reducedMotion ? -width : 0
-  );
-  const descX = useSharedValue(
-    shouldAnimateWelcome && !reducedMotion ? -width : 0
-  );
-  const buttonY = useSharedValue(
-    shouldAnimateWelcome && !reducedMotion ? height : 0
-  );
+  const headingX = useSharedValue(reducedMotion ? 0 : -width);
+  const descX = useSharedValue(reducedMotion ? 0 : -width);
+  const buttonY = useSharedValue(reducedMotion ? 0 : height);
 
   useEffect(() => {
-    if (hasAnimatedWelcome.current) return;
-    hasAnimatedWelcome.current = true;
+    if (currentScreenState === OnboardingScreenOptions.VIRTUAL_CAPITAL) {
+      return;
+    }
 
-    if (reducedMotion) return;
+    if (reducedMotion) {
+      headingX.set(0);
+      descX.set(0);
+      buttonY.set(0);
+      return;
+    }
+
+    headingX.set(-width);
+    descX.set(-width);
+    buttonY.set(height);
 
     headingX.set(withTiming(0, { duration: 780, easing: EASE_OUT }));
     descX.set(withDelay(180, withTiming(0, { duration: 780, easing: EASE_OUT })));
-    buttonY.set(withDelay(160, withTiming(0, { duration: 820, easing: EASE_OUT })));
-  }, [reducedMotion, headingX, descX, buttonY]);
+    buttonY.set(
+      withDelay(160, withTiming(0, { duration: 820, easing: EASE_OUT }))
+    );
+  }, [currentScreenState, reducedMotion, width, height, headingX, descX, buttonY]);
 
   const headingStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: headingX.get() }],
@@ -60,26 +65,64 @@ export default function OnboardingScreenViewController(): React.JSX.Element {
     transform: [{ translateY: buttonY.get() }],
   }));
 
+  const transitionTo = (target: OnboardingScreenOptions): void => {
+    if (isExiting) return;
+
+    if (
+      reducedMotion ||
+      currentScreenState === OnboardingScreenOptions.VIRTUAL_CAPITAL
+    ) {
+      setCurrentScreenState(target);
+      return;
+    }
+
+    setIsExiting(true);
+
+    const completeTransition = (): void => {
+      setCurrentScreenState(target);
+      setIsExiting(false);
+    };
+
+    descX.set(withTiming(-width, { duration: 380, easing: EASE_OUT }));
+    headingX.set(
+      withDelay(60, withTiming(-width, { duration: 380, easing: EASE_OUT }))
+    );
+    buttonY.set(
+      withDelay(
+        80,
+        withTiming(
+          height,
+          { duration: 400, easing: EASE_OUT },
+          (finished) => {
+            if (finished) {
+              scheduleOnRN(completeTransition);
+            }
+          }
+        )
+      )
+    );
+  };
+
   const handleNext = (): void => {
     if (currentScreenState === OnboardingScreenOptions.WELCOME) {
-      setCurrentScreenState(OnboardingScreenOptions.LIVE_MARKET);
+      transitionTo(OnboardingScreenOptions.LIVE_MARKET);
     } else if (currentScreenState === OnboardingScreenOptions.LIVE_MARKET) {
-      setCurrentScreenState(OnboardingScreenOptions.VIRTUAL_CAPITAL);
+      transitionTo(OnboardingScreenOptions.VIRTUAL_CAPITAL);
     }
   };
 
   const handlePrevious = (): void => {
     if (currentScreenState === OnboardingScreenOptions.LIVE_MARKET) {
-      setCurrentScreenState(OnboardingScreenOptions.WELCOME);
+      transitionTo(OnboardingScreenOptions.WELCOME);
     } else if (currentScreenState === OnboardingScreenOptions.VIRTUAL_CAPITAL) {
-      setCurrentScreenState(OnboardingScreenOptions.LIVE_MARKET);
+      transitionTo(OnboardingScreenOptions.LIVE_MARKET);
     }
   };
 
   const step = OnboardingScreenHelper.Current.GetStepConfig(
     currentScreenState,
     {
-      shouldAnimateWelcome,
+      isExiting,
       onPrevious: handlePrevious,
     }
   );

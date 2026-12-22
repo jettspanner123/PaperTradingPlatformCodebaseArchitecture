@@ -1,5 +1,5 @@
-import React, { useCallback } from "react";
-import { Text, View } from "react-native";
+import React, { useCallback, useEffect } from "react";
+import { Text, useWindowDimensions, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
   Easing,
@@ -521,12 +521,41 @@ function StockCard({
   );
 }
 
-export default function OnboardingLiveMarketScreenView(): React.JSX.Element {
+export interface OnboardingLiveMarketScreenViewProps {
+  isExiting?: boolean;
+}
+
+export default function OnboardingLiveMarketScreenView({
+  isExiting = false,
+}: OnboardingLiveMarketScreenViewProps): React.JSX.Element {
+  const { width } = useWindowDimensions();
   const activeIndex = useSharedValue(0);
   const dragX = useSharedValue(0);
   const recycleProgress = useSharedValue(1);
   const recycleDirection = useSharedValue(1);
   const reducedMotion = useReducedMotion();
+
+  const slideOffset = width * 0.45;
+  const deckOpacity = useSharedValue(reducedMotion ? 1 : 0);
+  const deckX = useSharedValue(reducedMotion ? 0 : slideOffset);
+
+  useEffect(() => {
+    if (reducedMotion) return;
+
+    if (isExiting) {
+      deckOpacity.set(withTiming(0, { duration: 380, easing: EASE_OUT }));
+      deckX.set(withTiming(slideOffset, { duration: 420, easing: EASE_OUT }));
+      return;
+    }
+
+    deckOpacity.set(withTiming(1, { duration: 620, easing: EASE_OUT }));
+    deckX.set(withTiming(0, { duration: 680, easing: EASE_OUT }));
+  }, [isExiting, reducedMotion, slideOffset, deckOpacity, deckX]);
+
+  const deckContainerStyle = useAnimatedStyle(() => ({
+    opacity: deckOpacity.get(),
+    transform: [{ translateX: deckX.get() }],
+  }));
 
   const triggerHaptic = useCallback(() => {
     ApplicationHapticFeedbackService.Current.Haptic(
@@ -579,7 +608,10 @@ export default function OnboardingLiveMarketScreenView(): React.JSX.Element {
 
   return (
     <GestureDetector gesture={panGesture}>
-      <View className="relative h-[380px] w-[348px] items-center justify-end">
+      <Animated.View
+        style={deckContainerStyle}
+        className="relative h-[380px] w-[348px] items-center justify-end"
+      >
         {STOCK_CARDS.map((card, index) => (
           <StockCard
             key={card.id}
@@ -592,7 +624,7 @@ export default function OnboardingLiveMarketScreenView(): React.JSX.Element {
             reducedMotion={Boolean(reducedMotion)}
           />
         ))}
-      </View>
+      </Animated.View>
     </GestureDetector>
   );
 }

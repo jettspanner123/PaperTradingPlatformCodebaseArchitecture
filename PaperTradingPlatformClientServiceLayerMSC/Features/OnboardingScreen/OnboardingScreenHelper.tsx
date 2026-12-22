@@ -14,7 +14,7 @@ export interface OnboardingStepConfig {
 }
 
 export interface OnboardingStepCallbacks {
-  shouldAnimateWelcome?: boolean;
+  isExiting?: boolean;
   onPrevious?: () => void;
   onSkip?: () => void;
   onSelectPlan?: (tier: "MAX" | "Pro" | "Free") => void;
@@ -37,9 +37,7 @@ export default class OnboardingScreenHelper {
             "Explore real Indian market moves and\nbuild confidence with ₹1,00,000 virtual cash.",
           showPrevious: false,
           visual: (
-            <OnboardingWelcomeScreenView
-              shouldAnimate={callbacks?.shouldAnimateWelcome}
-            />
+            <OnboardingWelcomeScreenView isExiting={callbacks?.isExiting} />
           ),
         };
       case OnboardingScreenOptions.LIVE_MARKET:
@@ -48,7 +46,9 @@ export default class OnboardingScreenHelper {
           description:
             "Track real-time NSE & BSE stock prices\nsourced directly from trusted market feeds.",
           showPrevious: true,
-          visual: <OnboardingLiveMarketScreenView />,
+          visual: (
+            <OnboardingLiveMarketScreenView isExiting={callbacks?.isExiting} />
+          ),
         };
       case OnboardingScreenOptions.VIRTUAL_CAPITAL:
         return {

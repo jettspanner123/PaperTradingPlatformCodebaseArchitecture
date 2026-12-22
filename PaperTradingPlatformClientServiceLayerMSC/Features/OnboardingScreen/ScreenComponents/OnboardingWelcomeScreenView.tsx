@@ -215,14 +215,14 @@ function PromptCard({ variant }: { variant: CardVariant }): React.JSX.Element {
 }
 
 export interface OnboardingWelcomeScreenViewProps {
-  shouldAnimate?: boolean;
+  isExiting?: boolean;
 }
 
 export default function OnboardingWelcomeScreenView({
-  shouldAnimate = true,
+  isExiting = false,
 }: OnboardingWelcomeScreenViewProps): React.JSX.Element {
   const reducedMotion = useReducedMotion();
-  const animate = shouldAnimate && !reducedMotion;
+  const animate = !reducedMotion;
 
   const frontScale = useSharedValue(animate ? 0 : 1);
   const frontRotate = useSharedValue(animate ? -12 : 0);
@@ -235,6 +235,27 @@ export default function OnboardingWelcomeScreenView({
 
   useEffect(() => {
     if (!animate) return;
+
+    if (isExiting) {
+      // Reverse exit: back cards tuck in first, front card scales down last
+      rightScale.set(withTiming(0, { duration: 360, easing: EASE_OUT }));
+      rightRotate.set(withTiming(24, { duration: 360, easing: EASE_OUT }));
+
+      leftScale.set(
+        withDelay(60, withTiming(0, { duration: 360, easing: EASE_OUT }))
+      );
+      leftRotate.set(
+        withDelay(60, withTiming(-26, { duration: 360, easing: EASE_OUT }))
+      );
+
+      frontScale.set(
+        withDelay(110, withTiming(0, { duration: 350, easing: EASE_OUT }))
+      );
+      frontRotate.set(
+        withDelay(110, withTiming(-12, { duration: 350, easing: EASE_OUT }))
+      );
+      return;
+    }
 
     // 1. Front center card first (0ms)
     frontScale.set(withSpring(1, { duration: 650, dampingRatio: 0.8 }));
@@ -257,6 +278,7 @@ export default function OnboardingWelcomeScreenView({
     );
   }, [
     animate,
+    isExiting,
     frontScale,
     frontRotate,
     leftScale,

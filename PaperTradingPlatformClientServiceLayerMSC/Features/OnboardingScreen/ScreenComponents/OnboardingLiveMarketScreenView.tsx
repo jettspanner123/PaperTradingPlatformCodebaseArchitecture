@@ -1,7 +1,8 @@
-import React, { useCallback, useState } from "react";
+import React, { useCallback } from "react";
 import { Text, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
+  Easing,
   Extrapolation,
   interpolate,
   SharedValue,
@@ -136,20 +137,28 @@ const STOCK_CARDS: StockCardData[] = [
   },
 ];
 
+const CARD_COUNT = STOCK_CARDS.length;
 const TIME_LABELS = ["9:30", "10:30", "11:30", "12:30", "1:30", "2:30", "3:30"];
 const SWIPE_THRESHOLD = 85;
 const VELOCITY_THRESHOLD = 600;
-const DRAG_PROGRESS_RANGE = 150;
+const EXIT_DISTANCE = 360;
+const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
 
 function StockCard({
   card,
-  slot,
+  index,
+  activeIndex,
   dragX,
+  recycleProgress,
+  recycleDirection,
   reducedMotion,
 }: {
   card: StockCardData;
-  slot: number;
+  index: number;
+  activeIndex: SharedValue<number>;
   dragX: SharedValue<number>;
+  recycleProgress: SharedValue<number>;
+  recycleDirection: SharedValue<number>;
   reducedMotion: boolean;
 }): React.JSX.Element {
   const linePath = card.points
@@ -158,10 +167,11 @@ function StockCard({
   const areaPath = `${linePath} L 298 118 L 18 118 Z`;
 
   const cardAnimatedStyle = useAnimatedStyle(() => {
+    const slot = (index - activeIndex.get() + CARD_COUNT) % CARD_COUNT;
     const absDrag = Math.abs(dragX.get());
     const progress = interpolate(
       absDrag,
-      [0, DRAG_PROGRESS_RANGE],
+      [0, EXIT_DISTANCE],
       [0, 1],
       Extrapolation.CLAMP
     );
@@ -187,28 +197,41 @@ function StockCard({
         zIndex: 20,
         opacity: interpolate(progress, [0, 1], [0.92, 1]),
         transform: [
+          { translateX: 0 },
           { translateY: interpolate(progress, [0, 1], [-44, 0]) },
+          { rotate: "0deg" },
           { scale: interpolate(progress, [0, 1], [0.91, 1]) },
         ],
       };
     }
 
-    // slot === 2 (back-most card)
+    // slot === 2 (back-most card — smoothly tucks in from the side after swipe)
+    const rp = recycleProgress.get();
+    const dir = recycleDirection.get();
+    const tuckX = reducedMotion ? 0 : interpolate(rp, [0, 1], [dir * 190, 0]);
+    const tuckRotate = reducedMotion ? 0 : interpolate(rp, [0, 1], [dir * 8, 0]);
+    const baseY = interpolate(rp, [0, 1], [-18, -82]);
+    const baseScale = interpolate(rp, [0, 1], [0.94, 0.82]);
+    const baseOpacity = interpolate(rp, [0, 1], [0.15, 0.78]);
+
     return {
       zIndex: 10,
-      opacity: interpolate(progress, [0, 1], [0.78, 0.92]),
+      opacity: interpolate(progress, [0, 1], [baseOpacity, 0.92]),
       transform: [
-        { translateY: interpolate(progress, [0, 1], [-82, -44]) },
-        { scale: interpolate(progress, [0, 1], [0.82, 0.91]) },
+        { translateX: tuckX },
+        { translateY: interpolate(progress, [0, 1], [baseY, -44]) },
+        { rotate: `${tuckRotate}deg` },
+        { scale: interpolate(progress, [0, 1], [baseScale, 0.91]) },
       ],
     };
-  }, [slot, reducedMotion]);
+  }, [index, reducedMotion]);
 
   const badgesAnimatedStyle = useAnimatedStyle(() => {
+    const slot = (index - activeIndex.get() + CARD_COUNT) % CARD_COUNT;
     const absDrag = Math.abs(dragX.get());
     const progress = interpolate(
       absDrag,
-      [0, DRAG_PROGRESS_RANGE],
+      [0, EXIT_DISTANCE],
       [0, 1],
       Extrapolation.CLAMP
     );
@@ -231,11 +254,11 @@ function StockCard({
       opacity: 0,
       transform: [{ scale: 0.85 }],
     };
-  }, [slot]);
+  }, [index]);
 
   return (
     <Animated.View
-      pointerEvents={slot === 0 ? "auto" : "none"}
+      pointerEvents="none"
       style={[
         {
           position: "absolute",
@@ -499,17 +522,17 @@ function StockCard({
 }
 
 export default function OnboardingLiveMarketScreenView(): React.JSX.Element {
-  const [activeIndex, setActiveIndex] = useState(0);
+  const activeIndex = useSharedValue(0);
   const dragX = useSharedValue(0);
+  const recycleProgress = useSharedValue(1);
+  const recycleDirection = useSharedValue(1);
   const reducedMotion = useReducedMotion();
 
-  const cycleToNextCard = useCallback(() => {
+  const triggerHaptic = useCallback(() => {
     ApplicationHapticFeedbackService.Current.Haptic(
       ApplicationHapticFeedbackType.LIGHT
     );
-    setActiveIndex((prev) => (prev + 1) % STOCK_CARDS.length);
-    dragX.set(0);
-  }, [dragX]);
+  }, []);
 
   const panGesture = Gesture.Pan()
     .onUpdate((e) => {
@@ -522,13 +545,23 @@ export default function OnboardingLiveMarketScreenView(): React.JSX.Element {
 
       if (shouldCommit) {
         const direction = e.translationX >= 0 ? 1 : -1;
+        scheduleOnRN(triggerHaptic);
         dragX.set(
           withTiming(
-            direction * 380,
-            { duration: reducedMotion ? 0 : 180 },
+            direction * EXIT_DISTANCE,
+            { duration: reducedMotion ? 0 : 170, easing: EASE_OUT },
             (finished) => {
               if (finished) {
-                scheduleOnRN(cycleToNextCard);
+                recycleDirection.set(direction);
+                recycleProgress.set(0);
+                activeIndex.set((activeIndex.get() + 1) % CARD_COUNT);
+                dragX.set(0);
+                recycleProgress.set(
+                  withTiming(1, {
+                    duration: reducedMotion ? 0 : 340,
+                    easing: EASE_OUT,
+                  })
+                );
               }
             }
           )
@@ -547,19 +580,18 @@ export default function OnboardingLiveMarketScreenView(): React.JSX.Element {
   return (
     <GestureDetector gesture={panGesture}>
       <View className="relative h-[380px] w-[348px] items-center justify-end">
-        {STOCK_CARDS.map((card, index) => {
-          const slot =
-            (index - activeIndex + STOCK_CARDS.length) % STOCK_CARDS.length;
-          return (
-            <StockCard
-              key={card.id}
-              card={card}
-              slot={slot}
-              dragX={dragX}
-              reducedMotion={Boolean(reducedMotion)}
-            />
-          );
-        })}
+        {STOCK_CARDS.map((card, index) => (
+          <StockCard
+            key={card.id}
+            card={card}
+            index={index}
+            activeIndex={activeIndex}
+            dragX={dragX}
+            recycleProgress={recycleProgress}
+            recycleDirection={recycleDirection}
+            reducedMotion={Boolean(reducedMotion)}
+          />
+        ))}
       </View>
     </GestureDetector>
   );

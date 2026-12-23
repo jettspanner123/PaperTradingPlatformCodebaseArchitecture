@@ -1,7 +1,15 @@
 import React, { useMemo, useState } from "react";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Svg, { Circle, Path } from "react-native-svg";
+import Svg, {
+  Circle,
+  Defs,
+  Line,
+  LinearGradient as SvgLinearGradient,
+  Path,
+  Stop,
+} from "react-native-svg";
 
 interface MarketIndexItem {
   name: string;
@@ -11,16 +19,21 @@ interface MarketIndexItem {
 }
 
 interface PopularStockItem {
+  id: string;
   ticker: string;
   name: string;
+  monogram: string;
+  badgeColors: readonly [string, string];
   price: string;
   change: string;
   isPositive: boolean;
-  sparkline: string;
+  points: { x: number; y: number }[];
+  refY: number;
 }
 
 interface MostBoughtItem {
-  initials: string;
+  monogram: string;
+  badgeColors: readonly [string, string];
   ticker: string;
   name: string;
   buys: string;
@@ -40,6 +53,8 @@ interface MoverItem {
 type SectorFilter = "all" | "tech" | "finance" | "consumer";
 
 interface AllStockItem {
+  monogram: string;
+  badgeColors: readonly [string, string];
   ticker: string;
   name: string;
   price: string;
@@ -47,6 +62,19 @@ interface AllStockItem {
   isPositive: boolean;
   sector: Exclude<SectorFilter, "all">;
 }
+
+const CARD_BORDER = "rgba(255, 255, 255, 0.12)";
+const DIVIDER_COLOR = "rgba(255, 255, 255, 0.08)";
+
+const HERO_GRADIENT = ["#1B1D24", "#161A24", "#121C2D"] as const;
+const NEUTRAL_GRADIENT = ["#1B1D22", "#17181D", "#141519"] as const;
+const POSITIVE_GRADIENT = ["#1B1D22", "#161B19", "#132118"] as const;
+const NEGATIVE_GRADIENT = ["#1D1B1C", "#1A1617", "#241416"] as const;
+
+const POSITIVE_ACCENT = "#52C46A";
+const POSITIVE_SOFT = "#6CE084";
+const NEGATIVE_ACCENT = "#FF6B6B";
+const NEGATIVE_SOFT = "#FF8A8A";
 
 const MARKET_INDICES: MarketIndexItem[] = [
   { name: "NIFTY 50", value: "24,380.45", change: "+0.84%", isPositive: true },
@@ -56,42 +84,91 @@ const MARKET_INDICES: MarketIndexItem[] = [
 
 const POPULAR_STOCKS: PopularStockItem[] = [
   {
+    id: "reliance",
     ticker: "RELIANCE",
     name: "Reliance Ind.",
+    monogram: "R",
+    badgeColors: ["#FF6B2C", "#D9381E"],
     price: "₹2,948.50",
     change: "+1.84%",
     isPositive: true,
-    sparkline: "M0,22 L20,19 L40,21 L60,14 L80,15 L100,8 L120,4",
+    refY: 14,
+    points: [
+      { x: 4, y: 34 },
+      { x: 24, y: 26 },
+      { x: 44, y: 36 },
+      { x: 64, y: 22 },
+      { x: 84, y: 24 },
+      { x: 104, y: 12 },
+      { x: 124, y: 14 },
+    ],
   },
   {
+    id: "tcs",
     ticker: "TCS",
     name: "Tata Consultancy",
+    monogram: "TCS",
+    badgeColors: ["#3B82F6", "#1D4ED8"],
     price: "₹4,182.75",
     change: "+2.41%",
     isPositive: true,
-    sparkline: "M0,20 L20,18 L40,16 L60,17 L80,12 L100,10 L120,6",
+    refY: 12,
+    points: [
+      { x: 4, y: 36 },
+      { x: 24, y: 30 },
+      { x: 44, y: 24 },
+      { x: 64, y: 26 },
+      { x: 84, y: 16 },
+      { x: 104, y: 14 },
+      { x: 124, y: 8 },
+    ],
   },
   {
+    id: "infy",
     ticker: "INFY",
     name: "Infosys Ltd.",
+    monogram: "IN",
+    badgeColors: ["#06B6D4", "#0284C7"],
     price: "₹1,894.30",
     change: "+1.62%",
     isPositive: true,
-    sparkline: "M0,21 L20,22 L40,17 L60,15 L80,14 L100,11 L120,8",
+    refY: 16,
+    points: [
+      { x: 4, y: 34 },
+      { x: 24, y: 35 },
+      { x: 44, y: 26 },
+      { x: 64, y: 22 },
+      { x: 84, y: 20 },
+      { x: 104, y: 15 },
+      { x: 124, y: 12 },
+    ],
   },
   {
+    id: "tatamotors",
     ticker: "TATAMOTORS",
     name: "Tata Motors",
+    monogram: "TM",
+    badgeColors: ["#EF4444", "#B91C1C"],
     price: "₹942.18",
     change: "-1.35%",
     isPositive: false,
-    sparkline: "M0,8 L20,10 L40,9 L60,15 L80,17 L100,20 L120,23",
+    refY: 22,
+    points: [
+      { x: 4, y: 10 },
+      { x: 24, y: 14 },
+      { x: 44, y: 12 },
+      { x: 64, y: 22 },
+      { x: 84, y: 26 },
+      { x: 104, y: 32 },
+      { x: 124, y: 36 },
+    ],
   },
 ];
 
 const MOST_BOUGHT: MostBoughtItem[] = [
   {
-    initials: "RE",
+    monogram: "R",
+    badgeColors: ["#FF6B2C", "#D9381E"],
     ticker: "RELIANCE",
     name: "Reliance Ind.",
     buys: "18.4k buys",
@@ -100,7 +177,8 @@ const MOST_BOUGHT: MostBoughtItem[] = [
     isPositive: true,
   },
   {
-    initials: "TC",
+    monogram: "TCS",
+    badgeColors: ["#3B82F6", "#1D4ED8"],
     ticker: "TCS",
     name: "Tata Consultancy",
     buys: "14.1k buys",
@@ -109,7 +187,8 @@ const MOST_BOUGHT: MostBoughtItem[] = [
     isPositive: true,
   },
   {
-    initials: "TM",
+    monogram: "TM",
+    badgeColors: ["#EF4444", "#B91C1C"],
     ticker: "TATAMOTORS",
     name: "Tata Motors",
     buys: "11.9k buys",
@@ -118,7 +197,8 @@ const MOST_BOUGHT: MostBoughtItem[] = [
     isPositive: false,
   },
   {
-    initials: "HD",
+    monogram: "H",
+    badgeColors: ["#A855F7", "#7E22CE"],
     ticker: "HDFCBANK",
     name: "HDFC Bank",
     buys: "9.6k buys",
@@ -150,12 +230,89 @@ const SECTOR_CHIPS: { key: SectorFilter; label: string }[] = [
 ];
 
 const ALL_STOCKS: AllStockItem[] = [
-  { ticker: "TCS", name: "Tata Consultancy", price: "₹4,182.75", change: "+2.41%", isPositive: true, sector: "tech" },
-  { ticker: "INFY", name: "Infosys Ltd.", price: "₹1,894.30", change: "+1.62%", isPositive: true, sector: "tech" },
-  { ticker: "ZOMATO", name: "Zomato Ltd.", price: "₹264.15", change: "+9.42%", isPositive: true, sector: "consumer" },
-  { ticker: "HDFCBANK", name: "HDFC Bank", price: "₹1,684.20", change: "+0.96%", isPositive: true, sector: "finance" },
-  { ticker: "ICICIBANK", name: "ICICI Bank", price: "₹1,298.80", change: "-0.38%", isPositive: false, sector: "finance" },
+  {
+    monogram: "TCS",
+    badgeColors: ["#3B82F6", "#1D4ED8"],
+    ticker: "TCS",
+    name: "Tata Consultancy",
+    price: "₹4,182.75",
+    change: "+2.41%",
+    isPositive: true,
+    sector: "tech",
+  },
+  {
+    monogram: "IN",
+    badgeColors: ["#06B6D4", "#0284C7"],
+    ticker: "INFY",
+    name: "Infosys Ltd.",
+    price: "₹1,894.30",
+    change: "+1.62%",
+    isPositive: true,
+    sector: "tech",
+  },
+  {
+    monogram: "Z",
+    badgeColors: ["#E11D48", "#BE123C"],
+    ticker: "ZOMATO",
+    name: "Zomato Ltd.",
+    price: "₹264.15",
+    change: "+9.42%",
+    isPositive: true,
+    sector: "consumer",
+  },
+  {
+    monogram: "H",
+    badgeColors: ["#A855F7", "#7E22CE"],
+    ticker: "HDFCBANK",
+    name: "HDFC Bank",
+    price: "₹1,684.20",
+    change: "+0.96%",
+    isPositive: true,
+    sector: "finance",
+  },
+  {
+    monogram: "IC",
+    badgeColors: ["#F97316", "#C2410C"],
+    ticker: "ICICIBANK",
+    name: "ICICI Bank",
+    price: "₹1,298.80",
+    change: "-0.38%",
+    isPositive: false,
+    sector: "finance",
+  },
 ];
+
+function StockMonogramBadge({
+  monogram,
+  colors,
+  size = 38,
+}: {
+  monogram: string;
+  colors: readonly [string, string];
+  size?: number;
+}): React.JSX.Element {
+  return (
+    <LinearGradient
+      colors={colors}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={{
+        width: size,
+        height: size,
+        borderRadius: 11,
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      <Text
+        style={{ fontFamily: "Inter_500Medium" }}
+        className={`${monogram.length > 2 ? "text-[11px]" : "text-[14px]"} text-white`}
+      >
+        {monogram}
+      </Text>
+    </LinearGradient>
+  );
+}
 
 export default function HomeScreenStocksScreenView(): React.JSX.Element {
   const insets = useSafeAreaInsets();
@@ -191,51 +348,79 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
     >
       {/* Paper Trading Hero Snapshot */}
       <View className="gap-3">
-        <View className="w-full rounded-[24px] border border-[#2E2E33] bg-[#1B1B1E] p-4 gap-3">
-          <View className="gap-1">
-            <Text
-              style={{ fontFamily: "Inter_400Regular" }}
-              className="text-[12px] leading-[16px] text-[#ACAAAE]"
-            >
-              Available virtual money
-            </Text>
-            <Text
-              style={{ fontFamily: "Inter_500Medium" }}
-              className="text-[30px] leading-[36px] tracking-[-0.4px] text-[#F3F0F4]"
-            >
-              ₹1,00,000.00
-            </Text>
-          </View>
+        <View
+          style={{
+            borderRadius: 24,
+            borderWidth: 1,
+            borderColor: CARD_BORDER,
+            overflow: "hidden",
+          }}
+        >
+          <LinearGradient
+            colors={HERO_GRADIENT}
+            start={{ x: 0.3, y: 0 }}
+            end={{ x: 0.7, y: 1 }}
+            style={{ padding: 18, gap: 14 }}
+          >
+            <View className="gap-1">
+              <Text
+                style={{ fontFamily: "Inter_400Regular" }}
+                className="text-[12.5px] leading-[16px] text-[#8D929C]"
+              >
+                Available virtual money
+              </Text>
+              <Text
+                style={{ fontFamily: "Inter_500Medium" }}
+                className="text-[32px] leading-[38px] tracking-[-0.8px] text-white"
+              >
+                ₹1,00,000.00
+              </Text>
+            </View>
 
-          <Pressable className="w-full items-center justify-center rounded-full bg-white px-6 py-3 active:opacity-90">
-            <Text
-              style={{ fontFamily: "Inter_500Medium" }}
-              className="text-[14px] leading-[18px] text-black"
-            >
-              Buy paper stocks
-            </Text>
-          </Pressable>
+            <Pressable className="w-full items-center justify-center rounded-full bg-white px-6 py-3.5 active:opacity-90">
+              <Text
+                style={{ fontFamily: "Inter_500Medium" }}
+                className="text-[14.5px] leading-[18px] text-black"
+              >
+                Buy paper stocks
+              </Text>
+            </Pressable>
+          </LinearGradient>
         </View>
 
         {/* Inline Stock Search */}
-        <View className="flex-row items-center rounded-full border border-[#2E2E33] bg-[#1B1B1E] px-4 py-3 gap-2.5">
-          <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
-            <Circle cx={11} cy={11} r={7} stroke="#ACAAAE" strokeWidth={1.8} />
-            <Path
-              d="M20 20L16.2 16.2"
-              stroke="#ACAAAE"
-              strokeWidth={1.8}
-              strokeLinecap="round"
+        <View
+          style={{
+            borderRadius: 999,
+            borderWidth: 1,
+            borderColor: CARD_BORDER,
+            overflow: "hidden",
+          }}
+        >
+          <LinearGradient
+            colors={NEUTRAL_GRADIENT}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            className="flex-row items-center px-4 py-3 gap-2.5"
+          >
+            <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
+              <Circle cx={11} cy={11} r={7} stroke="#8D929C" strokeWidth={1.8} />
+              <Path
+                d="M20 20L16.2 16.2"
+                stroke="#8D929C"
+                strokeWidth={1.8}
+                strokeLinecap="round"
+              />
+            </Svg>
+            <TextInput
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+              placeholder="Search NSE tickers or companies (e.g. RELIANCE, TCS)"
+              placeholderTextColor="#7D828C"
+              style={{ fontFamily: "Inter_400Regular" }}
+              className="flex-1 text-[14px] text-white"
             />
-          </Svg>
-          <TextInput
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-            placeholder="Search NSE tickers or companies (e.g. RELIANCE, TCS)"
-            placeholderTextColor="#ACAAAE"
-            style={{ fontFamily: "Inter_400Regular" }}
-            className="flex-1 text-[14px] text-[#F3F0F4]"
-          />
+          </LinearGradient>
         </View>
       </View>
 
@@ -244,28 +429,42 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
         {MARKET_INDICES.map((indexItem) => (
           <View
             key={indexItem.name}
-            className="flex-1 justify-between gap-1 rounded-[16px] border border-[#2E2E33] bg-[#1B1B1E] p-3"
+            style={{
+              flex: 1,
+              borderRadius: 20,
+              borderWidth: 1,
+              borderColor: CARD_BORDER,
+              overflow: "hidden",
+            }}
           >
-            <Text
-              style={{ fontFamily: "Inter_500Medium" }}
-              className="text-[11px] leading-[14px] text-[#ACAAAE]"
+            <LinearGradient
+              colors={indexItem.isPositive ? POSITIVE_GRADIENT : NEGATIVE_GRADIENT}
+              start={{ x: 0.5, y: 0 }}
+              end={{ x: 0.5, y: 1 }}
+              style={{ flex: 1, padding: 12, justifyContent: "space-between", gap: 4 }}
             >
-              {indexItem.name}
-            </Text>
-            <Text
-              style={{ fontFamily: "Inter_500Medium" }}
-              className="text-[13px] leading-[18px] text-[#F3F0F4]"
-            >
-              {indexItem.value}
-            </Text>
-            <Text
-              style={{ fontFamily: "Inter_500Medium" }}
-              className={`text-[12px] leading-[16px] ${
-                indexItem.isPositive ? "text-[#5AF0B3]" : "text-[#FFB4AB]"
-              }`}
-            >
-              {indexItem.change}
-            </Text>
+              <Text
+                style={{ fontFamily: "Inter_500Medium" }}
+                className="text-[11px] leading-[14px] text-[#8D929C]"
+              >
+                {indexItem.name}
+              </Text>
+              <Text
+                style={{ fontFamily: "Inter_500Medium" }}
+                className="text-[13.5px] leading-[18px] text-white"
+              >
+                {indexItem.value}
+              </Text>
+              <Text
+                style={{
+                  fontFamily: "Inter_500Medium",
+                  color: indexItem.isPositive ? POSITIVE_ACCENT : NEGATIVE_ACCENT,
+                }}
+                className="text-[12px] leading-[16px]"
+              >
+                {indexItem.change}
+              </Text>
+            </LinearGradient>
           </View>
         ))}
       </View>
@@ -275,13 +474,13 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
         <View className="flex-row items-baseline justify-between gap-2">
           <Text
             style={{ fontFamily: "Inter_500Medium" }}
-            className="text-[20px] leading-[26px] tracking-[-0.15px] text-[#F3F0F4]"
+            className="text-[20px] leading-[26px] tracking-[-0.4px] text-white"
           >
             Popular Indian stocks
           </Text>
           <Text
-            style={{ fontFamily: "Inter_500Medium" }}
-            className="text-[12px] leading-[14px] text-[#ACAAAE]"
+            style={{ fontFamily: "Inter_400Regular" }}
+            className="text-[12px] leading-[14px] text-[#7D828C]"
           >
             Live paper quotes
           </Text>
@@ -292,58 +491,131 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={{ gap: 12 }}
         >
-          {POPULAR_STOCKS.map((stock) => (
-            <Pressable
-              key={stock.ticker}
-              className="w-40 justify-between gap-2 rounded-[16px] border border-[#2E2E33] bg-[#1F1F22] p-4 active:bg-[#2A2A2D]"
-            >
-              <View className="flex-row items-center justify-between gap-1">
-                <Text
-                  style={{ fontFamily: "Inter_500Medium" }}
-                  className="text-[13px] leading-[18px] text-[#F3F0F4]"
-                >
-                  {stock.ticker}
-                </Text>
-                <Text
-                  style={{ fontFamily: "Inter_500Medium" }}
-                  className={`text-[12px] leading-[16px] ${
-                    stock.isPositive ? "text-[#5AF0B3]" : "text-[#FFB4AB]"
-                  }`}
-                >
-                  {stock.change}
-                </Text>
-              </View>
+          {POPULAR_STOCKS.map((stock) => {
+            const linePath = stock.points
+              .map((pt, i) => `${i === 0 ? "M" : "L"} ${pt.x} ${pt.y}`)
+              .join(" ");
+            const areaPath = `${linePath} L 124 44 L 4 44 Z`;
+            const accent = stock.isPositive ? POSITIVE_ACCENT : NEGATIVE_ACCENT;
+            const accentSoft = stock.isPositive ? POSITIVE_SOFT : NEGATIVE_SOFT;
 
-              <View className="h-7 w-full justify-center">
-                <Svg width="100%" height={28} viewBox="0 0 120 28">
-                  <Path
-                    d={stock.sparkline}
-                    fill="none"
-                    stroke={stock.isPositive ? "#5AF0B3" : "#FFB4AB"}
-                    strokeWidth={1.8}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </Svg>
-              </View>
+            return (
+              <Pressable
+                key={stock.id}
+                style={{
+                  width: 176,
+                  borderRadius: 24,
+                  borderWidth: 1,
+                  borderColor: CARD_BORDER,
+                  overflow: "hidden",
+                }}
+                className="active:opacity-90"
+              >
+                <LinearGradient
+                  colors={stock.isPositive ? POSITIVE_GRADIENT : NEGATIVE_GRADIENT}
+                  start={{ x: 0.5, y: 0 }}
+                  end={{ x: 0.5, y: 1 }}
+                  style={{ padding: 14, gap: 10 }}
+                >
+                  {/* Header row with rounded-square monogram badge */}
+                  <View className="flex-row items-center gap-2.5">
+                    <StockMonogramBadge
+                      monogram={stock.monogram}
+                      colors={stock.badgeColors}
+                      size={36}
+                    />
+                    <View className="flex-1">
+                      <Text
+                        style={{ fontFamily: "Inter_500Medium" }}
+                        className="text-[13.5px] leading-[18px] text-white"
+                        numberOfLines={1}
+                      >
+                        {stock.ticker}
+                      </Text>
+                      <Text
+                        style={{ fontFamily: "Inter_500Medium", color: accent }}
+                        className="text-[11.5px] leading-[15px]"
+                      >
+                        {stock.change}
+                      </Text>
+                    </View>
+                  </View>
 
-              <View>
-                <Text
-                  style={{ fontFamily: "Inter_400Regular" }}
-                  className="text-[12px] leading-[16px] text-[#ACAAAE]"
-                  numberOfLines={1}
-                >
-                  {stock.name}
-                </Text>
-                <Text
-                  style={{ fontFamily: "Inter_500Medium" }}
-                  className="mt-1 text-[16px] leading-[22px] text-[#F3F0F4]"
-                >
-                  {stock.price}
-                </Text>
-              </View>
-            </Pressable>
-          ))}
+                  {/* Onboarding-style dotted area chart */}
+                  <View className="h-[44px] w-full">
+                    <Svg
+                      width="100%"
+                      height="100%"
+                      viewBox="0 0 128 44"
+                      preserveAspectRatio="none"
+                    >
+                      <Defs>
+                        <SvgLinearGradient
+                          id={`popArea-${stock.id}`}
+                          x1="0"
+                          y1="0"
+                          x2="0"
+                          y2="1"
+                        >
+                          <Stop offset="0%" stopColor={accent} stopOpacity="0.24" />
+                          <Stop offset="100%" stopColor={accent} stopOpacity="0" />
+                        </SvgLinearGradient>
+                      </Defs>
+
+                      <Line
+                        x1={4}
+                        y1={stock.refY}
+                        x2={124}
+                        y2={stock.refY}
+                        stroke={accent}
+                        strokeOpacity={0.38}
+                        strokeWidth={1}
+                        strokeDasharray="3 3"
+                      />
+
+                      <Path d={areaPath} fill={`url(#popArea-${stock.id})`} />
+
+                      <Path
+                        d={linePath}
+                        stroke={accent}
+                        strokeWidth={1.8}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        fill="none"
+                      />
+
+                      {stock.points.map((pt, idx) => (
+                        <Circle
+                          key={idx}
+                          cx={pt.x}
+                          cy={pt.y}
+                          r={idx === stock.points.length - 1 ? 3 : 2}
+                          fill={accentSoft}
+                        />
+                      ))}
+                    </Svg>
+                  </View>
+
+                  {/* Company name & price */}
+                  <View>
+                    <Text
+                      style={{ fontFamily: "Inter_400Regular" }}
+                      className="text-[12px] leading-[16px] text-[#8D929C]"
+                      numberOfLines={1}
+                    >
+                      {stock.name}
+                    </Text>
+                    <Text
+                      style={{ fontFamily: "Inter_500Medium" }}
+                      className="mt-0.5 text-[16px] leading-[22px] text-white"
+                    >
+                      {stock.price}
+                    </Text>
+                  </View>
+                </LinearGradient>
+              </Pressable>
+            );
+          })}
         </ScrollView>
       </View>
 
@@ -352,82 +624,96 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
         <View className="flex-row items-baseline justify-between gap-2">
           <Text
             style={{ fontFamily: "Inter_500Medium" }}
-            className="text-[20px] leading-[26px] tracking-[-0.15px] text-[#F3F0F4]"
+            className="text-[20px] leading-[26px] tracking-[-0.4px] text-white"
           >
             Most bought today
           </Text>
           <Text
-            style={{ fontFamily: "Inter_500Medium" }}
-            className="text-[12px] leading-[14px] text-[#ACAAAE]"
+            style={{ fontFamily: "Inter_400Regular" }}
+            className="text-[12px] leading-[14px] text-[#7D828C]"
           >
             Top paper orders
           </Text>
         </View>
 
-        <View className="w-full overflow-hidden rounded-[16px] border border-[#2E2E33] bg-[#1B1B1E]">
-          {MOST_BOUGHT.map((item, idx) => (
-            <View
-              key={item.ticker}
-              className={`flex-row items-center justify-between gap-3 px-4 py-3 ${
-                idx < MOST_BOUGHT.length - 1 ? "border-b border-[#2E2E33]" : ""
-              }`}
-            >
-              <View className="flex-1 flex-row items-center gap-3">
-                <View className="h-10 w-10 items-center justify-center rounded-full border border-[#2E2E33] bg-[#2A2A2D]">
-                  <Text
-                    style={{ fontFamily: "Inter_500Medium" }}
-                    className="text-[12px] text-[#F3F0F4]"
-                  >
-                    {item.initials}
-                  </Text>
+        <View
+          style={{
+            borderRadius: 24,
+            borderWidth: 1,
+            borderColor: CARD_BORDER,
+            overflow: "hidden",
+          }}
+        >
+          <LinearGradient
+            colors={NEUTRAL_GRADIENT}
+            start={{ x: 0.5, y: 0 }}
+            end={{ x: 0.5, y: 1 }}
+          >
+            {MOST_BOUGHT.map((item, idx) => (
+              <View
+                key={item.ticker}
+                style={
+                  idx < MOST_BOUGHT.length - 1
+                    ? { borderBottomWidth: 1, borderBottomColor: DIVIDER_COLOR }
+                    : undefined
+                }
+                className="flex-row items-center justify-between gap-3 px-4 py-3.5"
+              >
+                <View className="flex-1 flex-row items-center gap-3">
+                  <StockMonogramBadge
+                    monogram={item.monogram}
+                    colors={item.badgeColors}
+                    size={40}
+                  />
+
+                  <View className="flex-1">
+                    <Text
+                      style={{ fontFamily: "Inter_500Medium" }}
+                      className="text-[14.5px] leading-[20px] text-white"
+                    >
+                      {item.ticker}
+                    </Text>
+                    <Text
+                      style={{ fontFamily: "Inter_400Regular" }}
+                      className="text-[12px] leading-[16px] text-[#7D828C]"
+                      numberOfLines={1}
+                    >
+                      {item.name} · {item.buys}
+                    </Text>
+                  </View>
                 </View>
 
-                <View className="flex-1">
-                  <Text
-                    style={{ fontFamily: "Inter_500Medium" }}
-                    className="text-[14px] leading-[20px] text-[#F3F0F4]"
-                  >
-                    {item.ticker}
-                  </Text>
-                  <Text
-                    style={{ fontFamily: "Inter_400Regular" }}
-                    className="text-[12px] leading-[16px] text-[#ACAAAE]"
-                    numberOfLines={1}
-                  >
-                    {item.name} · {item.buys}
-                  </Text>
+                <View className="flex-row items-center gap-3">
+                  <View className="items-end">
+                    <Text
+                      style={{ fontFamily: "Inter_500Medium" }}
+                      className="text-[14px] leading-[18px] text-white"
+                    >
+                      {item.price}
+                    </Text>
+                    <Text
+                      style={{
+                        fontFamily: "Inter_500Medium",
+                        color: item.isPositive ? POSITIVE_ACCENT : NEGATIVE_ACCENT,
+                      }}
+                      className="text-[12px] leading-[16px]"
+                    >
+                      {item.change}
+                    </Text>
+                  </View>
+
+                  <Pressable className="rounded-full bg-white px-3.5 py-1.5 active:opacity-90">
+                    <Text
+                      style={{ fontFamily: "Inter_500Medium" }}
+                      className="text-[12px] leading-[14px] text-black"
+                    >
+                      Buy
+                    </Text>
+                  </Pressable>
                 </View>
               </View>
-
-              <View className="flex-row items-center gap-3">
-                <View className="items-end">
-                  <Text
-                    style={{ fontFamily: "Inter_500Medium" }}
-                    className="text-[14px] leading-[18px] text-[#F3F0F4]"
-                  >
-                    {item.price}
-                  </Text>
-                  <Text
-                    style={{ fontFamily: "Inter_500Medium" }}
-                    className={`text-[12px] leading-[16px] ${
-                      item.isPositive ? "text-[#5AF0B3]" : "text-[#FFB4AB]"
-                    }`}
-                  >
-                    {item.change}
-                  </Text>
-                </View>
-
-                <Pressable className="rounded-full bg-white px-3 py-1.5 active:opacity-90">
-                  <Text
-                    style={{ fontFamily: "Inter_500Medium" }}
-                    className="text-[12px] leading-[14px] text-black"
-                  >
-                    Buy
-                  </Text>
-                </Pressable>
-              </View>
-            </View>
-          ))}
+            ))}
+          </LinearGradient>
         </View>
       </View>
 
@@ -436,12 +722,20 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
         <View className="flex-row items-center justify-between gap-2">
           <Text
             style={{ fontFamily: "Inter_500Medium" }}
-            className="text-[20px] leading-[26px] tracking-[-0.15px] text-[#F3F0F4]"
+            className="text-[20px] leading-[26px] tracking-[-0.4px] text-white"
           >
             Top movers
           </Text>
 
-          <View className="flex-row items-center gap-1 rounded-full border border-[#2E2E33] bg-[#1B1B1E] p-1">
+          <View
+            style={{
+              borderRadius: 999,
+              borderWidth: 1,
+              borderColor: CARD_BORDER,
+              backgroundColor: "#17181D",
+            }}
+            className="flex-row items-center gap-1 p-1"
+          >
             <Pressable
               onPress={() => setMoverTab("gainers")}
               className={`rounded-full px-3 py-1 ${
@@ -451,7 +745,7 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
               <Text
                 style={{ fontFamily: "Inter_500Medium" }}
                 className={`text-[12px] leading-[14px] ${
-                  moverTab === "gainers" ? "text-black" : "text-[#ACAAAE]"
+                  moverTab === "gainers" ? "text-black" : "text-[#8D929C]"
                 }`}
               >
                 Gainers
@@ -467,7 +761,7 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
               <Text
                 style={{ fontFamily: "Inter_500Medium" }}
                 className={`text-[12px] leading-[14px] ${
-                  moverTab === "losers" ? "text-black" : "text-[#ACAAAE]"
+                  moverTab === "losers" ? "text-black" : "text-[#8D929C]"
                 }`}
               >
                 Losers
@@ -476,50 +770,72 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
           </View>
         </View>
 
-        <View className="flex-row flex-wrap justify-between gap-y-2">
+        <View className="flex-row flex-wrap justify-between gap-y-2.5">
           {activeMovers.map((mover) => (
             <Pressable
               key={mover.ticker}
-              className="w-[48.8%] justify-between gap-2 rounded-[16px] border border-[#2E2E33] bg-[#1B1B1E] p-3 active:bg-[#1F1F22]"
+              style={{
+                width: "48.6%",
+                borderRadius: 20,
+                borderWidth: 1,
+                borderColor: CARD_BORDER,
+                overflow: "hidden",
+              }}
+              className="active:opacity-90"
             >
-              <View className="flex-row items-center justify-between gap-1">
-                <Text
-                  style={{ fontFamily: "Inter_500Medium" }}
-                  className="text-[13px] leading-[20px] text-[#F3F0F4]"
-                >
-                  {mover.ticker}
-                </Text>
-                <View
-                  className={`rounded-full px-2 py-0.5 ${
-                    mover.isPositive ? "bg-[#1C503A]" : "bg-[#4D161A]"
-                  }`}
-                >
+              <LinearGradient
+                colors={mover.isPositive ? POSITIVE_GRADIENT : NEGATIVE_GRADIENT}
+                start={{ x: 0.5, y: 0 }}
+                end={{ x: 0.5, y: 1 }}
+                style={{ padding: 14, justifyContent: "space-between", gap: 10 }}
+              >
+                <View className="flex-row items-center justify-between gap-1">
                   <Text
                     style={{ fontFamily: "Inter_500Medium" }}
-                    className={`text-[11px] leading-[14px] ${
-                      mover.isPositive ? "text-[#B8EFD1]" : "text-[#FFDAD6]"
-                    }`}
+                    className="text-[13.5px] leading-[20px] text-white"
                   >
-                    {mover.change}
+                    {mover.ticker}
+                  </Text>
+                  <View
+                    style={{
+                      backgroundColor: mover.isPositive
+                        ? "rgba(82, 196, 106, 0.16)"
+                        : "rgba(255, 107, 107, 0.16)",
+                      borderWidth: 1,
+                      borderColor: mover.isPositive
+                        ? "rgba(82, 196, 106, 0.28)"
+                        : "rgba(255, 107, 107, 0.28)",
+                    }}
+                    className="rounded-full px-2 py-0.5"
+                  >
+                    <Text
+                      style={{
+                        fontFamily: "Inter_500Medium",
+                        color: mover.isPositive ? POSITIVE_SOFT : NEGATIVE_SOFT,
+                      }}
+                      className="text-[11px] leading-[14px]"
+                    >
+                      {mover.change}
+                    </Text>
+                  </View>
+                </View>
+
+                <View>
+                  <Text
+                    style={{ fontFamily: "Inter_400Regular" }}
+                    className="text-[12px] leading-[16px] text-[#8D929C]"
+                    numberOfLines={1}
+                  >
+                    {mover.name}
+                  </Text>
+                  <Text
+                    style={{ fontFamily: "Inter_500Medium" }}
+                    className="mt-1 text-[15px] leading-[20px] text-white"
+                  >
+                    {mover.price}
                   </Text>
                 </View>
-              </View>
-
-              <View>
-                <Text
-                  style={{ fontFamily: "Inter_400Regular" }}
-                  className="text-[12px] leading-[16px] text-[#ACAAAE]"
-                  numberOfLines={1}
-                >
-                  {mover.name}
-                </Text>
-                <Text
-                  style={{ fontFamily: "Inter_500Medium" }}
-                  className="mt-1 text-[14px] leading-[18px] text-[#F3F0F4]"
-                >
-                  {mover.price}
-                </Text>
-              </View>
+              </LinearGradient>
             </Pressable>
           ))}
         </View>
@@ -530,13 +846,13 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
         <View className="flex-row items-baseline justify-between gap-2">
           <Text
             style={{ fontFamily: "Inter_500Medium" }}
-            className="text-[20px] leading-[26px] tracking-[-0.15px] text-[#F3F0F4]"
+            className="text-[20px] leading-[26px] tracking-[-0.4px] text-white"
           >
             All NSE stocks
           </Text>
           <Text
-            style={{ fontFamily: "Inter_500Medium" }}
-            className="text-[12px] leading-[14px] text-[#ACAAAE]"
+            style={{ fontFamily: "Inter_400Regular" }}
+            className="text-[12px] leading-[14px] text-[#7D828C]"
           >
             Tap any stock to buy
           </Text>
@@ -554,16 +870,23 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
               <Pressable
                 key={chip.key}
                 onPress={() => setSelectedSector(chip.key)}
+                style={
+                  !isSelected
+                    ? {
+                        borderWidth: 1,
+                        borderColor: CARD_BORDER,
+                        backgroundColor: "#17181D",
+                      }
+                    : undefined
+                }
                 className={`rounded-full px-3.5 py-1.5 ${
-                  isSelected
-                    ? "bg-white"
-                    : "border border-[#2E2E33] bg-[#1B1B1E]"
+                  isSelected ? "bg-white" : ""
                 }`}
               >
                 <Text
                   style={{ fontFamily: "Inter_500Medium" }}
                   className={`text-[12px] leading-[14px] ${
-                    isSelected ? "text-black" : "text-[#ACAAAE]"
+                    isSelected ? "text-black" : "text-[#8D929C]"
                   }`}
                 >
                   {chip.label}
@@ -574,49 +897,71 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
         </ScrollView>
 
         {/* All Stocks List */}
-        <View className="w-full overflow-hidden rounded-[16px] border border-[#2E2E33] bg-[#1B1B1E]">
-          {filteredStocks.map((stock, idx) => (
-            <Pressable
-              key={stock.ticker}
-              className={`flex-row items-center justify-between gap-3 px-4 py-3 active:bg-[#1F1F22] ${
-                idx < filteredStocks.length - 1
-                  ? "border-b border-[#2E2E33]"
-                  : ""
-              }`}
-            >
-              <View>
-                <Text
-                  style={{ fontFamily: "Inter_500Medium" }}
-                  className="text-[14px] leading-[20px] text-[#F3F0F4]"
-                >
-                  {stock.ticker}
-                </Text>
-                <Text
-                  style={{ fontFamily: "Inter_400Regular" }}
-                  className="text-[12px] leading-[16px] text-[#ACAAAE]"
-                >
-                  {stock.name}
-                </Text>
-              </View>
+        <View
+          style={{
+            borderRadius: 24,
+            borderWidth: 1,
+            borderColor: CARD_BORDER,
+            overflow: "hidden",
+          }}
+        >
+          <LinearGradient
+            colors={NEUTRAL_GRADIENT}
+            start={{ x: 0.5, y: 0 }}
+            end={{ x: 0.5, y: 1 }}
+          >
+            {filteredStocks.map((stock, idx) => (
+              <Pressable
+                key={stock.ticker}
+                style={
+                  idx < filteredStocks.length - 1
+                    ? { borderBottomWidth: 1, borderBottomColor: DIVIDER_COLOR }
+                    : undefined
+                }
+                className="flex-row items-center justify-between gap-3 px-4 py-3.5 active:opacity-80"
+              >
+                <View className="flex-row items-center gap-3">
+                  <StockMonogramBadge
+                    monogram={stock.monogram}
+                    colors={stock.badgeColors}
+                    size={38}
+                  />
+                  <View>
+                    <Text
+                      style={{ fontFamily: "Inter_500Medium" }}
+                      className="text-[14.5px] leading-[20px] text-white"
+                    >
+                      {stock.ticker}
+                    </Text>
+                    <Text
+                      style={{ fontFamily: "Inter_400Regular" }}
+                      className="text-[12px] leading-[16px] text-[#7D828C]"
+                    >
+                      {stock.name}
+                    </Text>
+                  </View>
+                </View>
 
-              <View className="items-end">
-                <Text
-                  style={{ fontFamily: "Inter_500Medium" }}
-                  className="text-[14px] leading-[18px] text-[#F3F0F4]"
-                >
-                  {stock.price}
-                </Text>
-                <Text
-                  style={{ fontFamily: "Inter_500Medium" }}
-                  className={`text-[12px] leading-[16px] ${
-                    stock.isPositive ? "text-[#5AF0B3]" : "text-[#FFB4AB]"
-                  }`}
-                >
-                  {stock.change}
-                </Text>
-              </View>
-            </Pressable>
-          ))}
+                <View className="items-end">
+                  <Text
+                    style={{ fontFamily: "Inter_500Medium" }}
+                    className="text-[14px] leading-[18px] text-white"
+                  >
+                    {stock.price}
+                  </Text>
+                  <Text
+                    style={{
+                      fontFamily: "Inter_500Medium",
+                      color: stock.isPositive ? POSITIVE_ACCENT : NEGATIVE_ACCENT,
+                    }}
+                    className="text-[12px] leading-[16px]"
+                  >
+                    {stock.change}
+                  </Text>
+                </View>
+              </Pressable>
+            ))}
+          </LinearGradient>
         </View>
       </View>
     </ScrollView>

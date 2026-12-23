@@ -14,6 +14,7 @@ import Svg, { Circle, Path } from "react-native-svg";
 import ApplicationHapticFeedbackService, {
   ApplicationHapticFeedbackType,
 } from "../../../../GlobalServices/ApplicationHapticFeedbackService";
+import ApplicationZIndexConstants from "../../../../GlobalConstants/ApplicationZIndexConstants";
 import HomeScreenNavigationBarStateStore from "../../../../GlobalStateStores/HomeScreenNavigationBarStateStore";
 import HomeScreenNavigationBarOptions from "./HomeScreenNavigationBarOptions";
 
@@ -224,6 +225,7 @@ export default function HomeScreenNavigationBarViewComponent(): React.JSX.Elemen
           right: 0,
           bottom: 0,
           height: insets.bottom + 114,
+          zIndex: ApplicationZIndexConstants.NAVIGATION_BAR_UNDERLAY_INDEX,
         }}
       />
 
@@ -235,6 +237,7 @@ export default function HomeScreenNavigationBarViewComponent(): React.JSX.Elemen
           right: 15,
           bottom: insets.bottom + 5,
           height: BAR_HEIGHT,
+          zIndex: ApplicationZIndexConstants.NAVIGATION_BAR_INDEX,
         }}
         className="flex-row items-center gap-3"
       >

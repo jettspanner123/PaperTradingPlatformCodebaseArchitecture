@@ -1,16 +1,13 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { LayoutChangeEvent, Pressable, Text, View } from "react-native";
-import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
   Easing,
   interpolate,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
-  withSpring,
   withTiming,
 } from "react-native-reanimated";
-import { scheduleOnRN } from "react-native-worklets";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, Path } from "react-native-svg";
@@ -123,7 +120,6 @@ export default function HomeScreenNavigationBarViewComponent(): React.JSX.Elemen
   const isGenieActive =
     CurrentSelectedScreen === HomeScreenNavigationBarOptions.GENIE;
   const wasGenieActive = useRef(isGenieActive);
-  const wasDraggedRef = useRef(false);
   const activeMainIndex = MAIN_NAV_TABS.findIndex(
     (t) => t.option === CurrentSelectedScreen
   );
@@ -133,22 +129,7 @@ export default function HomeScreenNavigationBarViewComponent(): React.JSX.Elemen
   const indicatorX = useSharedValue(0);
   const indicatorScale = useSharedValue(isGenieActive ? 0 : 1);
   const swellProgress = useSharedValue(1);
-  const dragScale = useSharedValue(1);
-  const dragStartX = useSharedValue(0);
   const genieScale = useSharedValue(isGenieActive ? 1 : 0);
-
-  const commitTabFromDrag = useCallback(
-    (targetIndex: number) => {
-      const targetTab = MAIN_NAV_TABS[targetIndex];
-      if (!targetTab || targetTab.option === CurrentSelectedScreen) return;
-      wasDraggedRef.current = true;
-      ApplicationHapticFeedbackService.Current.Haptic(
-        ApplicationHapticFeedbackType.SELECTION
-      );
-      SetCurrentSelectedScreen(targetTab.option);
-    },
-    [CurrentSelectedScreen, SetCurrentSelectedScreen]
-  );
 
   useEffect(() => {
     const cameFromGenie = wasGenieActive.current;
@@ -166,13 +147,8 @@ export default function HomeScreenNavigationBarViewComponent(): React.JSX.Elemen
 
     if (tabWidth > 0 && activeMainIndex >= 0) {
       const targetX = activeMainIndex * tabWidth;
-      if (wasDraggedRef.current) {
-        // Drag release already snapped indicatorX & shrunk dragScale
-        wasDraggedRef.current = false;
-        return;
-      }
-
       if (cameFromGenie) {
+        // Snap X to target tab and scale both pills simultaneously
         indicatorX.set(targetX);
         swellProgress.set(1);
         indicatorScale.set(
@@ -188,9 +164,8 @@ export default function HomeScreenNavigationBarViewComponent(): React.JSX.Elemen
           indicatorX.set(targetX);
           swellProgress.set(1);
         } else {
-          indicatorX.set(
-            withTiming(targetX, { duration: 560, easing: EASE_OUT })
-          );
+          // Simultaneously slide X and swell outside navbar bounds (1 -> 1.34 -> 1)
+          indicatorX.set(withTiming(targetX, { duration: 560, easing: EASE_OUT }));
           swellProgress.set(0);
           swellProgress.set(withTiming(1, { duration: 560, easing: EASE_OUT }));
         }
@@ -207,58 +182,6 @@ export default function HomeScreenNavigationBarViewComponent(): React.JSX.Elemen
     genieScale,
   ]);
 
-  const panGesture = Gesture.Pan()
-    .manualActivation(true)
-    .onTouchesDown((e, state) => {
-      if (isGenieActive || tabWidth <= 0 || activeMainIndex < 0) {
-        state.fail();
-        return;
-      }
-      const touchX = (e.allTouches[0]?.x ?? -1) - BAR_PADDING;
-      const activeStart = activeMainIndex * tabWidth;
-      const activeEnd = activeStart + tabWidth;
-      if (touchX >= activeStart && touchX <= activeEnd) {
-        state.activate();
-      } else {
-        state.fail();
-      }
-    })
-    .onStart(() => {
-      dragStartX.set(indicatorX.get());
-      dragScale.set(
-        reducedMotion ? 1 : withSpring(1.34, { duration: 200, dampingRatio: 0.78 })
-      );
-    })
-    .onUpdate((e) => {
-      const maxX = (MAIN_NAV_TABS.length - 1) * tabWidth;
-      const nextX = Math.max(0, Math.min(maxX, dragStartX.get() + e.translationX));
-      indicatorX.set(nextX);
-    })
-    .onFinalize(() => {
-      if (tabWidth <= 0) return;
-      const maxIndex = MAIN_NAV_TABS.length - 1;
-      const targetIndex = Math.max(
-        0,
-        Math.min(maxIndex, Math.round(indicatorX.get() / tabWidth))
-      );
-      const targetX = targetIndex * tabWidth;
-
-      indicatorX.set(
-        reducedMotion
-          ? targetX
-          : withSpring(targetX, { duration: 340, dampingRatio: 0.84 })
-      );
-      dragScale.set(
-        reducedMotion
-          ? 1
-          : withSpring(1, { duration: 340, dampingRatio: 0.84 })
-      );
-
-      if (targetIndex !== activeMainIndex) {
-        scheduleOnRN(commitTabFromDrag, targetIndex);
-      }
-    });
-
   const indicatorStyle = useAnimatedStyle(() => {
     const swellScale = interpolate(
       swellProgress.get(),
@@ -268,7 +191,7 @@ export default function HomeScreenNavigationBarViewComponent(): React.JSX.Elemen
     return {
       transform: [
         { translateX: indicatorX.get() },
-        { scale: indicatorScale.get() * swellScale * dragScale.get() },
+        { scale: indicatorScale.get() * swellScale },
       ],
     };
   });
@@ -315,81 +238,79 @@ export default function HomeScreenNavigationBarViewComponent(): React.JSX.Elemen
         }}
         className="flex-row items-center gap-3"
       >
-        {/* Main 3-tab floating pill with slideable active indicator */}
-        <GestureDetector gesture={panGesture}>
-          <View
-            onLayout={handleLayout}
-            style={{
-              height: BAR_HEIGHT,
-              padding: BAR_PADDING,
-              borderRadius: 999,
-              backgroundColor: "#18181B",
-              borderWidth: 1,
-              borderColor: "rgba(255, 255, 255, 0.14)",
-              shadowColor: "#000000",
-              shadowOffset: { width: 0, height: 10 },
-              shadowOpacity: 0.35,
-              shadowRadius: 18,
-              elevation: 10,
-            }}
-            className="flex-1 flex-row items-center"
-          >
-            {/* Sliding / scaling / draggable white active pill */}
-            {tabWidth > 0 && (
-              <Animated.View
-                pointerEvents="none"
-                style={[
-                  {
-                    position: "absolute",
-                    left: BAR_PADDING,
-                    top: BAR_PADDING,
-                    bottom: BAR_PADDING,
-                    width: tabWidth,
-                    borderRadius: 999,
-                    backgroundColor: "#FFFFFF",
-                  },
-                  indicatorStyle,
-                ]}
-              />
-            )}
+        {/* Main 3-tab floating pill */}
+        <View
+          onLayout={handleLayout}
+          style={{
+            height: BAR_HEIGHT,
+            padding: BAR_PADDING,
+            borderRadius: 999,
+            backgroundColor: "#18181B",
+            borderWidth: 1,
+            borderColor: "rgba(255, 255, 255, 0.14)",
+            shadowColor: "#000000",
+            shadowOffset: { width: 0, height: 10 },
+            shadowOpacity: 0.35,
+            shadowRadius: 18,
+            elevation: 10,
+          }}
+          className="flex-1 flex-row items-center"
+        >
+          {/* Sliding / scaling white active pill */}
+          {tabWidth > 0 && (
+            <Animated.View
+              pointerEvents="none"
+              style={[
+                {
+                  position: "absolute",
+                  left: BAR_PADDING,
+                  top: BAR_PADDING,
+                  bottom: BAR_PADDING,
+                  width: tabWidth,
+                  borderRadius: 999,
+                  backgroundColor: "#FFFFFF",
+                },
+                indicatorStyle,
+              ]}
+            />
+          )}
 
-            {MAIN_NAV_TABS.map((tab) => {
-              const isActive = tab.option === CurrentSelectedScreen;
-              const tintColor = isActive
-                ? "#111113"
-                : "rgba(255, 255, 255, 0.62)";
+          {MAIN_NAV_TABS.map((tab) => {
+            const isActive = tab.option === CurrentSelectedScreen;
+            const tintColor = isActive
+              ? "#111113"
+              : "rgba(255, 255, 255, 0.62)";
 
-              return (
-                <Pressable
-                  key={tab.option}
-                  style={{ zIndex: 2 }}
-                  className="h-full flex-1 items-center justify-center gap-1 active:opacity-80"
-                  onPress={() => {
-                    if (!isActive) {
-                      ApplicationHapticFeedbackService.Current.Haptic(
-                        ApplicationHapticFeedbackType.SELECTION
-                      );
-                      SetCurrentSelectedScreen(tab.option);
-                    }
+            return (
+              <Pressable
+                key={tab.option}
+                style={{ zIndex: 2 }}
+                className="h-full flex-1 items-center justify-center gap-1 active:opacity-80"
+                onPress={() => {
+                  if (!isActive) {
+                    ApplicationHapticFeedbackService.Current.Haptic(
+                      ApplicationHapticFeedbackType.SELECTION
+                    );
+                    SetCurrentSelectedScreen(tab.option);
+                  }
+                }}
+              >
+                <TabIcon option={tab.option} color={tintColor} />
+                <Text
+                  style={{
+                    fontFamily: isActive
+                      ? "Inter_500Medium"
+                      : "Inter_400Regular",
+                    color: tintColor,
                   }}
+                  className="text-[12.5px] tracking-tight"
                 >
-                  <TabIcon option={tab.option} color={tintColor} />
-                  <Text
-                    style={{
-                      fontFamily: isActive
-                        ? "Inter_500Medium"
-                        : "Inter_400Regular",
-                      color: tintColor,
-                    }}
-                    className="text-[12.5px] tracking-tight"
-                  >
-                    {tab.label}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
-        </GestureDetector>
+                  {tab.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
 
         {/* Separate floating Genie circle (same height & inner padding as navbar) */}
         <Pressable

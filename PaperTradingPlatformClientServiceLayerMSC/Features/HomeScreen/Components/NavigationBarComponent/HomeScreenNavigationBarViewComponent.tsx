@@ -137,10 +137,10 @@ export default function HomeScreenNavigationBarViewComponent(): React.JSX.Elemen
 
     if (isGenieActive) {
       indicatorScale.set(
-        reducedMotion ? 0 : withTiming(0, { duration: 300, easing: EASE_OUT })
+        reducedMotion ? 0 : withTiming(0, { duration: 380, easing: EASE_OUT })
       );
       genieScale.set(
-        reducedMotion ? 1 : withTiming(1, { duration: 300, easing: EASE_OUT })
+        reducedMotion ? 1 : withTiming(1, { duration: 380, easing: EASE_OUT })
       );
       return;
     }
@@ -152,10 +152,10 @@ export default function HomeScreenNavigationBarViewComponent(): React.JSX.Elemen
         indicatorX.set(targetX);
         swellProgress.set(1);
         indicatorScale.set(
-          reducedMotion ? 1 : withTiming(1, { duration: 300, easing: EASE_OUT })
+          reducedMotion ? 1 : withTiming(1, { duration: 380, easing: EASE_OUT })
         );
         genieScale.set(
-          reducedMotion ? 0 : withTiming(0, { duration: 300, easing: EASE_OUT })
+          reducedMotion ? 0 : withTiming(0, { duration: 380, easing: EASE_OUT })
         );
       } else {
         indicatorScale.set(1);
@@ -164,10 +164,10 @@ export default function HomeScreenNavigationBarViewComponent(): React.JSX.Elemen
           indicatorX.set(targetX);
           swellProgress.set(1);
         } else {
-          // Simultaneously slide X and swell outside navbar bounds (1 -> 1.18 -> 1)
-          indicatorX.set(withTiming(targetX, { duration: 420, easing: EASE_OUT }));
+          // Simultaneously slide X and swell outside navbar bounds (1 -> 1.34 -> 1)
+          indicatorX.set(withTiming(targetX, { duration: 560, easing: EASE_OUT }));
           swellProgress.set(0);
-          swellProgress.set(withTiming(1, { duration: 420, easing: EASE_OUT }));
+          swellProgress.set(withTiming(1, { duration: 560, easing: EASE_OUT }));
         }
       }
     }
@@ -186,7 +186,7 @@ export default function HomeScreenNavigationBarViewComponent(): React.JSX.Elemen
     const swellScale = interpolate(
       swellProgress.get(),
       [0, 0.5, 1],
-      [1, 1.18, 1]
+      [1, 1.34, 1]
     );
     return {
       transform: [

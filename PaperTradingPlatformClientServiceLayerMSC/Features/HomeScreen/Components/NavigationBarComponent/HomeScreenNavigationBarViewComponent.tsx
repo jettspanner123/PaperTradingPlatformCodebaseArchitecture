@@ -164,7 +164,7 @@ export default function HomeScreenNavigationBarViewComponent(): React.JSX.Elemen
           indicatorX.set(targetX);
           swellProgress.set(1);
         } else {
-          // Simultaneously slide X and swell outside navbar bounds (1 -> 1.34 -> 1)
+          // Simultaneously slide X and swell outside navbar bounds (1 -> 1.5 -> 1)
           indicatorX.set(withTiming(targetX, { duration: 560, easing: EASE_OUT }));
           swellProgress.set(0);
           swellProgress.set(withTiming(1, { duration: 560, easing: EASE_OUT }));
@@ -186,7 +186,7 @@ export default function HomeScreenNavigationBarViewComponent(): React.JSX.Elemen
     const swellScale = interpolate(
       swellProgress.get(),
       [0, 0.5, 1],
-      [1, 1.34, 1]
+      [1, 1.5, 1]
     );
     return {
       transform: [

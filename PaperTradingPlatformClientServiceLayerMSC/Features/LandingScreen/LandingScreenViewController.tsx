@@ -10,7 +10,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
-import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Circle, Path } from "react-native-svg";
 import GradientBackgroundView from "../../GlobalComponents/GradientBackgroundView";
 import ApplicationRootScreenOptions from "../../GlobalConstants/ApplicationRootScreenOptions";
@@ -201,8 +201,7 @@ export default function LandingScreenViewController(): React.JSX.Element {
         <GradientBackgroundView />
       </Animated.View>
 
-      <SafeAreaProvider>
-        <SafeAreaView className="flex-1 justify-between">
+      <SafeAreaView className="flex-1 justify-between">
           {/* Top wavy chart graphic with nodes, arrow, and percentage pills */}
           <View className="relative w-full h-[36%] mt-2">
             <Svg
@@ -348,7 +347,6 @@ export default function LandingScreenViewController(): React.JSX.Element {
             </Animated.View>
           </View>
         </SafeAreaView>
-      </SafeAreaProvider>
     </View>
   );
 }

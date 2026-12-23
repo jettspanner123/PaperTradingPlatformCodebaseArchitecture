@@ -9,7 +9,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
-import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView } from "react-native-safe-area-context";
 import ApplicationHapticFeedbackService, {
   ApplicationHapticFeedbackType,
 } from "../../GlobalServices/ApplicationHapticFeedbackService";
@@ -142,9 +142,8 @@ export default function OnboardingScreenViewController(): React.JSX.Element {
   );
 
   return (
-    <SafeAreaProvider>
-      <View className="flex-1 bg-black">
-        {step.isFullScreen ? (
+    <View className="flex-1 bg-black">
+      {step.isFullScreen ? (
           step.visual
         ) : (
           <SafeAreaView className="flex-1 justify-between px-6 pb-3">
@@ -234,7 +233,6 @@ export default function OnboardingScreenViewController(): React.JSX.Element {
             </View>
           </SafeAreaView>
         )}
-      </View>
-    </SafeAreaProvider>
+    </View>
   );
 }

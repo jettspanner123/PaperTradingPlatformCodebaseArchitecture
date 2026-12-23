@@ -50,7 +50,15 @@ interface MoverItem {
   isPositive: boolean;
 }
 
-type SectorFilter = "all" | "tech" | "finance" | "consumer";
+type SectorFilter =
+  | "all"
+  | "tech"
+  | "finance"
+  | "consumer"
+  | "energy"
+  | "auto"
+  | "pharma"
+  | "metals";
 
 interface AllStockItem {
   monogram: string;
@@ -227,6 +235,10 @@ const SECTOR_CHIPS: { key: SectorFilter; label: string }[] = [
   { key: "tech", label: "Tech" },
   { key: "finance", label: "Finance" },
   { key: "consumer", label: "Consumer" },
+  { key: "energy", label: "Energy" },
+  { key: "auto", label: "Auto" },
+  { key: "pharma", label: "Pharma" },
+  { key: "metals", label: "Metals" },
 ];
 
 const ALL_STOCKS: AllStockItem[] = [
@@ -279,6 +291,46 @@ const ALL_STOCKS: AllStockItem[] = [
     change: "-0.38%",
     isPositive: false,
     sector: "finance",
+  },
+  {
+    monogram: "R",
+    badgeColors: ["#FF6B2C", "#D9381E"],
+    ticker: "RELIANCE",
+    name: "Reliance Ind.",
+    price: "₹2,948.50",
+    change: "+1.84%",
+    isPositive: true,
+    sector: "energy",
+  },
+  {
+    monogram: "TM",
+    badgeColors: ["#EF4444", "#B91C1C"],
+    ticker: "TATAMOTORS",
+    name: "Tata Motors",
+    price: "₹942.18",
+    change: "-1.35%",
+    isPositive: false,
+    sector: "auto",
+  },
+  {
+    monogram: "SP",
+    badgeColors: ["#10B981", "#047857"],
+    ticker: "SUNPHARMA",
+    name: "Sun Pharma",
+    price: "₹1,842.60",
+    change: "+1.18%",
+    isPositive: true,
+    sector: "pharma",
+  },
+  {
+    monogram: "TS",
+    badgeColors: ["#6366F1", "#4338CA"],
+    ticker: "TATASTEEL",
+    name: "Tata Steel",
+    price: "₹154.90",
+    change: "+2.05%",
+    isPositive: true,
+    sector: "metals",
   },
 ];
 
@@ -377,10 +429,13 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
               </Text>
             </View>
 
-            <Pressable className="w-full items-center justify-center rounded-full bg-white px-6 py-3.5 active:opacity-90">
+            <Pressable
+              style={{ height: 52 }}
+              className="w-full items-center justify-center rounded-full bg-white active:opacity-90"
+            >
               <Text
                 style={{ fontFamily: "Inter_500Medium" }}
-                className="text-[14.5px] leading-[18px] text-black"
+                className="text-[16px] text-black"
               >
                 Buy paper stocks
               </Text>
@@ -391,6 +446,7 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
         {/* Inline Stock Search */}
         <View
           style={{
+            height: 56,
             borderRadius: 999,
             borderWidth: 1,
             borderColor: CARD_BORDER,
@@ -401,7 +457,13 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
             colors={NEUTRAL_GRADIENT}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
-            className="flex-row items-center px-4 py-3 gap-2.5"
+            style={{
+              height: "100%",
+              flexDirection: "row",
+              alignItems: "center",
+              paddingHorizontal: 18,
+              gap: 10,
+            }}
           >
             <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
               <Circle cx={11} cy={11} r={7} stroke="#8D929C" strokeWidth={1.8} />
@@ -489,7 +551,8 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ gap: 12 }}
+          style={{ marginHorizontal: -16 }}
+          contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}
         >
           {POPULAR_STOCKS.map((stock) => {
             const linePath = stock.points
@@ -503,7 +566,7 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
               <Pressable
                 key={stock.id}
                 style={{
-                  width: 176,
+                  width: 220,
                   borderRadius: 24,
                   borderWidth: 1,
                   borderColor: CARD_BORDER,
@@ -515,26 +578,26 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
                   colors={stock.isPositive ? POSITIVE_GRADIENT : NEGATIVE_GRADIENT}
                   start={{ x: 0.5, y: 0 }}
                   end={{ x: 0.5, y: 1 }}
-                  style={{ padding: 14, gap: 10 }}
+                  style={{ padding: 18, gap: 14 }}
                 >
                   {/* Header row with rounded-square monogram badge */}
-                  <View className="flex-row items-center gap-2.5">
+                  <View className="flex-row items-center gap-3">
                     <StockMonogramBadge
                       monogram={stock.monogram}
                       colors={stock.badgeColors}
-                      size={36}
+                      size={40}
                     />
                     <View className="flex-1">
                       <Text
                         style={{ fontFamily: "Inter_500Medium" }}
-                        className="text-[13.5px] leading-[18px] text-white"
+                        className="text-[14.5px] leading-[19px] text-white"
                         numberOfLines={1}
                       >
                         {stock.ticker}
                       </Text>
                       <Text
                         style={{ fontFamily: "Inter_500Medium", color: accent }}
-                        className="text-[11.5px] leading-[15px]"
+                        className="text-[12px] leading-[16px]"
                       >
                         {stock.change}
                       </Text>
@@ -542,7 +605,7 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
                   </View>
 
                   {/* Onboarding-style dotted area chart */}
-                  <View className="h-[44px] w-full">
+                  <View className="h-[60px] w-full">
                     <Svg
                       width="100%"
                       height="100%"
@@ -770,13 +833,14 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
           </View>
         </View>
 
-        <View className="flex-row flex-wrap justify-between gap-y-2.5">
+        <View className="flex-row flex-wrap justify-between gap-y-3">
           {activeMovers.map((mover) => (
             <Pressable
               key={mover.ticker}
               style={{
                 width: "48.6%",
-                borderRadius: 20,
+                minHeight: 128,
+                borderRadius: 22,
                 borderWidth: 1,
                 borderColor: CARD_BORDER,
                 overflow: "hidden",
@@ -787,7 +851,12 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
                 colors={mover.isPositive ? POSITIVE_GRADIENT : NEGATIVE_GRADIENT}
                 start={{ x: 0.5, y: 0 }}
                 end={{ x: 0.5, y: 1 }}
-                style={{ padding: 14, justifyContent: "space-between", gap: 10 }}
+                style={{
+                  flex: 1,
+                  padding: 18,
+                  justifyContent: "space-between",
+                  gap: 16,
+                }}
               >
                 <View className="flex-row items-center justify-between gap-1">
                   <Text
@@ -862,7 +931,8 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ gap: 8 }}
+          style={{ marginHorizontal: -16 }}
+          contentContainerStyle={{ paddingHorizontal: 16, gap: 10 }}
         >
           {SECTOR_CHIPS.map((chip) => {
             const isSelected = selectedSector === chip.key;
@@ -870,22 +940,23 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
               <Pressable
                 key={chip.key}
                 onPress={() => setSelectedSector(chip.key)}
-                style={
-                  !isSelected
-                    ? {
+                style={{
+                  height: 36,
+                  ...(isSelected
+                    ? {}
+                    : {
                         borderWidth: 1,
                         borderColor: CARD_BORDER,
                         backgroundColor: "#17181D",
-                      }
-                    : undefined
-                }
-                className={`rounded-full px-3.5 py-1.5 ${
+                      }),
+                }}
+                className={`items-center justify-center rounded-full px-4 ${
                   isSelected ? "bg-white" : ""
                 }`}
               >
                 <Text
                   style={{ fontFamily: "Inter_500Medium" }}
-                  className={`text-[12px] leading-[14px] ${
+                  className={`text-[13px] leading-[16px] ${
                     isSelected ? "text-black" : "text-[#8D929C]"
                   }`}
                 >

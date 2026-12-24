@@ -875,68 +875,72 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
 
         <GradientCardFrame colors={NEUTRAL_GRADIENT}>
             {MOST_BOUGHT.map((item, idx) => (
-              <View
+              <Pressable
                 key={item.ticker}
-                style={
-                  idx < MOST_BOUGHT.length - 1
+                style={{
+                  paddingHorizontal: 20,
+                  paddingVertical: 18,
+                  gap: 14,
+                  ...(idx < MOST_BOUGHT.length - 1
                     ? { borderBottomWidth: 1, borderBottomColor: DIVIDER_COLOR }
-                    : undefined
-                }
-                className="flex-row items-center justify-between gap-3 px-4 py-3.5"
+                    : {}),
+                }}
+                className="active:opacity-80"
               >
-                <View className="flex-1 flex-row items-center gap-3">
-                  <StockMonogramBadge
-                    monogram={item.monogram}
-                    colors={item.badgeColors}
-                    size={40}
-                  />
+                <View className="flex-row items-center justify-between gap-3">
+                  <View className="flex-1 flex-row items-center gap-3.5">
+                    <StockMonogramBadge
+                      monogram={item.monogram}
+                      colors={item.badgeColors}
+                      size={44}
+                    />
 
-                  <View className="flex-1">
-                    <Text
-                      style={{ fontFamily: "Inter_500Medium" }}
-                      className="text-[14.5px] leading-[20px] text-white"
-                    >
-                      {item.ticker}
-                    </Text>
-                    <Text
-                      style={{ fontFamily: "Inter_400Regular" }}
-                      className="text-[12px] leading-[16px] text-[#7D828C]"
-                      numberOfLines={1}
-                    >
-                      {item.name} · {item.buys}
-                    </Text>
-                  </View>
-                </View>
-
-                <View className="flex-row items-center gap-3">
-                  <View className="items-end">
-                    <Text
-                      style={{ fontFamily: "Inter_500Medium" }}
-                      className="text-[14px] leading-[18px] text-white"
-                    >
-                      {item.price}
-                    </Text>
-                    <Text
-                      style={{
-                        fontFamily: "Inter_500Medium",
-                        color: item.isPositive ? POSITIVE_ACCENT : NEGATIVE_ACCENT,
-                      }}
-                      className="text-[12px] leading-[16px]"
-                    >
-                      {item.change}
-                    </Text>
+                    <View className="flex-1 gap-0.5">
+                      <Text
+                        style={{ fontFamily: "Inter_500Medium" }}
+                        className="text-[15.5px] leading-[20px] text-white"
+                      >
+                        {item.ticker}
+                      </Text>
+                      <Text
+                        style={{ fontFamily: "Inter_400Regular" }}
+                        className="text-[12.5px] leading-[17px] text-[#7D828C]"
+                        numberOfLines={1}
+                      >
+                        {item.name} · {item.buys}
+                      </Text>
+                    </View>
                   </View>
 
-                  <Pressable className="rounded-full bg-white px-3.5 py-1.5 active:opacity-90">
-                    <Text
-                      style={{ fontFamily: "Inter_500Medium" }}
-                      className="text-[12px] leading-[14px] text-black"
-                    >
-                      Buy
-                    </Text>
-                  </Pressable>
+                  <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
+                    <Path
+                      d="M9 6L15 12L9 18"
+                      stroke="#8D929C"
+                      strokeWidth={1.8}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </Svg>
                 </View>
-              </View>
+
+                <View className="flex-row items-baseline gap-2.5">
+                  <Text
+                    style={{ fontFamily: "Inter_500Medium" }}
+                    className="text-[16.5px] leading-[22px] text-white"
+                  >
+                    {item.price}
+                  </Text>
+                  <Text
+                    style={{
+                      fontFamily: "Inter_500Medium",
+                      color: item.isPositive ? POSITIVE_ACCENT : NEGATIVE_ACCENT,
+                    }}
+                    className="text-[13px] leading-[18px]"
+                  >
+                    {item.change}
+                  </Text>
+                </View>
+              </Pressable>
             ))}
         </GradientCardFrame>
       </View>

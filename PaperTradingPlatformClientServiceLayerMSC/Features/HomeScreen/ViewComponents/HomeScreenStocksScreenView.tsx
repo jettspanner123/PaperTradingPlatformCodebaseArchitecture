@@ -579,35 +579,51 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
       {/* Paper Portfolio Overview Card */}
       <View className="gap-3">
         <GradientCardFrame
+          pressable
           colors={PORTFOLIO_SUMMARY.isPositive ? POSITIVE_GRADIENT : NEGATIVE_GRADIENT}
           start={{ x: 0.5, y: 0 }}
           end={{ x: 0.5, y: 1 }}
           gradientStyle={{ padding: 18, gap: 16 }}
+          className="active:opacity-90"
         >
-          <View className="gap-1">
-            <Text
-              style={{ fontFamily: "Inter_400Regular" }}
-              className="text-[12.5px] leading-[16px] text-[#8D929C]"
-            >
-              Your paper portfolio
-            </Text>
-            <Text
-              style={{ fontFamily: "Inter_500Medium" }}
-              className="text-[32px] leading-[38px] tracking-[-0.8px] text-white"
-            >
-              {PORTFOLIO_SUMMARY.totalValue}
-            </Text>
-            <Text
-              style={{
-                fontFamily: "Inter_500Medium",
-                color: PORTFOLIO_SUMMARY.isPositive
-                  ? POSITIVE_ACCENT
-                  : NEGATIVE_ACCENT,
-              }}
-              className="mt-0.5 text-[13px] leading-[17px]"
-            >
-              {PORTFOLIO_SUMMARY.pnlAmount} overall
-            </Text>
+          <View className="flex-row items-start justify-between gap-3">
+            <View className="flex-1 gap-1">
+              <Text
+                style={{ fontFamily: "Inter_400Regular" }}
+                className="text-[12.5px] leading-[16px] text-[#8D929C]"
+              >
+                Your paper portfolio
+              </Text>
+              <Text
+                style={{ fontFamily: "Inter_500Medium" }}
+                className="text-[32px] leading-[38px] tracking-[-0.8px] text-white"
+              >
+                {PORTFOLIO_SUMMARY.totalValue}
+              </Text>
+              <Text
+                style={{
+                  fontFamily: "Inter_500Medium",
+                  color: PORTFOLIO_SUMMARY.isPositive
+                    ? POSITIVE_ACCENT
+                    : NEGATIVE_ACCENT,
+                }}
+                className="mt-0.5 text-[13px] leading-[17px]"
+              >
+                {PORTFOLIO_SUMMARY.pnlAmount} overall
+              </Text>
+            </View>
+
+            <View className="pt-0.5">
+              <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
+                <Path
+                  d="M9 6L15 12L9 18"
+                  stroke="#8D929C"
+                  strokeWidth={1.8}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </Svg>
+            </View>
           </View>
 
           <DottedAreaSparkline
@@ -624,7 +640,7 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
             style={{ borderTopWidth: 1, borderTopColor: DIVIDER_COLOR }}
             className="flex-row items-center pt-4"
           >
-            <View className="flex-1 gap-1">
+            <View style={{ flex: 1, flexBasis: 0, paddingRight: 16 }} className="gap-1">
               <Text
                 style={{ fontFamily: "Inter_400Regular" }}
                 className="text-[12px] leading-[16px] text-[#8D929C]"
@@ -644,11 +660,10 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
                 width: 1,
                 alignSelf: "stretch",
                 backgroundColor: DIVIDER_COLOR,
-                marginHorizontal: 16,
               }}
             />
 
-            <View className="flex-1 gap-1">
+            <View style={{ flex: 1, flexBasis: 0, paddingLeft: 16 }} className="gap-1">
               <Text
                 style={{ fontFamily: "Inter_400Regular" }}
                 className="text-[12px] leading-[16px] text-[#8D929C]"

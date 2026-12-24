@@ -783,31 +783,45 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
                 key={stock.id}
                 pressable
                 colors={stock.isPositive ? POSITIVE_GRADIENT : NEGATIVE_GRADIENT}
-                style={{ width: 220 }}
+                style={{ width: 264 }}
                 gradientStyle={{ padding: 18, gap: 14 }}
                 className="active:opacity-90"
               >
                   {/* Header row with rounded-square monogram badge */}
-                  <View className="flex-row items-center gap-3">
-                    <StockMonogramBadge
-                      monogram={stock.monogram}
-                      colors={stock.badgeColors}
-                      size={40}
-                    />
-                    <View className="flex-1">
-                      <Text
-                        style={{ fontFamily: "Inter_500Medium" }}
-                        className="text-[14.5px] leading-[19px] text-white"
-                        numberOfLines={1}
-                      >
-                        {stock.ticker}
-                      </Text>
-                      <Text
-                        style={{ fontFamily: "Inter_500Medium", color: accent }}
-                        className="text-[12px] leading-[16px]"
-                      >
-                        {stock.change}
-                      </Text>
+                  <View className="flex-row items-start justify-between gap-2">
+                    <View className="flex-1 flex-row items-center gap-3">
+                      <StockMonogramBadge
+                        monogram={stock.monogram}
+                        colors={stock.badgeColors}
+                        size={40}
+                      />
+                      <View className="flex-1">
+                        <Text
+                          style={{ fontFamily: "Inter_500Medium" }}
+                          className="text-[14.5px] leading-[19px] text-white"
+                          numberOfLines={1}
+                        >
+                          {stock.ticker}
+                        </Text>
+                        <Text
+                          style={{ fontFamily: "Inter_500Medium", color: accent }}
+                          className="text-[12px] leading-[16px]"
+                        >
+                          {stock.change}
+                        </Text>
+                      </View>
+                    </View>
+
+                    <View className="pt-0.5">
+                      <Svg width={16} height={16} viewBox="0 0 24 24" fill="none">
+                        <Path
+                          d="M9 6L15 12L9 18"
+                          stroke="#8D929C"
+                          strokeWidth={1.8}
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </Svg>
                     </View>
                   </View>
 

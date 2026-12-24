@@ -620,18 +620,11 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
             viewBoxHeight={64}
           />
 
-          <View className="flex-row items-stretch gap-2.5">
-            <View
-              style={{
-                flex: 1,
-                borderRadius: 16,
-                borderWidth: 1,
-                borderColor: DIVIDER_COLOR,
-                backgroundColor: "rgba(255, 255, 255, 0.04)",
-                padding: 12,
-                gap: 4,
-              }}
-            >
+          <View
+            style={{ borderTopWidth: 1, borderTopColor: DIVIDER_COLOR }}
+            className="flex-row items-center pt-4"
+          >
+            <View className="flex-1 gap-1">
               <Text
                 style={{ fontFamily: "Inter_400Regular" }}
                 className="text-[12px] leading-[16px] text-[#8D929C]"
@@ -648,15 +641,14 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
 
             <View
               style={{
-                flex: 1,
-                borderRadius: 16,
-                borderWidth: 1,
-                borderColor: DIVIDER_COLOR,
-                backgroundColor: "rgba(255, 255, 255, 0.04)",
-                padding: 12,
-                gap: 4,
+                width: 1,
+                alignSelf: "stretch",
+                backgroundColor: DIVIDER_COLOR,
+                marginHorizontal: 16,
               }}
-            >
+            />
+
+            <View className="flex-1 gap-1">
               <Text
                 style={{ fontFamily: "Inter_400Regular" }}
                 className="text-[12px] leading-[16px] text-[#8D929C]"

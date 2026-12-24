@@ -1,5 +1,13 @@
 import React, { useMemo, useState } from "react";
-import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import {
+  Pressable,
+  ScrollView,
+  StyleProp,
+  Text,
+  TextInput,
+  View,
+  ViewStyle,
+} from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, {
@@ -74,8 +82,7 @@ interface AllStockItem {
 const CARD_BORDER = "rgba(255, 255, 255, 0.12)";
 const DIVIDER_COLOR = "rgba(255, 255, 255, 0.08)";
 
-const HERO_GRADIENT = ["#1B1D24", "#161A24", "#121C2D"] as const;
-const NEUTRAL_GRADIENT = ["#1B1D22", "#17181D", "#141519"] as const;
+const NEUTRAL_GRADIENT = ["#18181B", "#151518", "#121214"] as const;
 const POSITIVE_GRADIENT = ["#1B1D22", "#161B19", "#132118"] as const;
 const NEGATIVE_GRADIENT = ["#1D1B1C", "#1A1617", "#241416"] as const;
 
@@ -366,6 +373,73 @@ function StockMonogramBadge({
   );
 }
 
+function GradientCardFrame({
+  borderRadius = 24,
+  colors,
+  start = { x: 0.5, y: 0 },
+  end = { x: 0.5, y: 1 },
+  fillHeight = false,
+  pressable = false,
+  style,
+  gradientStyle,
+  className,
+  children,
+}: {
+  borderRadius?: number;
+  colors: readonly [string, string, ...string[]];
+  start?: { x: number; y: number };
+  end?: { x: number; y: number };
+  fillHeight?: boolean;
+  pressable?: boolean;
+  style?: StyleProp<ViewStyle>;
+  gradientStyle?: StyleProp<ViewStyle>;
+  className?: string;
+  children: React.ReactNode;
+}): React.JSX.Element {
+  const frameStyle: StyleProp<ViewStyle> = [
+    {
+      borderRadius,
+      borderWidth: 1,
+      borderColor: CARD_BORDER,
+    },
+    style,
+  ];
+
+  // Keep overflow: "hidden" inside the bordered frame so iOS renders a uniform 1px border all around.
+  const inner = (
+    <View
+      style={{
+        flex: fillHeight ? 1 : undefined,
+        borderRadius: Math.max(borderRadius - 1, 0),
+        overflow: "hidden",
+      }}
+    >
+      <LinearGradient
+        colors={colors}
+        start={start}
+        end={end}
+        style={[fillHeight ? { flex: 1 } : undefined, gradientStyle]}
+      >
+        {children}
+      </LinearGradient>
+    </View>
+  );
+
+  if (pressable) {
+    return (
+      <Pressable style={frameStyle} className={className}>
+        {inner}
+      </Pressable>
+    );
+  }
+
+  return (
+    <View style={frameStyle} className={className}>
+      {inner}
+    </View>
+  );
+}
+
 export default function HomeScreenStocksScreenView(): React.JSX.Element {
   const insets = useSafeAreaInsets();
   const [searchQuery, setSearchQuery] = useState("");
@@ -400,134 +474,109 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
     >
       {/* Paper Trading Hero Snapshot */}
       <View className="gap-3">
-        <View
-          style={{
-            borderRadius: 24,
-            borderWidth: 1,
-            borderColor: CARD_BORDER,
-            overflow: "hidden",
-          }}
+        <GradientCardFrame
+          colors={NEUTRAL_GRADIENT}
+          start={{ x: 0.3, y: 0 }}
+          end={{ x: 0.7, y: 1 }}
+          gradientStyle={{ padding: 18, gap: 14 }}
         >
-          <LinearGradient
-            colors={HERO_GRADIENT}
-            start={{ x: 0.3, y: 0 }}
-            end={{ x: 0.7, y: 1 }}
-            style={{ padding: 18, gap: 14 }}
-          >
-            <View className="gap-1">
-              <Text
-                style={{ fontFamily: "Inter_400Regular" }}
-                className="text-[12.5px] leading-[16px] text-[#8D929C]"
-              >
-                Available virtual money
-              </Text>
-              <Text
-                style={{ fontFamily: "Inter_500Medium" }}
-                className="text-[32px] leading-[38px] tracking-[-0.8px] text-white"
-              >
-                ₹1,00,000.00
-              </Text>
-            </View>
-
-            <Pressable
-              style={{ height: 52 }}
-              className="w-full items-center justify-center rounded-full bg-white active:opacity-90"
+          <View className="gap-1">
+            <Text
+              style={{ fontFamily: "Inter_400Regular" }}
+              className="text-[12.5px] leading-[16px] text-[#8D929C]"
             >
-              <Text
-                style={{ fontFamily: "Inter_500Medium" }}
-                className="text-[16px] text-black"
-              >
-                Buy paper stocks
-              </Text>
-            </Pressable>
-          </LinearGradient>
-        </View>
+              Available virtual money
+            </Text>
+            <Text
+              style={{ fontFamily: "Inter_500Medium" }}
+              className="text-[32px] leading-[38px] tracking-[-0.8px] text-white"
+            >
+              ₹1,00,000.00
+            </Text>
+          </View>
+
+          <Pressable
+            style={{ height: 52 }}
+            className="w-full items-center justify-center rounded-full bg-white active:opacity-90"
+          >
+            <Text
+              style={{ fontFamily: "Inter_500Medium" }}
+              className="text-[16px] text-black"
+            >
+              Buy paper stocks
+            </Text>
+          </Pressable>
+        </GradientCardFrame>
 
         {/* Inline Stock Search */}
-        <View
-          style={{
-            height: 56,
-            borderRadius: 999,
-            borderWidth: 1,
-            borderColor: CARD_BORDER,
-            overflow: "hidden",
+        <GradientCardFrame
+          borderRadius={999}
+          colors={NEUTRAL_GRADIENT}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          fillHeight
+          style={{ height: 56 }}
+          gradientStyle={{
+            height: "100%",
+            flexDirection: "row",
+            alignItems: "center",
+            paddingHorizontal: 18,
+            gap: 10,
           }}
         >
-          <LinearGradient
-            colors={NEUTRAL_GRADIENT}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={{
-              height: "100%",
-              flexDirection: "row",
-              alignItems: "center",
-              paddingHorizontal: 18,
-              gap: 10,
-            }}
-          >
-            <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
-              <Circle cx={11} cy={11} r={7} stroke="#8D929C" strokeWidth={1.8} />
-              <Path
-                d="M20 20L16.2 16.2"
-                stroke="#8D929C"
-                strokeWidth={1.8}
-                strokeLinecap="round"
-              />
-            </Svg>
-            <TextInput
-              value={searchQuery}
-              onChangeText={setSearchQuery}
-              placeholder="Search NSE tickers or companies (e.g. RELIANCE, TCS)"
-              placeholderTextColor="#7D828C"
-              style={{ fontFamily: "Inter_400Regular" }}
-              className="flex-1 text-[14px] text-white"
+          <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
+            <Circle cx={11} cy={11} r={7} stroke="#8D929C" strokeWidth={1.8} />
+            <Path
+              d="M20 20L16.2 16.2"
+              stroke="#8D929C"
+              strokeWidth={1.8}
+              strokeLinecap="round"
             />
-          </LinearGradient>
-        </View>
+          </Svg>
+          <TextInput
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            placeholder="Search NSE tickers or companies (e.g. RELIANCE, TCS)"
+            placeholderTextColor="#7D828C"
+            style={{ fontFamily: "Inter_400Regular" }}
+            className="flex-1 text-[14px] text-white"
+          />
+        </GradientCardFrame>
       </View>
 
       {/* Indian Market Indices Strip */}
       <View className="flex-row items-stretch gap-2">
         {MARKET_INDICES.map((indexItem) => (
-          <View
+          <GradientCardFrame
             key={indexItem.name}
-            style={{
-              flex: 1,
-              borderRadius: 20,
-              borderWidth: 1,
-              borderColor: CARD_BORDER,
-              overflow: "hidden",
-            }}
+            borderRadius={20}
+            colors={indexItem.isPositive ? POSITIVE_GRADIENT : NEGATIVE_GRADIENT}
+            fillHeight
+            style={{ flex: 1 }}
+            gradientStyle={{ padding: 12, justifyContent: "space-between", gap: 4 }}
           >
-            <LinearGradient
-              colors={indexItem.isPositive ? POSITIVE_GRADIENT : NEGATIVE_GRADIENT}
-              start={{ x: 0.5, y: 0 }}
-              end={{ x: 0.5, y: 1 }}
-              style={{ flex: 1, padding: 12, justifyContent: "space-between", gap: 4 }}
+            <Text
+              style={{ fontFamily: "Inter_500Medium" }}
+              className="text-[11px] leading-[14px] text-[#8D929C]"
             >
-              <Text
-                style={{ fontFamily: "Inter_500Medium" }}
-                className="text-[11px] leading-[14px] text-[#8D929C]"
-              >
-                {indexItem.name}
-              </Text>
-              <Text
-                style={{ fontFamily: "Inter_500Medium" }}
-                className="text-[13.5px] leading-[18px] text-white"
-              >
-                {indexItem.value}
-              </Text>
-              <Text
-                style={{
-                  fontFamily: "Inter_500Medium",
-                  color: indexItem.isPositive ? POSITIVE_ACCENT : NEGATIVE_ACCENT,
-                }}
-                className="text-[12px] leading-[16px]"
-              >
-                {indexItem.change}
-              </Text>
-            </LinearGradient>
-          </View>
+              {indexItem.name}
+            </Text>
+            <Text
+              style={{ fontFamily: "Inter_500Medium" }}
+              className="text-[13.5px] leading-[18px] text-white"
+            >
+              {indexItem.value}
+            </Text>
+            <Text
+              style={{
+                fontFamily: "Inter_500Medium",
+                color: indexItem.isPositive ? POSITIVE_ACCENT : NEGATIVE_ACCENT,
+              }}
+              className="text-[12px] leading-[16px]"
+            >
+              {indexItem.change}
+            </Text>
+          </GradientCardFrame>
         ))}
       </View>
 
@@ -563,23 +612,14 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
             const accentSoft = stock.isPositive ? POSITIVE_SOFT : NEGATIVE_SOFT;
 
             return (
-              <Pressable
+              <GradientCardFrame
                 key={stock.id}
-                style={{
-                  width: 220,
-                  borderRadius: 24,
-                  borderWidth: 1,
-                  borderColor: CARD_BORDER,
-                  overflow: "hidden",
-                }}
+                pressable
+                colors={stock.isPositive ? POSITIVE_GRADIENT : NEGATIVE_GRADIENT}
+                style={{ width: 220 }}
+                gradientStyle={{ padding: 18, gap: 14 }}
                 className="active:opacity-90"
               >
-                <LinearGradient
-                  colors={stock.isPositive ? POSITIVE_GRADIENT : NEGATIVE_GRADIENT}
-                  start={{ x: 0.5, y: 0 }}
-                  end={{ x: 0.5, y: 1 }}
-                  style={{ padding: 18, gap: 14 }}
-                >
                   {/* Header row with rounded-square monogram badge */}
                   <View className="flex-row items-center gap-3">
                     <StockMonogramBadge
@@ -675,8 +715,7 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
                       {stock.price}
                     </Text>
                   </View>
-                </LinearGradient>
-              </Pressable>
+              </GradientCardFrame>
             );
           })}
         </ScrollView>
@@ -699,19 +738,7 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
           </Text>
         </View>
 
-        <View
-          style={{
-            borderRadius: 24,
-            borderWidth: 1,
-            borderColor: CARD_BORDER,
-            overflow: "hidden",
-          }}
-        >
-          <LinearGradient
-            colors={NEUTRAL_GRADIENT}
-            start={{ x: 0.5, y: 0 }}
-            end={{ x: 0.5, y: 1 }}
-          >
+        <GradientCardFrame colors={NEUTRAL_GRADIENT}>
             {MOST_BOUGHT.map((item, idx) => (
               <View
                 key={item.ticker}
@@ -776,8 +803,7 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
                 </View>
               </View>
             ))}
-          </LinearGradient>
-        </View>
+        </GradientCardFrame>
       </View>
 
       {/* Top Movers (Gainers / Losers Switcher) */}
@@ -835,29 +861,20 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
 
         <View className="flex-row flex-wrap justify-between gap-y-3">
           {activeMovers.map((mover) => (
-            <Pressable
+            <GradientCardFrame
               key={mover.ticker}
-              style={{
-                width: "48.6%",
-                minHeight: 128,
-                borderRadius: 22,
-                borderWidth: 1,
-                borderColor: CARD_BORDER,
-                overflow: "hidden",
+              pressable
+              borderRadius={22}
+              colors={mover.isPositive ? POSITIVE_GRADIENT : NEGATIVE_GRADIENT}
+              fillHeight
+              style={{ width: "48.6%", minHeight: 128 }}
+              gradientStyle={{
+                padding: 18,
+                justifyContent: "space-between",
+                gap: 16,
               }}
               className="active:opacity-90"
             >
-              <LinearGradient
-                colors={mover.isPositive ? POSITIVE_GRADIENT : NEGATIVE_GRADIENT}
-                start={{ x: 0.5, y: 0 }}
-                end={{ x: 0.5, y: 1 }}
-                style={{
-                  flex: 1,
-                  padding: 18,
-                  justifyContent: "space-between",
-                  gap: 16,
-                }}
-              >
                 <View className="flex-row items-center justify-between gap-1">
                   <Text
                     style={{ fontFamily: "Inter_500Medium" }}
@@ -904,8 +921,7 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
                     {mover.price}
                   </Text>
                 </View>
-              </LinearGradient>
-            </Pressable>
+            </GradientCardFrame>
           ))}
         </View>
       </View>
@@ -968,19 +984,7 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
         </ScrollView>
 
         {/* All Stocks List */}
-        <View
-          style={{
-            borderRadius: 24,
-            borderWidth: 1,
-            borderColor: CARD_BORDER,
-            overflow: "hidden",
-          }}
-        >
-          <LinearGradient
-            colors={NEUTRAL_GRADIENT}
-            start={{ x: 0.5, y: 0 }}
-            end={{ x: 0.5, y: 1 }}
-          >
+        <GradientCardFrame colors={NEUTRAL_GRADIENT}>
             {filteredStocks.map((stock, idx) => (
               <Pressable
                 key={stock.ticker}
@@ -1032,8 +1036,7 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
                 </View>
               </Pressable>
             ))}
-          </LinearGradient>
-        </View>
+        </GradientCardFrame>
       </View>
     </ScrollView>
   );

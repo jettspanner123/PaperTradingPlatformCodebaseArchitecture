@@ -582,59 +582,32 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
           colors={PORTFOLIO_SUMMARY.isPositive ? POSITIVE_GRADIENT : NEGATIVE_GRADIENT}
           start={{ x: 0.5, y: 0 }}
           end={{ x: 0.5, y: 1 }}
-          gradientStyle={{ padding: 18, gap: 14 }}
+          gradientStyle={{ padding: 18, gap: 16 }}
         >
-          <View className="flex-row items-start justify-between gap-3">
-            <View className="flex-1 gap-1">
-              <Text
-                style={{ fontFamily: "Inter_400Regular" }}
-                className="text-[12.5px] leading-[16px] text-[#8D929C]"
-              >
-                Your paper portfolio
-              </Text>
-              <Text
-                style={{ fontFamily: "Inter_500Medium" }}
-                className="text-[32px] leading-[38px] tracking-[-0.8px] text-white"
-              >
-                {PORTFOLIO_SUMMARY.totalValue}
-              </Text>
-              <Text
-                style={{
-                  fontFamily: "Inter_500Medium",
-                  color: PORTFOLIO_SUMMARY.isPositive
-                    ? POSITIVE_ACCENT
-                    : NEGATIVE_ACCENT,
-                }}
-                className="mt-0.5 text-[13px] leading-[17px]"
-              >
-                {PORTFOLIO_SUMMARY.pnlAmount} overall
-              </Text>
-            </View>
-
-            <View
-              style={{
-                backgroundColor: PORTFOLIO_SUMMARY.isPositive
-                  ? "rgba(82, 196, 106, 0.16)"
-                  : "rgba(255, 107, 107, 0.16)",
-                borderWidth: 1,
-                borderColor: PORTFOLIO_SUMMARY.isPositive
-                  ? "rgba(82, 196, 106, 0.28)"
-                  : "rgba(255, 107, 107, 0.28)",
-              }}
-              className="rounded-full px-2.5 py-1"
+          <View className="gap-1">
+            <Text
+              style={{ fontFamily: "Inter_400Regular" }}
+              className="text-[12.5px] leading-[16px] text-[#8D929C]"
             >
-              <Text
-                style={{
-                  fontFamily: "Inter_500Medium",
-                  color: PORTFOLIO_SUMMARY.isPositive
-                    ? POSITIVE_SOFT
-                    : NEGATIVE_SOFT,
-                }}
-                className="text-[12px] leading-[15px]"
-              >
-                {PORTFOLIO_SUMMARY.pnlPercent}
-              </Text>
-            </View>
+              Your paper portfolio
+            </Text>
+            <Text
+              style={{ fontFamily: "Inter_500Medium" }}
+              className="text-[32px] leading-[38px] tracking-[-0.8px] text-white"
+            >
+              {PORTFOLIO_SUMMARY.totalValue}
+            </Text>
+            <Text
+              style={{
+                fontFamily: "Inter_500Medium",
+                color: PORTFOLIO_SUMMARY.isPositive
+                  ? POSITIVE_ACCENT
+                  : NEGATIVE_ACCENT,
+              }}
+              className="mt-0.5 text-[13px] leading-[17px]"
+            >
+              {PORTFOLIO_SUMMARY.pnlAmount} overall
+            </Text>
           </View>
 
           <DottedAreaSparkline
@@ -647,52 +620,57 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
             viewBoxHeight={64}
           />
 
-          <View
-            style={{ borderTopWidth: 1, borderTopColor: DIVIDER_COLOR }}
-            className="flex-row items-center justify-between pt-3"
-          >
-            <View className="gap-0.5">
+          <View className="flex-row items-stretch gap-2.5">
+            <View
+              style={{
+                flex: 1,
+                borderRadius: 16,
+                borderWidth: 1,
+                borderColor: DIVIDER_COLOR,
+                backgroundColor: "rgba(255, 255, 255, 0.04)",
+                padding: 12,
+                gap: 4,
+              }}
+            >
               <Text
                 style={{ fontFamily: "Inter_400Regular" }}
-                className="text-[11.5px] leading-[15px] text-[#7D828C]"
+                className="text-[12px] leading-[16px] text-[#8D929C]"
               >
                 Invested
               </Text>
               <Text
                 style={{ fontFamily: "Inter_500Medium" }}
-                className="text-[14px] leading-[18px] text-white"
+                className="text-[18px] leading-[22px] tracking-[-0.3px] text-white"
               >
                 {PORTFOLIO_SUMMARY.investedValue}
               </Text>
             </View>
 
-            <View className="items-end gap-0.5">
+            <View
+              style={{
+                flex: 1,
+                borderRadius: 16,
+                borderWidth: 1,
+                borderColor: DIVIDER_COLOR,
+                backgroundColor: "rgba(255, 255, 255, 0.04)",
+                padding: 12,
+                gap: 4,
+              }}
+            >
               <Text
                 style={{ fontFamily: "Inter_400Regular" }}
-                className="text-[11.5px] leading-[15px] text-[#7D828C]"
+                className="text-[12px] leading-[16px] text-[#8D929C]"
               >
                 Available cash
               </Text>
               <Text
                 style={{ fontFamily: "Inter_500Medium" }}
-                className="text-[14px] leading-[18px] text-white"
+                className="text-[18px] leading-[22px] tracking-[-0.3px] text-white"
               >
                 {PORTFOLIO_SUMMARY.availableCash}
               </Text>
             </View>
           </View>
-
-          <Pressable
-            style={{ height: 52 }}
-            className="w-full items-center justify-center rounded-full bg-white active:opacity-90"
-          >
-            <Text
-              style={{ fontFamily: "Inter_500Medium" }}
-              className="text-[16px] text-black"
-            >
-              Buy paper stocks
-            </Text>
-          </Pressable>
         </GradientCardFrame>
 
         {/* Inline Stock Search */}

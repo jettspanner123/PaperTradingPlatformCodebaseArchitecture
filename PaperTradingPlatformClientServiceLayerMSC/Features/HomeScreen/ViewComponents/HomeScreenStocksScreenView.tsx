@@ -91,6 +91,27 @@ const POSITIVE_SOFT = "#6CE084";
 const NEGATIVE_ACCENT = "#FF6B6B";
 const NEGATIVE_SOFT = "#FF8A8A";
 
+const PORTFOLIO_SUMMARY = {
+  totalValue: "₹1,14,820.50",
+  pnlAmount: "+₹14,820.50",
+  pnlPercent: "+14.82%",
+  isPositive: true,
+  investedValue: "₹82,450.00",
+  availableCash: "₹32,370.50",
+  refY: 36,
+  points: [
+    { x: 6, y: 52 },
+    { x: 40, y: 46 },
+    { x: 74, y: 50 },
+    { x: 108, y: 36 },
+    { x: 142, y: 39 },
+    { x: 176, y: 26 },
+    { x: 210, y: 28 },
+    { x: 244, y: 16 },
+    { x: 274, y: 12 },
+  ],
+};
+
 const MARKET_INDICES: MarketIndexItem[] = [
   { name: "NIFTY 50", value: "24,380.45", change: "+0.84%", isPositive: true },
   { name: "SENSEX", value: "80,142.10", change: "+1.12%", isPositive: true },
@@ -341,6 +362,89 @@ const ALL_STOCKS: AllStockItem[] = [
   },
 ];
 
+function DottedAreaSparkline({
+  id,
+  points,
+  refY,
+  isPositive,
+  height = 60,
+  viewBoxWidth = 128,
+  viewBoxHeight = 44,
+}: {
+  id: string;
+  points: { x: number; y: number }[];
+  refY: number;
+  isPositive: boolean;
+  height?: number;
+  viewBoxWidth?: number;
+  viewBoxHeight?: number;
+}): React.JSX.Element {
+  const accent = isPositive ? POSITIVE_ACCENT : NEGATIVE_ACCENT;
+  const accentSoft = isPositive ? POSITIVE_SOFT : NEGATIVE_SOFT;
+  const firstX = points[0]?.x ?? 4;
+  const lastX = points[points.length - 1]?.x ?? viewBoxWidth - 4;
+  const linePath = points
+    .map((pt, i) => `${i === 0 ? "M" : "L"} ${pt.x} ${pt.y}`)
+    .join(" ");
+  const areaPath = `${linePath} L ${lastX} ${viewBoxHeight} L ${firstX} ${viewBoxHeight} Z`;
+
+  return (
+    <View style={{ height, width: "100%" }}>
+      <Svg
+        width="100%"
+        height="100%"
+        viewBox={`0 0 ${viewBoxWidth} ${viewBoxHeight}`}
+        preserveAspectRatio="none"
+      >
+        <Defs>
+          <SvgLinearGradient
+            id={`area-${id}`}
+            x1="0"
+            y1="0"
+            x2="0"
+            y2="1"
+          >
+            <Stop offset="0%" stopColor={accent} stopOpacity="0.24" />
+            <Stop offset="100%" stopColor={accent} stopOpacity="0" />
+          </SvgLinearGradient>
+        </Defs>
+
+        <Line
+          x1={firstX}
+          y1={refY}
+          x2={lastX}
+          y2={refY}
+          stroke={accent}
+          strokeOpacity={0.38}
+          strokeWidth={1}
+          strokeDasharray="3 3"
+        />
+
+        <Path d={areaPath} fill={`url(#area-${id})`} />
+
+        <Path
+          d={linePath}
+          stroke={accent}
+          strokeWidth={1.8}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          fill="none"
+        />
+
+        {points.map((pt, idx) => (
+          <Circle
+            key={idx}
+            cx={pt.x}
+            cy={pt.y}
+            r={idx === points.length - 1 ? 3 : 2}
+            fill={accentSoft}
+          />
+        ))}
+      </Svg>
+    </View>
+  );
+}
+
 function StockMonogramBadge({
   monogram,
   colors,
@@ -472,27 +576,110 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
         gap: 28,
       }}
     >
-      {/* Paper Trading Hero Snapshot */}
+      {/* Paper Portfolio Overview Card */}
       <View className="gap-3">
         <GradientCardFrame
-          colors={NEUTRAL_GRADIENT}
-          start={{ x: 0.3, y: 0 }}
-          end={{ x: 0.7, y: 1 }}
+          colors={PORTFOLIO_SUMMARY.isPositive ? POSITIVE_GRADIENT : NEGATIVE_GRADIENT}
+          start={{ x: 0.5, y: 0 }}
+          end={{ x: 0.5, y: 1 }}
           gradientStyle={{ padding: 18, gap: 14 }}
         >
-          <View className="gap-1">
-            <Text
-              style={{ fontFamily: "Inter_400Regular" }}
-              className="text-[12.5px] leading-[16px] text-[#8D929C]"
+          <View className="flex-row items-start justify-between gap-3">
+            <View className="flex-1 gap-1">
+              <Text
+                style={{ fontFamily: "Inter_400Regular" }}
+                className="text-[12.5px] leading-[16px] text-[#8D929C]"
+              >
+                Your paper portfolio
+              </Text>
+              <Text
+                style={{ fontFamily: "Inter_500Medium" }}
+                className="text-[32px] leading-[38px] tracking-[-0.8px] text-white"
+              >
+                {PORTFOLIO_SUMMARY.totalValue}
+              </Text>
+              <Text
+                style={{
+                  fontFamily: "Inter_500Medium",
+                  color: PORTFOLIO_SUMMARY.isPositive
+                    ? POSITIVE_ACCENT
+                    : NEGATIVE_ACCENT,
+                }}
+                className="mt-0.5 text-[13px] leading-[17px]"
+              >
+                {PORTFOLIO_SUMMARY.pnlAmount} overall
+              </Text>
+            </View>
+
+            <View
+              style={{
+                backgroundColor: PORTFOLIO_SUMMARY.isPositive
+                  ? "rgba(82, 196, 106, 0.16)"
+                  : "rgba(255, 107, 107, 0.16)",
+                borderWidth: 1,
+                borderColor: PORTFOLIO_SUMMARY.isPositive
+                  ? "rgba(82, 196, 106, 0.28)"
+                  : "rgba(255, 107, 107, 0.28)",
+              }}
+              className="rounded-full px-2.5 py-1"
             >
-              Available virtual money
-            </Text>
-            <Text
-              style={{ fontFamily: "Inter_500Medium" }}
-              className="text-[32px] leading-[38px] tracking-[-0.8px] text-white"
-            >
-              ₹1,00,000.00
-            </Text>
+              <Text
+                style={{
+                  fontFamily: "Inter_500Medium",
+                  color: PORTFOLIO_SUMMARY.isPositive
+                    ? POSITIVE_SOFT
+                    : NEGATIVE_SOFT,
+                }}
+                className="text-[12px] leading-[15px]"
+              >
+                {PORTFOLIO_SUMMARY.pnlPercent}
+              </Text>
+            </View>
+          </View>
+
+          <DottedAreaSparkline
+            id="portfolio-hero"
+            points={PORTFOLIO_SUMMARY.points}
+            refY={PORTFOLIO_SUMMARY.refY}
+            isPositive={PORTFOLIO_SUMMARY.isPositive}
+            height={76}
+            viewBoxWidth={280}
+            viewBoxHeight={64}
+          />
+
+          <View
+            style={{ borderTopWidth: 1, borderTopColor: DIVIDER_COLOR }}
+            className="flex-row items-center justify-between pt-3"
+          >
+            <View className="gap-0.5">
+              <Text
+                style={{ fontFamily: "Inter_400Regular" }}
+                className="text-[11.5px] leading-[15px] text-[#7D828C]"
+              >
+                Invested
+              </Text>
+              <Text
+                style={{ fontFamily: "Inter_500Medium" }}
+                className="text-[14px] leading-[18px] text-white"
+              >
+                {PORTFOLIO_SUMMARY.investedValue}
+              </Text>
+            </View>
+
+            <View className="items-end gap-0.5">
+              <Text
+                style={{ fontFamily: "Inter_400Regular" }}
+                className="text-[11.5px] leading-[15px] text-[#7D828C]"
+              >
+                Available cash
+              </Text>
+              <Text
+                style={{ fontFamily: "Inter_500Medium" }}
+                className="text-[14px] leading-[18px] text-white"
+              >
+                {PORTFOLIO_SUMMARY.availableCash}
+              </Text>
+            </View>
           </View>
 
           <Pressable
@@ -604,12 +791,7 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
           contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}
         >
           {POPULAR_STOCKS.map((stock) => {
-            const linePath = stock.points
-              .map((pt, i) => `${i === 0 ? "M" : "L"} ${pt.x} ${pt.y}`)
-              .join(" ");
-            const areaPath = `${linePath} L 124 44 L 4 44 Z`;
             const accent = stock.isPositive ? POSITIVE_ACCENT : NEGATIVE_ACCENT;
-            const accentSoft = stock.isPositive ? POSITIVE_SOFT : NEGATIVE_SOFT;
 
             return (
               <GradientCardFrame
@@ -645,59 +827,13 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
                   </View>
 
                   {/* Onboarding-style dotted area chart */}
-                  <View className="h-[60px] w-full">
-                    <Svg
-                      width="100%"
-                      height="100%"
-                      viewBox="0 0 128 44"
-                      preserveAspectRatio="none"
-                    >
-                      <Defs>
-                        <SvgLinearGradient
-                          id={`popArea-${stock.id}`}
-                          x1="0"
-                          y1="0"
-                          x2="0"
-                          y2="1"
-                        >
-                          <Stop offset="0%" stopColor={accent} stopOpacity="0.24" />
-                          <Stop offset="100%" stopColor={accent} stopOpacity="0" />
-                        </SvgLinearGradient>
-                      </Defs>
-
-                      <Line
-                        x1={4}
-                        y1={stock.refY}
-                        x2={124}
-                        y2={stock.refY}
-                        stroke={accent}
-                        strokeOpacity={0.38}
-                        strokeWidth={1}
-                        strokeDasharray="3 3"
-                      />
-
-                      <Path d={areaPath} fill={`url(#popArea-${stock.id})`} />
-
-                      <Path
-                        d={linePath}
-                        stroke={accent}
-                        strokeWidth={1.8}
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        fill="none"
-                      />
-
-                      {stock.points.map((pt, idx) => (
-                        <Circle
-                          key={idx}
-                          cx={pt.x}
-                          cy={pt.y}
-                          r={idx === stock.points.length - 1 ? 3 : 2}
-                          fill={accentSoft}
-                        />
-                      ))}
-                    </Svg>
-                  </View>
+                  <DottedAreaSparkline
+                    id={`pop-${stock.id}`}
+                    points={stock.points}
+                    refY={stock.refY}
+                    isPositive={stock.isPositive}
+                    height={60}
+                  />
 
                   {/* Company name & price */}
                   <View>

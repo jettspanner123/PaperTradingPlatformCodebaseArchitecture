@@ -18,6 +18,9 @@ import Svg, {
   Path,
   Stop,
 } from "react-native-svg";
+import SegmentedControllerStandardComponent, {
+  SegmentedControlOption,
+} from "../../../GlobalComponents/SegmentedControllerStandardComponent";
 
 interface MarketIndexItem {
   name: string;
@@ -242,6 +245,13 @@ const MOST_BOUGHT: MostBoughtItem[] = [
     change: "+0.96%",
     isPositive: true,
   },
+];
+
+type MoverTab = "gainers" | "losers";
+
+const MOVER_OPTIONS: readonly SegmentedControlOption<MoverTab>[] = [
+  { value: "gainers", label: "Gainers" },
+  { value: "losers", label: "Losers" },
 ];
 
 const GAINERS: MoverItem[] = [
@@ -547,7 +557,7 @@ function GradientCardFrame({
 export default function HomeScreenStocksScreenView(): React.JSX.Element {
   const insets = useSafeAreaInsets();
   const [searchQuery, setSearchQuery] = useState("");
-  const [moverTab, setMoverTab] = useState<"gainers" | "losers">("gainers");
+  const [moverTab, setMoverTab] = useState<MoverTab>("gainers");
   const [selectedSector, setSelectedSector] = useState<SectorFilter>("all");
 
   const activeMovers = moverTab === "gainers" ? GAINERS : LOSERS;
@@ -946,56 +956,26 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
 
       {/* Top Movers (Gainers / Losers Switcher) */}
       <View className="gap-3">
-        <View className="flex-row items-center justify-between gap-2">
+        <View className="flex-row items-baseline justify-between gap-2">
           <Text
             style={{ fontFamily: "Inter_500Medium" }}
             className="text-[20px] leading-[26px] tracking-[-0.4px] text-white"
           >
             Top movers
           </Text>
-
-          <View
-            style={{
-              borderRadius: 999,
-              borderWidth: 1,
-              borderColor: CARD_BORDER,
-              backgroundColor: "#17181D",
-            }}
-            className="flex-row items-center gap-1 p-1"
+          <Text
+            style={{ fontFamily: "Inter_400Regular" }}
+            className="text-[12px] leading-[14px] text-[#7D828C]"
           >
-            <Pressable
-              onPress={() => setMoverTab("gainers")}
-              className={`rounded-full px-3 py-1 ${
-                moverTab === "gainers" ? "bg-white" : ""
-              }`}
-            >
-              <Text
-                style={{ fontFamily: "Inter_500Medium" }}
-                className={`text-[12px] leading-[14px] ${
-                  moverTab === "gainers" ? "text-black" : "text-[#8D929C]"
-                }`}
-              >
-                Gainers
-              </Text>
-            </Pressable>
-
-            <Pressable
-              onPress={() => setMoverTab("losers")}
-              className={`rounded-full px-3 py-1 ${
-                moverTab === "losers" ? "bg-white" : ""
-              }`}
-            >
-              <Text
-                style={{ fontFamily: "Inter_500Medium" }}
-                className={`text-[12px] leading-[14px] ${
-                  moverTab === "losers" ? "text-black" : "text-[#8D929C]"
-                }`}
-              >
-                Losers
-              </Text>
-            </Pressable>
-          </View>
+            NSE intraday
+          </Text>
         </View>
+
+        <SegmentedControllerStandardComponent
+          options={MOVER_OPTIONS}
+          selectedValue={moverTab}
+          onValueChange={setMoverTab}
+        />
 
         <View className="flex-row flex-wrap justify-between gap-y-3">
           {activeMovers.map((mover) => (

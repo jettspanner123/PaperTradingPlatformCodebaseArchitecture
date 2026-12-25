@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
+  LayoutChangeEvent,
   Pressable,
   ScrollView,
   StyleProp,
@@ -8,6 +9,13 @@ import {
   View,
   ViewStyle,
 } from "react-native";
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+} from "react-native-reanimated";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, {
@@ -554,13 +562,113 @@ function GradientCardFrame({
   );
 }
 
+const MOVERS_SLIDE_EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
+
+function MoverGrid({ items }: { items: MoverItem[] }): React.JSX.Element {
+  return (
+    <View className="flex-row flex-wrap justify-between gap-y-3">
+      {items.map((mover) => (
+        <GradientCardFrame
+          key={mover.ticker}
+          pressable
+          borderRadius={22}
+          colors={mover.isPositive ? POSITIVE_GRADIENT : NEGATIVE_GRADIENT}
+          fillHeight
+          style={{ width: "48.6%", minHeight: 128 }}
+          gradientStyle={{
+            padding: 18,
+            justifyContent: "space-between",
+            gap: 16,
+          }}
+          className="active:opacity-90"
+        >
+          <View className="flex-row items-center justify-between gap-1">
+            <Text
+              style={{ fontFamily: "Inter_500Medium" }}
+              className="text-[13.5px] leading-[20px] text-white"
+            >
+              {mover.ticker}
+            </Text>
+            <View
+              style={{
+                backgroundColor: mover.isPositive
+                  ? "rgba(82, 196, 106, 0.16)"
+                  : "rgba(255, 107, 107, 0.16)",
+                borderWidth: 1,
+                borderColor: mover.isPositive
+                  ? "rgba(82, 196, 106, 0.28)"
+                  : "rgba(255, 107, 107, 0.28)",
+              }}
+              className="rounded-full px-2 py-0.5"
+            >
+              <Text
+                style={{
+                  fontFamily: "Inter_500Medium",
+                  color: mover.isPositive ? POSITIVE_SOFT : NEGATIVE_SOFT,
+                }}
+                className="text-[11px] leading-[14px]"
+              >
+                {mover.change}
+              </Text>
+            </View>
+          </View>
+
+          <View>
+            <Text
+              style={{ fontFamily: "Inter_400Regular" }}
+              className="text-[12px] leading-[16px] text-[#8D929C]"
+              numberOfLines={1}
+            >
+              {mover.name}
+            </Text>
+            <Text
+              style={{ fontFamily: "Inter_500Medium" }}
+              className="mt-1 text-[15px] leading-[20px] text-white"
+            >
+              {mover.price}
+            </Text>
+          </View>
+        </GradientCardFrame>
+      ))}
+    </View>
+  );
+}
+
 export default function HomeScreenStocksScreenView(): React.JSX.Element {
   const insets = useSafeAreaInsets();
+  const reducedMotion = useReducedMotion();
   const [searchQuery, setSearchQuery] = useState("");
   const [moverTab, setMoverTab] = useState<MoverTab>("gainers");
   const [selectedSector, setSelectedSector] = useState<SectorFilter>("all");
+  const [moversViewportWidth, setMoversViewportWidth] = useState(0);
+  const hasInitializedMovers = useRef(false);
+  const moversTranslateX = useSharedValue(0);
 
-  const activeMovers = moverTab === "gainers" ? GAINERS : LOSERS;
+  useEffect(() => {
+    if (moversViewportWidth <= 0) {
+      return;
+    }
+    const targetX = moverTab === "gainers" ? 0 : -moversViewportWidth;
+    if (!hasInitializedMovers.current || reducedMotion) {
+      hasInitializedMovers.current = true;
+      moversTranslateX.set(targetX);
+      return;
+    }
+    moversTranslateX.set(
+      withTiming(targetX, { duration: 480, easing: MOVERS_SLIDE_EASE_OUT })
+    );
+  }, [moverTab, moversViewportWidth, reducedMotion, moversTranslateX]);
+
+  const moversSliderStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: moversTranslateX.get() }],
+  }));
+
+  const handleMoversLayout = (event: LayoutChangeEvent): void => {
+    const measuredWidth = event.nativeEvent.layout.width;
+    if (measuredWidth > 0 && measuredWidth !== moversViewportWidth) {
+      setMoversViewportWidth(measuredWidth);
+    }
+  };
 
   const filteredStocks = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -977,70 +1085,29 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
           onValueChange={setMoverTab}
         />
 
-        <View className="flex-row flex-wrap justify-between gap-y-3">
-          {activeMovers.map((mover) => (
-            <GradientCardFrame
-              key={mover.ticker}
-              pressable
-              borderRadius={22}
-              colors={mover.isPositive ? POSITIVE_GRADIENT : NEGATIVE_GRADIENT}
-              fillHeight
-              style={{ width: "48.6%", minHeight: 128 }}
-              gradientStyle={{
-                padding: 18,
-                justifyContent: "space-between",
-                gap: 16,
-              }}
-              className="active:opacity-90"
+        <View
+          onLayout={handleMoversLayout}
+          style={{ marginHorizontal: -16, overflow: "hidden" }}
+        >
+          {moversViewportWidth > 0 ? (
+            <Animated.View
+              style={[
+                { flexDirection: "row", width: moversViewportWidth * 2 },
+                moversSliderStyle,
+              ]}
             >
-                <View className="flex-row items-center justify-between gap-1">
-                  <Text
-                    style={{ fontFamily: "Inter_500Medium" }}
-                    className="text-[13.5px] leading-[20px] text-white"
-                  >
-                    {mover.ticker}
-                  </Text>
-                  <View
-                    style={{
-                      backgroundColor: mover.isPositive
-                        ? "rgba(82, 196, 106, 0.16)"
-                        : "rgba(255, 107, 107, 0.16)",
-                      borderWidth: 1,
-                      borderColor: mover.isPositive
-                        ? "rgba(82, 196, 106, 0.28)"
-                        : "rgba(255, 107, 107, 0.28)",
-                    }}
-                    className="rounded-full px-2 py-0.5"
-                  >
-                    <Text
-                      style={{
-                        fontFamily: "Inter_500Medium",
-                        color: mover.isPositive ? POSITIVE_SOFT : NEGATIVE_SOFT,
-                      }}
-                      className="text-[11px] leading-[14px]"
-                    >
-                      {mover.change}
-                    </Text>
-                  </View>
-                </View>
-
-                <View>
-                  <Text
-                    style={{ fontFamily: "Inter_400Regular" }}
-                    className="text-[12px] leading-[16px] text-[#8D929C]"
-                    numberOfLines={1}
-                  >
-                    {mover.name}
-                  </Text>
-                  <Text
-                    style={{ fontFamily: "Inter_500Medium" }}
-                    className="mt-1 text-[15px] leading-[20px] text-white"
-                  >
-                    {mover.price}
-                  </Text>
-                </View>
-            </GradientCardFrame>
-          ))}
+              <View style={{ width: moversViewportWidth, paddingHorizontal: 16 }}>
+                <MoverGrid items={GAINERS} />
+              </View>
+              <View style={{ width: moversViewportWidth, paddingHorizontal: 16 }}>
+                <MoverGrid items={LOSERS} />
+              </View>
+            </Animated.View>
+          ) : (
+            <View className="px-4">
+              <MoverGrid items={GAINERS} />
+            </View>
+          )}
         </View>
       </View>
 

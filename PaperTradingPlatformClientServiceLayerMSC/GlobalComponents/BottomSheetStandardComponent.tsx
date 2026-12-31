@@ -116,10 +116,10 @@ export default function BottomSheetStandardComponent({
   backdropColor = "rgba(0, 0, 0, 0.68)",
   heightRatio = 0.85,
   maxHeight,
-  borderTopRadius = 28,
+  borderTopRadius = 38,
   enableDragToDismiss = true,
   dismissOnBackdropPress = true,
-  showDragHandle = true,
+  showDragHandle = false,
   scrollable = true,
   animationDurationMs = 340,
   contentContainerStyle,
@@ -147,36 +147,45 @@ export default function BottomSheetStandardComponent({
     onDismiss();
   }, [onDismiss]);
 
-  const animateClose = useCallback((): void => {
-    if (reducedMotion) {
-      translateY.set(resolvedHeight);
-      backdropOpacity.set(0);
-      finishClose();
-      return;
-    }
+  const animateCloseWithDuration = useCallback(
+    (durationMs: number): void => {
+      if (reducedMotion) {
+        translateY.set(resolvedHeight);
+        backdropOpacity.set(0);
+        finishClose();
+        return;
+      }
 
-    backdropOpacity.set(
-      withTiming(0, { duration: animationDurationMs * 0.85, easing: SHEET_EASE_OUT })
-    );
-    translateY.set(
-      withTiming(
-        resolvedHeight,
-        { duration: animationDurationMs, easing: SHEET_EASE_OUT },
-        (finished) => {
-          if (finished) {
-            scheduleOnRN(finishClose);
+      backdropOpacity.set(
+        withTiming(0, {
+          duration: Math.max(durationMs * 0.85, 100),
+          easing: SHEET_EASE_OUT,
+        })
+      );
+      translateY.set(
+        withTiming(
+          resolvedHeight,
+          { duration: durationMs, easing: SHEET_EASE_OUT },
+          (finished) => {
+            if (finished) {
+              scheduleOnRN(finishClose);
+            }
           }
-        }
-      )
-    );
-  }, [
-    reducedMotion,
-    resolvedHeight,
-    animationDurationMs,
-    translateY,
-    backdropOpacity,
-    finishClose,
-  ]);
+        )
+      );
+    },
+    [
+      reducedMotion,
+      resolvedHeight,
+      translateY,
+      backdropOpacity,
+      finishClose,
+    ]
+  );
+
+  const animateClose = useCallback((): void => {
+    animateCloseWithDuration(animationDurationMs);
+  }, [animateCloseWithDuration, animationDurationMs]);
 
   useEffect(() => {
     if (visible) {
@@ -228,15 +237,28 @@ export default function BottomSheetStandardComponent({
 
   const panGesture = Gesture.Pan()
     .enabled(enableDragToDismiss)
+    .activeOffsetY([-4, 4])
+    .failOffsetX([-20, 20])
     .onUpdate((event) => {
-      translateY.set(Math.max(0, event.translationY));
+      const nextY =
+        event.translationY >= 0
+          ? event.translationY
+          : event.translationY * 0.15;
+      translateY.set(nextY);
     })
     .onEnd((event) => {
+      const currentY = Math.max(0, translateY.get());
       const shouldDismiss =
-        event.translationY > Math.min(resolvedHeight * 0.28, 140) ||
-        event.velocityY > 900;
+        currentY > Math.min(resolvedHeight * 0.25, 130) ||
+        event.velocityY > 500;
       if (shouldDismiss) {
-        scheduleOnRN(animateClose);
+        const remainingDistance = Math.max(resolvedHeight - currentY, 0);
+        const speed = Math.max(event.velocityY, 650);
+        const velocityDuration = Math.max(
+          130,
+          Math.min(animationDurationMs, (remainingDistance / speed) * 1000)
+        );
+        scheduleOnRN(animateCloseWithDuration, velocityDuration);
       } else {
         translateY.set(
           withTiming(0, {
@@ -289,7 +311,7 @@ export default function BottomSheetStandardComponent({
           />
         </Animated.View>
 
-        {/* Elevated sheet surface */}
+        {/* Elevated sheet surface (keep overflow: "hidden" inside so corner borders stay crisp) */}
         <Animated.View
           style={[
             {
@@ -301,103 +323,115 @@ export default function BottomSheetStandardComponent({
               borderLeftWidth: 1,
               borderRightWidth: 1,
               borderColor: elevationSurface.CARD_BORDER,
-              overflow: "hidden",
             },
             sheetAnimatedStyle,
             sheetStyle,
           ]}
         >
-          {/* Full-bleed sheet body */}
-          {scrollable ? (
-            <ScrollView
-              style={{ flex: 1, backgroundColor: resolvedBackground }}
-              showsVerticalScrollIndicator={false}
-              contentContainerStyle={[
-                {
-                  paddingHorizontal: 16,
-                  paddingTop: 88,
-                  paddingBottom: insets.bottom + 24,
-                  gap: 16,
-                },
-                contentContainerStyle,
-              ]}
-            >
-              {children}
-            </ScrollView>
-          ) : (
-            <View
-              style={[
-                {
-                  flex: 1,
-                  backgroundColor: resolvedBackground,
-                  paddingHorizontal: 16,
-                  paddingTop: 88,
-                  paddingBottom: insets.bottom + 24,
-                },
-                contentContainerStyle,
-              ]}
-            >
-              {children}
-            </View>
-          )}
+          <View
+            style={{
+              flex: 1,
+              borderTopLeftRadius: Math.max(borderTopRadius - 1, 0),
+              borderTopRightRadius: Math.max(borderTopRadius - 1, 0),
+              overflow: "hidden",
+            }}
+          >
+            {/* Full-bleed sheet body */}
+            {scrollable ? (
+              <ScrollView
+                style={{ flex: 1, backgroundColor: resolvedBackground }}
+                showsVerticalScrollIndicator={false}
+                contentContainerStyle={[
+                  {
+                    paddingHorizontal: 16,
+                    paddingTop: 88,
+                    paddingBottom: insets.bottom + 24,
+                    gap: 16,
+                  },
+                  contentContainerStyle,
+                ]}
+              >
+                {children}
+              </ScrollView>
+            ) : (
+              <View
+                style={[
+                  {
+                    flex: 1,
+                    backgroundColor: resolvedBackground,
+                    paddingHorizontal: 16,
+                    paddingTop: 88,
+                    paddingBottom: insets.bottom + 24,
+                  },
+                  contentContainerStyle,
+                ]}
+              >
+                {children}
+              </View>
+            )}
 
-          {/* Floating header with default "X" dismiss button + drag handle */}
-          <GestureDetector gesture={panGesture}>
-            <View
-              pointerEvents="box-none"
-              style={{
-                position: "absolute",
-                top: 0,
-                left: 0,
-                right: 0,
-                height: 92,
-              }}
-            >
-              <SidePageHeaderStandardComponent
-                title={title}
-                subtitle={subtitle}
-                titleAlignment={titleAlignment}
-                showBackButton={showDismissButton}
-                onBackPress={animateClose}
-                backButtonName={dismissButtonName}
-                backButtonIcon={
-                  dismissButtonIcon ??
-                  ((color, size) => (
-                    <DefaultCloseIcon color={color} size={Math.max(size - 2, 16)} />
-                  ))
-                }
-                leadingActions={leadingActions}
-                trailingActions={trailingActions}
-                elevationSurface={elevationSurface}
-                topOffset={20}
-                gradientHeight={88}
-                {...headerProps}
-              />
+            {/* Draggable floating header with default "X" dismiss button */}
+            <GestureDetector gesture={panGesture}>
+              <View
+                pointerEvents="auto"
+                style={{
+                  position: "absolute",
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: 92,
+                  backgroundColor: "transparent",
+                }}
+              >
+                <SidePageHeaderStandardComponent
+                  title={title}
+                  subtitle={subtitle}
+                  titleAlignment={titleAlignment}
+                  showBackButton={showDismissButton}
+                  onBackPress={animateClose}
+                  backButtonName={dismissButtonName}
+                  backButtonIcon={
+                    dismissButtonIcon ??
+                    ((color, size) => (
+                      <DefaultCloseIcon
+                        color={color}
+                        size={Math.max(size - 2, 16)}
+                      />
+                    ))
+                  }
+                  leadingActions={leadingActions}
+                  trailingActions={trailingActions}
+                  elevationSurface={elevationSurface}
+                  topOffset={18}
+                  gradientHeight={88}
+                  {...headerProps}
+                />
 
-              {showDragHandle && (
-                <View
-                  pointerEvents="none"
-                  style={{
-                    position: "absolute",
-                    top: 9,
-                    left: 0,
-                    right: 0,
-                    alignItems: "center",
-                    zIndex: 999,
-                  }}
-                >
+                {showDragHandle && (
                   <View
+                    pointerEvents="none"
                     style={{
-                      width: 38,
-                      height: 4,
-                      borderRadius: 999,
-                      backgroundColor: "rgba(255, 255, 255, 0.22)",
+                      position: "absolute",
+                      top: 9,
+                      left: 0,
+                      right: 0,
+                      alignItems: "center",
+                      zIndex: 999,
                     }}
-                  />
-                </View>
-              )}
-            </View>
-          </GestureDetector>
+                  >
+                    <View
+                      style={{
+                        width: 38,
+                        height: 4,
+                        borderRadius: 999,
+                        backgroundColor: "rgba(255, 255, 255, 0.22)",
+                      }}
+                    />
+                  </View>
+                )}
+              </View>
+            </GestureDetector>
+          </View>
         </Animated.View>
       </GestureHandlerRootView>
     </Modal>

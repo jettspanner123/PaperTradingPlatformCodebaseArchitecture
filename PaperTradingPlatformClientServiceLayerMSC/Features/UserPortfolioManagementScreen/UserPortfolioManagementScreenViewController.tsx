@@ -7,9 +7,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 import { RootStackParamList } from "../../GlobalConfigurations/ApplicationNavigationStackConfiguration";
 import ApplicationZIndexConstants from "../../GlobalConstants/ApplicationZIndexConstants";
-import ApplicationHapticFeedbackService, {
-  ApplicationHapticFeedbackType,
-} from "../../GlobalServices/ApplicationHapticFeedbackService";
 import { USER_PORTFOLIO_MANAGEMENT_CONSTANTS } from "./UserPortfolioManagementScreenConstants";
 
 /**
@@ -21,9 +18,6 @@ export default function UserPortfolioManagementScreenViewController(): React.JSX
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   const handleGoBack = (): void => {
-    ApplicationHapticFeedbackService.Current.Haptic(
-      ApplicationHapticFeedbackType.LIGHT
-    );
     navigation.goBack();
   };
 

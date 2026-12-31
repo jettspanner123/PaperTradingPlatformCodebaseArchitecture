@@ -29,9 +29,6 @@ import Svg, {
   Stop,
 } from "react-native-svg";
 import { RootStackParamList } from "../../../GlobalConfigurations/ApplicationNavigationStackConfiguration";
-import ApplicationHapticFeedbackService, {
-  ApplicationHapticFeedbackType,
-} from "../../../GlobalServices/ApplicationHapticFeedbackService";
 import SegmentedControllerStandardComponent, {
   SegmentedControlOption,
 } from "../../../GlobalComponents/SegmentedControllerStandardComponent";
@@ -709,9 +706,6 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
         <GradientCardFrame
           pressable
           onPress={() => {
-            ApplicationHapticFeedbackService.Current.Haptic(
-              ApplicationHapticFeedbackType.LIGHT
-            );
             navigation.navigate("UserPortfolioManagementScreen");
           }}
           colors={PORTFOLIO_SUMMARY.isPositive ? POSITIVE_GRADIENT : NEGATIVE_GRADIENT}

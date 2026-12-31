@@ -117,15 +117,19 @@ export default function UserPortfolioManagementScreenViewController(): React.JSX
 
               <View
                 style={{ borderTopWidth: 1, borderTopColor: DIVIDER_COLOR }}
-                className="flex-row items-center pt-4"
+                className="pt-1"
               >
                 <View
-                  style={{ flex: 1, flexBasis: 0, paddingRight: 16 }}
-                  className="gap-1"
+                  style={{
+                    borderBottomWidth: 1,
+                    borderBottomColor: DIVIDER_COLOR,
+                    paddingVertical: 13,
+                  }}
+                  className="flex-row items-center justify-between gap-3"
                 >
                   <Text
                     style={{ fontFamily: "Inter_400Regular" }}
-                    className="text-[12px] leading-[16px] text-[#8D929C]"
+                    className="text-[13.5px] leading-[18px] text-[#8D929C]"
                   >
                     {USER_PORTFOLIO_MANAGEMENT_CONSTANTS.TOTAL_RETURNS_LABEL}
                   </Text>
@@ -136,33 +140,25 @@ export default function UserPortfolioManagementScreenViewController(): React.JSX
                         ? POSITIVE_ACCENT
                         : NEGATIVE_ACCENT,
                     }}
-                    className="text-[15.5px] leading-[20px]"
+                    className="text-[15px] leading-[20px]"
                   >
                     {activeSummary.totalReturns}
                   </Text>
                 </View>
 
                 <View
-                  style={{
-                    width: 1,
-                    alignSelf: "stretch",
-                    backgroundColor: DIVIDER_COLOR,
-                  }}
-                />
-
-                <View
-                  style={{ flex: 1, flexBasis: 0, paddingLeft: 16 }}
-                  className="gap-1"
+                  style={{ paddingTop: 13 }}
+                  className="flex-row items-center justify-between gap-3"
                 >
                   <Text
                     style={{ fontFamily: "Inter_400Regular" }}
-                    className="text-[12px] leading-[16px] text-[#8D929C]"
+                    className="text-[13.5px] leading-[18px] text-[#8D929C]"
                   >
                     {USER_PORTFOLIO_MANAGEMENT_CONSTANTS.INVESTED_LABEL}
                   </Text>
                   <Text
                     style={{ fontFamily: "Inter_500Medium" }}
-                    className="text-[15.5px] leading-[20px] text-white"
+                    className="text-[15px] leading-[20px] text-white"
                   >
                     {activeSummary.invested}
                   </Text>

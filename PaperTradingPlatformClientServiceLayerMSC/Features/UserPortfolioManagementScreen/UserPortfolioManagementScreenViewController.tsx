@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 import BottomSheetStandardComponent from "../../GlobalComponents/BottomSheetStandardComponent";
 import SidePageHeaderStandardComponent from "../../GlobalComponents/SidePageHeaderStandardComponent";
+import { useSurfaceElevation } from "../../GlobalConfigurations/ApplicationSurfaceElevationContext";
 import {
   PortfolioHoldingCategory,
   PortfolioHoldingItem,
@@ -53,8 +54,9 @@ export default function UserPortfolioManagementScreenViewController(): React.JSX
   const [selectedHolding, setSelectedHolding] =
     useState<PortfolioHoldingItem | null>(null);
 
+  const { surface: ELEVATION, nextSurface: sheetElevation } =
+    useSurfaceElevation();
   const {
-    ELEVATION,
     HOLDING_CATEGORY_CHIPS,
     HOLDING_SUMMARIES,
     HOLDINGS_BY_CATEGORY,
@@ -308,7 +310,6 @@ export default function UserPortfolioManagementScreenViewController(): React.JSX
 
       <SidePageHeaderStandardComponent
         title={USER_PORTFOLIO_MANAGEMENT_CONSTANTS.SCREEN_TITLE}
-        elevationSurface={ELEVATION}
       />
 
       <BottomSheetStandardComponent
@@ -321,12 +322,12 @@ export default function UserPortfolioManagementScreenViewController(): React.JSX
             style={{
               borderRadius: 24,
               borderWidth: 1,
-              borderColor: ELEVATION.CARD_BORDER,
+              borderColor: sheetElevation.CARD_BORDER,
             }}
           >
             <View style={{ borderRadius: 23, overflow: "hidden" }}>
               <LinearGradient
-                colors={ELEVATION.CARD_GRADIENT}
+                colors={sheetElevation.CARD_GRADIENT}
                 start={{ x: 0.5, y: 0 }}
                 end={{ x: 0.5, y: 1 }}
                 style={{ padding: 20, gap: 18 }}

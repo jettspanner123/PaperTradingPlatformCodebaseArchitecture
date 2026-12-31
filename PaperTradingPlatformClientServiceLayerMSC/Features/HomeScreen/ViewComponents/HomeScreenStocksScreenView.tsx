@@ -29,8 +29,8 @@ import Svg, {
   Stop,
 } from "react-native-svg";
 import { RootStackParamList } from "../../../GlobalConfigurations/ApplicationNavigationStackConfiguration";
+import { useSurfaceElevation } from "../../../GlobalConfigurations/ApplicationSurfaceElevationContext";
 import BottomSheetStandardComponent from "../../../GlobalComponents/BottomSheetStandardComponent";
-import ApplicationSurfaceElevationConstants from "../../../GlobalConstants/ApplicationSurfaceElevationConstants";
 import SegmentedControllerStandardComponent, {
   SegmentedControlOption,
 } from "../../../GlobalComponents/SegmentedControllerStandardComponent";
@@ -645,6 +645,7 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
   const insets = useSafeAreaInsets();
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const { nextSurface: sheetElevation } = useSurfaceElevation();
   const reducedMotion = useReducedMotion();
   const [searchQuery, setSearchQuery] = useState("");
   const [moverTab, setMoverTab] = useState<MoverTab>("gainers");
@@ -1254,15 +1255,12 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
             style={{
               borderRadius: 24,
               borderWidth: 1,
-              borderColor:
-                ApplicationSurfaceElevationConstants.Z1_ELEVATED.CARD_BORDER,
+              borderColor: sheetElevation.CARD_BORDER,
             }}
           >
             <View style={{ borderRadius: 23, overflow: "hidden" }}>
               <LinearGradient
-                colors={
-                  ApplicationSurfaceElevationConstants.Z1_ELEVATED.CARD_GRADIENT
-                }
+                colors={sheetElevation.CARD_GRADIENT}
                 start={{ x: 0.5, y: 0 }}
                 end={{ x: 0.5, y: 1 }}
                 style={{ padding: 20, gap: 6 }}

@@ -13,7 +13,7 @@ import { BlurTint, BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
-import ApplicationSurfaceElevationConstants from "../GlobalConstants/ApplicationSurfaceElevationConstants";
+import { useSurfaceElevation } from "../GlobalConfigurations/ApplicationSurfaceElevationContext";
 import ApplicationZIndexConstants from "../GlobalConstants/ApplicationZIndexConstants";
 
 /**
@@ -130,7 +130,7 @@ export default function SidePageHeaderStandardComponent({
   backButtonIcon,
   leadingActions = [],
   trailingActions = [],
-  elevationSurface = ApplicationSurfaceElevationConstants.Z1_ELEVATED,
+  elevationSurface,
   showTopGradient = true,
   showBlur = true,
   blurIntensity = 45,
@@ -160,15 +160,17 @@ export default function SidePageHeaderStandardComponent({
 }: SidePageHeaderStandardComponentProps): React.JSX.Element {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
+  const { surface: contextElevationSurface } = useSurfaceElevation();
+  const resolvedElevationSurface = elevationSurface ?? contextElevationSurface;
 
   const resolvedGradientColors =
-    gradientColors ?? elevationSurface.TOP_GRADIENT_COLORS;
+    gradientColors ?? resolvedElevationSurface.TOP_GRADIENT_COLORS;
   const resolvedGradientHeight = gradientHeight ?? insets.top + 96;
   const resolvedTopOffset = topOffset ?? insets.top + 8;
   const resolvedButtonBg =
-    buttonBackgroundColor ?? elevationSurface.CONTROL_SURFACE;
+    buttonBackgroundColor ?? resolvedElevationSurface.CONTROL_SURFACE;
   const resolvedButtonBorder =
-    buttonBorderColor ?? elevationSurface.CARD_BORDER;
+    buttonBorderColor ?? resolvedElevationSurface.CARD_BORDER;
 
   const handleDefaultBack = (): void => {
     if (onBackPress) {

@@ -11,6 +11,7 @@ import {
 import GradientBackgroundView from "./GlobalComponents/GradientBackgroundView";
 import ApplicationCoreConstants from "./GlobalConstants/ApplicationCoreConstants";
 import ApplicationNavigationStackConfiguration from "./GlobalConfigurations/ApplicationNavigationStackConfiguration";
+import { SurfaceElevationProvider } from "./GlobalConfigurations/ApplicationSurfaceElevationContext";
 
 export default function App(): React.JSX.Element {
   const [fontsLoaded] = useFonts({
@@ -26,7 +27,9 @@ export default function App(): React.JSX.Element {
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: "#000000" }}>
       <SafeAreaProvider style={{ backgroundColor: "#000000" }}>
         <NavigationContainer theme={ApplicationCoreConstants.APP_NAVIGATION_THEME}>
-          <ApplicationNavigationStackConfiguration />
+          <SurfaceElevationProvider level={0}>
+            <ApplicationNavigationStackConfiguration />
+          </SurfaceElevationProvider>
         </NavigationContainer>
       </SafeAreaProvider>
     </GestureHandlerRootView>

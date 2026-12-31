@@ -24,7 +24,7 @@ export default class ApplicationSurfaceElevationConstants {
     CONTROL_SURFACE: "#1C1C20",
     TOP_GRADIENT_COLORS: [
       "#0B0B0D",
-      "rgba(11, 11, 13, 0.88)",
+      "rgba(11, 11, 13, 0.72)",
       "rgba(11, 11, 13, 0)",
     ] as const,
     CARD_BORDER: "rgba(255, 255, 255, 0.12)",

@@ -8,6 +8,8 @@ import {
   ViewStyle,
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
+import MaskedView from "@react-native-masked-view/masked-view";
+import { BlurTint, BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
@@ -56,6 +58,9 @@ export interface SidePageHeaderStandardComponentProps {
   trailingActions?: readonly SidePageHeaderActionItem[];
   elevationSurface?: SidePageHeaderElevationSurface;
   showTopGradient?: boolean;
+  showBlur?: boolean;
+  blurIntensity?: number;
+  blurTint?: BlurTint;
   gradientColors?: readonly [string, string, ...string[]];
   gradientLocations?: readonly [number, number, ...number[]];
   gradientHeight?: number;
@@ -82,6 +87,13 @@ export interface SidePageHeaderStandardComponentProps {
   ) => React.ReactNode;
   testID?: string;
 }
+
+const TypedMaskedView = MaskedView as unknown as React.ComponentType<{
+  pointerEvents?: "none" | "box-none" | "box-only" | "auto";
+  style?: StyleProp<ViewStyle>;
+  maskElement: React.ReactElement;
+  children?: React.ReactNode;
+}>;
 
 function DefaultBackChevron({
   color,
@@ -120,6 +132,9 @@ export default function SidePageHeaderStandardComponent({
   trailingActions = [],
   elevationSurface = ApplicationSurfaceElevationConstants.Z1_ELEVATED,
   showTopGradient = true,
+  showBlur = true,
+  blurIntensity = 45,
+  blurTint = "dark",
   gradientColors,
   gradientLocations = [0, 0.55, 1],
   gradientHeight,
@@ -300,6 +315,33 @@ export default function SidePageHeaderStandardComponent({
 
   return (
     <>
+      {showTopGradient && showBlur && (
+        <TypedMaskedView
+          pointerEvents="none"
+          style={{
+            position: "absolute",
+            left: 0,
+            right: 0,
+            top: 0,
+            height: resolvedGradientHeight,
+            zIndex: underlayZIndex,
+          }}
+          maskElement={
+            <LinearGradient
+              colors={["#000000", "rgba(0, 0, 0, 0.78)", "rgba(0, 0, 0, 0)"]}
+              locations={gradientLocations}
+              style={{ flex: 1 }}
+            />
+          }
+        >
+          <BlurView
+            intensity={blurIntensity}
+            tint={blurTint}
+            style={{ flex: 1 }}
+          />
+        </TypedMaskedView>
+      )}
+
       {showTopGradient && (
         <LinearGradient
           pointerEvents="none"

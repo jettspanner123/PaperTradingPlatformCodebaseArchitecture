@@ -695,16 +695,17 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
   }, [searchQuery, selectedSector]);
 
   return (
-    <ScrollView
-      className="flex-1 bg-black"
-      showsVerticalScrollIndicator={false}
-      contentContainerStyle={{
-        paddingTop: insets.top + 16,
-        paddingBottom: insets.bottom + 108,
-        paddingHorizontal: 16,
-        gap: 28,
-      }}
-    >
+    <View className="flex-1 bg-black">
+      <ScrollView
+        className="flex-1 bg-black"
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{
+          paddingTop: insets.top + 16,
+          paddingBottom: insets.bottom + 108,
+          paddingHorizontal: 16,
+          gap: 28,
+        }}
+      >
       {/* Paper Portfolio Overview Card */}
       <View className="gap-3">
         <GradientCardFrame
@@ -1009,6 +1010,8 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
             {MOST_BOUGHT.map((item, idx) => (
               <Pressable
                 key={item.ticker}
+                accessibilityRole="button"
+                accessibilityLabel={`${item.ticker} ${item.price}`}
                 onPress={() => setSelectedMostBoughtStock(item)}
                 style={{
                   paddingHorizontal: 18,
@@ -1239,6 +1242,7 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
             ))}
         </GradientCardFrame>
       </View>
+      </ScrollView>
 
       <BottomSheetStandardComponent
         visible={selectedMostBoughtStock !== null}
@@ -1280,6 +1284,6 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
           </View>
         )}
       </BottomSheetStandardComponent>
-    </ScrollView>
+    </View>
   );
 }

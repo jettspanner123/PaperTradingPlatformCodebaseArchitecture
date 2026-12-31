@@ -499,7 +499,19 @@ export default function StockDetailsScreenViewController(): React.JSX.Element {
         </View>
 
         {/* 2 x 3 Market Stats Divider Grid */}
-        <View>
+        <View style={{ position: "relative" }}>
+          <View
+            pointerEvents="none"
+            style={{
+              position: "absolute",
+              left: "50%",
+              top: 0,
+              bottom: 0,
+              width: 1,
+              marginLeft: -0.5,
+              backgroundColor: STOCK_DETAILS_CONSTANTS.DIVIDER_COLOR,
+            }}
+          />
           {[0, 2, 4].map((rowStart, rowIdx, rows) => {
             const leftStat = statCards[rowStart];
             const rightStat = statCards[rowStart + 1];
@@ -520,8 +532,7 @@ export default function StockDetailsScreenViewController(): React.JSX.Element {
               >
                 <View
                   style={{
-                    flex: 1,
-                    flexBasis: 0,
+                    width: "50%",
                     paddingVertical: 16,
                     paddingRight: 16,
                   }}
@@ -548,15 +559,7 @@ export default function StockDetailsScreenViewController(): React.JSX.Element {
 
                 <View
                   style={{
-                    width: 1,
-                    backgroundColor: STOCK_DETAILS_CONSTANTS.DIVIDER_COLOR,
-                  }}
-                />
-
-                <View
-                  style={{
-                    flex: 1,
-                    flexBasis: 0,
+                    width: "50%",
                     paddingVertical: 16,
                     paddingLeft: 16,
                   }}

@@ -1142,8 +1142,8 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
                 key={chip.key}
                 onPress={() => setSelectedSector(chip.key)}
                 style={{
-                  height: 55,
-                  minWidth: 96,
+                  height: 45,
+                  minWidth: 82,
                   ...(isSelected
                     ? {}
                     : {

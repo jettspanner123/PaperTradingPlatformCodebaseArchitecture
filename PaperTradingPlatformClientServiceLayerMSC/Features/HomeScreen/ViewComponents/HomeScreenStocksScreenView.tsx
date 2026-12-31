@@ -28,7 +28,7 @@ import Svg, {
   Path,
   Stop,
 } from "react-native-svg";
-import { RootStackParamList } from "../../../GlobalConfigurations/ApplicationNavigationStack";
+import { RootStackParamList } from "../../../GlobalConfigurations/ApplicationNavigationStackConfiguration";
 import ApplicationHapticFeedbackService, {
   ApplicationHapticFeedbackType,
 } from "../../../GlobalServices/ApplicationHapticFeedbackService";

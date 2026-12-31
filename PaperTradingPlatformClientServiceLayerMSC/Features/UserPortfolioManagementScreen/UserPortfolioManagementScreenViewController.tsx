@@ -5,7 +5,7 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
-import { RootStackParamList } from "../../GlobalConfigurations/ApplicationNavigationStack";
+import { RootStackParamList } from "../../GlobalConfigurations/ApplicationNavigationStackConfiguration";
 import ApplicationHapticFeedbackService, {
   ApplicationHapticFeedbackType,
 } from "../../GlobalServices/ApplicationHapticFeedbackService";

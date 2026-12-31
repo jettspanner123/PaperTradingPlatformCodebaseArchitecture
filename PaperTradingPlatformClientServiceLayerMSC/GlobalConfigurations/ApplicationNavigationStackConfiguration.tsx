@@ -16,7 +16,7 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 /**
  * Root native stack navigator connecting the home tabs and detail screens.
  */
-export default function ApplicationNavigationStack(): React.JSX.Element {
+export default function ApplicationNavigationStackConfiguration(): React.JSX.Element {
   return (
     <Stack.Navigator
       initialRouteName="HomeScreen"

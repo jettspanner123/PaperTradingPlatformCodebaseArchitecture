@@ -101,7 +101,7 @@ export default function UserPortfolioManagementScreenViewController(): React.JSX
           left: 16,
           right: 16,
           top: insets.top + 8,
-          height: 52,
+          height: 49,
           zIndex: ApplicationZIndexConstants.NAVIGATION_BAR_INDEX,
         }}
         className="flex-row items-center justify-between"
@@ -111,8 +111,8 @@ export default function UserPortfolioManagementScreenViewController(): React.JSX
           accessibilityRole="button"
           accessibilityLabel="Go back"
           style={{
-            width: 52,
-            height: 52,
+            width: 49,
+            height: 49,
             borderRadius: 999,
             borderWidth: 1,
             borderColor: USER_PORTFOLIO_MANAGEMENT_CONSTANTS.CARD_BORDER,
@@ -144,7 +144,7 @@ export default function UserPortfolioManagementScreenViewController(): React.JSX
           {USER_PORTFOLIO_MANAGEMENT_CONSTANTS.SCREEN_TITLE}
         </Text>
 
-        <View pointerEvents="none" style={{ width: 52, height: 52 }} />
+        <View pointerEvents="none" style={{ width: 49, height: 49 }} />
       </View>
     </View>
   );

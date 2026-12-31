@@ -499,45 +499,62 @@ export default function StockDetailsScreenViewController(): React.JSX.Element {
         </View>
 
         {/* 2 x 3 Market Stats Grid */}
-        <View className="flex-row flex-wrap justify-between gap-y-3">
-          {statCards.map((stat) => (
-            <View
-              key={stat.label}
-              style={{
-                width: "48.6%",
-                borderRadius: 20,
-                borderWidth: 1,
-                borderColor: elevation.CARD_BORDER,
-              }}
-            >
-              <View style={{ borderRadius: 19, overflow: "hidden" }}>
-                <LinearGradient
-                  colors={elevation.CARD_GRADIENT}
-                  start={{ x: 0.5, y: 0 }}
-                  end={{ x: 0.5, y: 1 }}
-                  style={{ padding: 16, gap: 8 }}
-                >
-                  <Text
-                    style={{ fontFamily: "Inter_400Regular" }}
-                    className="text-[12px] leading-[16px] text-[#8D929C]"
+        <View className="flex-row flex-wrap justify-between gap-y-2">
+          {statCards.map((stat, idx) => {
+            const outerRadius = 24;
+            const innerRadius = 10;
+            const radii = {
+              borderTopLeftRadius: idx === 0 ? outerRadius : innerRadius,
+              borderTopRightRadius: idx === 1 ? outerRadius : innerRadius,
+              borderBottomLeftRadius: idx === 4 ? outerRadius : innerRadius,
+              borderBottomRightRadius: idx === 5 ? outerRadius : innerRadius,
+            };
+            const innerRadii = {
+              borderTopLeftRadius: radii.borderTopLeftRadius - 1,
+              borderTopRightRadius: radii.borderTopRightRadius - 1,
+              borderBottomLeftRadius: radii.borderBottomLeftRadius - 1,
+              borderBottomRightRadius: radii.borderBottomRightRadius - 1,
+            };
+
+            return (
+              <View
+                key={stat.label}
+                style={{
+                  width: "49%",
+                  borderWidth: 1,
+                  borderColor: elevation.CARD_BORDER,
+                  ...radii,
+                }}
+              >
+                <View style={{ overflow: "hidden", ...innerRadii }}>
+                  <LinearGradient
+                    colors={elevation.CARD_GRADIENT}
+                    start={{ x: 0.5, y: 0 }}
+                    end={{ x: 0.5, y: 1 }}
+                    style={{ padding: 16, gap: 8 }}
                   >
-                    {stat.label}
-                  </Text>
-                  <NumberCounterStandardComponent
-                    value={stat.value}
-                    prefix={stat.prefix}
-                    minimumFractionDigits={stat.decimals}
-                    maximumFractionDigits={stat.decimals}
-                    fontFamily="Inter_500Medium"
-                    fontSize={17}
-                    lineHeight={22}
-                    letterSpacing={-0.2}
-                    color="#FFFFFF"
-                  />
-                </LinearGradient>
+                    <Text
+                      style={{ fontFamily: "Inter_400Regular" }}
+                      className="text-[12px] leading-[16px] text-[#8D929C]"
+                    >
+                      {stat.label}
+                    </Text>
+                    <NumberCounterStandardComponent
+                      value={stat.value}
+                      prefix={stat.prefix}
+                      minimumFractionDigits={stat.decimals}
+                      maximumFractionDigits={stat.decimals}
+                      fontFamily="Inter_500Medium"
+                      fontSize={17}
+                      lineHeight={22}
+                      letterSpacing={-0.2}
+                      color="#FFFFFF"
+                    />
+                  </LinearGradient>
+                </View>
               </View>
-            </View>
-          ))}
+            );
+          })}
         </View>
       </ScrollView>
 

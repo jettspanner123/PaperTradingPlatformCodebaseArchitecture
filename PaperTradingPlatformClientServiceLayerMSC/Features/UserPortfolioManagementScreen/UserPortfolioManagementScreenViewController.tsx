@@ -4,6 +4,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 import BottomSheetStandardComponent from "../../GlobalComponents/BottomSheetStandardComponent";
+import NumberCounterStandardComponent from "../../GlobalComponents/NumberCounterStandardComponent";
 import SidePageHeaderStandardComponent from "../../GlobalComponents/SidePageHeaderStandardComponent";
 import { useSurfaceElevation } from "../../GlobalConfigurations/ApplicationSurfaceElevationContext";
 import {
@@ -148,12 +149,16 @@ export default function UserPortfolioManagementScreenViewController(): React.JSX
                 >
                   {USER_PORTFOLIO_MANAGEMENT_CONSTANTS.TOTAL_HOLDINGS_LABEL}
                 </Text>
-                <Text
-                  style={{ fontFamily: "Inter_500Medium" }}
-                  className="text-[32px] leading-[38px] tracking-[-0.8px] text-white"
-                >
-                  {activeSummary.totalHoldings}
-                </Text>
+                <NumberCounterStandardComponent
+                  value={activeSummary.totalHoldingsAmount}
+                  prefix={activeSummary.currencyPrefix}
+                  locale={activeSummary.locale}
+                  fontFamily="Inter_500Medium"
+                  fontSize={32}
+                  lineHeight={38}
+                  letterSpacing={-0.8}
+                  color="#FFFFFF"
+                />
               </View>
 
               <View

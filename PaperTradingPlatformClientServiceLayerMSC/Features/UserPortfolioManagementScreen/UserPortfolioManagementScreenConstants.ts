@@ -9,6 +9,9 @@ export interface PortfolioHoldingCategoryChip {
 
 export interface PortfolioHoldingSummary {
   totalHoldings: string;
+  totalHoldingsAmount: number;
+  currencyPrefix: string;
+  locale: string;
   totalReturns: string;
   invested: string;
   isPositive: boolean;
@@ -46,18 +49,27 @@ export const USER_PORTFOLIO_MANAGEMENT_CONSTANTS = {
   HOLDING_SUMMARIES: {
     stocks: {
       totalHoldings: "₹1,14,820.50",
+      totalHoldingsAmount: 114820.5,
+      currencyPrefix: "₹",
+      locale: "en-IN",
       totalReturns: "+₹14,820.50 (+14.82%)",
       invested: "₹1,00,000.00",
       isPositive: true,
     },
     us_stocks: {
       totalHoldings: "$4,280.40",
+      totalHoldingsAmount: 4280.4,
+      currencyPrefix: "$",
+      locale: "en-US",
       totalReturns: "+$480.40 (+12.64%)",
       invested: "$3,800.00",
       isPositive: true,
     },
     bonds: {
       totalHoldings: "₹52,400.00",
+      totalHoldingsAmount: 52400,
+      currencyPrefix: "₹",
+      locale: "en-IN",
       totalReturns: "+₹2,400.00 (+4.80%)",
       invested: "₹50,000.00",
       isPositive: true,

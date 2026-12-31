@@ -117,16 +117,9 @@ export default function UserPortfolioManagementScreenViewController(): React.JSX
 
               <View
                 style={{ borderTopWidth: 1, borderTopColor: DIVIDER_COLOR }}
-                className="pt-1"
+                className="gap-3 pt-4"
               >
-                <View
-                  style={{
-                    borderBottomWidth: 1,
-                    borderBottomColor: DIVIDER_COLOR,
-                    paddingVertical: 13,
-                  }}
-                  className="flex-row items-center justify-between gap-3"
-                >
+                <View className="flex-row items-center justify-between gap-3">
                   <Text
                     style={{ fontFamily: "Inter_400Regular" }}
                     className="text-[13.5px] leading-[18px] text-[#8D929C]"
@@ -146,10 +139,7 @@ export default function UserPortfolioManagementScreenViewController(): React.JSX
                   </Text>
                 </View>
 
-                <View
-                  style={{ paddingTop: 13 }}
-                  className="flex-row items-center justify-between gap-3"
-                >
+                <View className="flex-row items-center justify-between gap-3">
                   <Text
                     style={{ fontFamily: "Inter_400Regular" }}
                     className="text-[13.5px] leading-[18px] text-[#8D929C]"

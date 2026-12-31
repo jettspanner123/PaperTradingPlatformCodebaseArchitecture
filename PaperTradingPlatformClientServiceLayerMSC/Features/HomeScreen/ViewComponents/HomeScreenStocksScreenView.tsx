@@ -11,6 +11,7 @@ import {
 } from "react-native";
 import Animated, {
   Easing,
+  interpolate,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
@@ -648,6 +649,8 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
   const { nextSurface: sheetElevation } = useSurfaceElevation();
   const reducedMotion = useReducedMotion();
   const [searchQuery, setSearchQuery] = useState("");
+  const [isSearchFocused, setIsSearchFocused] = useState(false);
+  const [portfolioDetailsHeight, setPortfolioDetailsHeight] = useState(0);
   const [moverTab, setMoverTab] = useState<MoverTab>("gainers");
   const [selectedSector, setSelectedSector] = useState<SectorFilter>("all");
   const [selectedMostBoughtStock, setSelectedMostBoughtStock] =
@@ -655,6 +658,49 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
   const [moversViewportWidth, setMoversViewportWidth] = useState(0);
   const hasInitializedMovers = useRef(false);
   const moversTranslateX = useSharedValue(0);
+  const portfolioCollapseProgress = useSharedValue(0);
+
+  useEffect(() => {
+    const target = isSearchFocused ? 1 : 0;
+    if (reducedMotion) {
+      portfolioCollapseProgress.set(target);
+      return;
+    }
+    portfolioCollapseProgress.set(
+      withTiming(target, { duration: 420, easing: MOVERS_SLIDE_EASE_OUT })
+    );
+  }, [isSearchFocused, reducedMotion, portfolioCollapseProgress]);
+
+  const portfolioDetailsAnimatedStyle = useAnimatedStyle(() => {
+    if (portfolioDetailsHeight <= 0) {
+      return { marginTop: 16 };
+    }
+    return {
+      height: interpolate(
+        portfolioCollapseProgress.get(),
+        [0, 1],
+        [portfolioDetailsHeight, 0]
+      ),
+      marginTop: interpolate(portfolioCollapseProgress.get(), [0, 1], [16, 0]),
+      opacity: interpolate(
+        portfolioCollapseProgress.get(),
+        [0, 0.5, 1],
+        [1, 0, 0]
+      ),
+      overflow: "hidden",
+    };
+  }, [portfolioDetailsHeight]);
+
+  const handlePortfolioDetailsLayout = (event: LayoutChangeEvent): void => {
+    const measuredHeight = event.nativeEvent.layout.height;
+    if (
+      !isSearchFocused &&
+      measuredHeight > 0 &&
+      measuredHeight !== portfolioDetailsHeight
+    ) {
+      setPortfolioDetailsHeight(measuredHeight);
+    }
+  };
 
   useEffect(() => {
     if (moversViewportWidth <= 0) {
@@ -700,6 +746,8 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
       <ScrollView
         className="flex-1 bg-black"
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
         contentContainerStyle={{
           paddingTop: insets.top + 16,
           paddingBottom: insets.bottom + 108,
@@ -717,7 +765,7 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
           colors={PORTFOLIO_SUMMARY.isPositive ? POSITIVE_GRADIENT : NEGATIVE_GRADIENT}
           start={{ x: 0.5, y: 0 }}
           end={{ x: 0.5, y: 1 }}
-          gradientStyle={{ padding: 18, gap: 16 }}
+          gradientStyle={{ padding: 18 }}
           className="active:opacity-90"
         >
           <View className="flex-row items-start justify-between gap-3">
@@ -760,58 +808,62 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
             </View>
           </View>
 
-          <DottedAreaSparkline
-            id="portfolio-hero"
-            points={PORTFOLIO_SUMMARY.points}
-            refY={PORTFOLIO_SUMMARY.refY}
-            isPositive={PORTFOLIO_SUMMARY.isPositive}
-            height={76}
-            viewBoxWidth={280}
-            viewBoxHeight={64}
-          />
+          <Animated.View style={portfolioDetailsAnimatedStyle}>
+            <View onLayout={handlePortfolioDetailsLayout} style={{ gap: 16 }}>
+              <DottedAreaSparkline
+                id="portfolio-hero"
+                points={PORTFOLIO_SUMMARY.points}
+                refY={PORTFOLIO_SUMMARY.refY}
+                isPositive={PORTFOLIO_SUMMARY.isPositive}
+                height={76}
+                viewBoxWidth={280}
+                viewBoxHeight={64}
+              />
 
-          <View
-            style={{ borderTopWidth: 1, borderTopColor: DIVIDER_COLOR }}
-            className="flex-row items-center pt-4"
-          >
-            <View style={{ flex: 1, flexBasis: 0, paddingRight: 16 }} className="gap-1">
-              <Text
-                style={{ fontFamily: "Inter_400Regular" }}
-                className="text-[12px] leading-[16px] text-[#8D929C]"
+              <View
+                style={{ borderTopWidth: 1, borderTopColor: DIVIDER_COLOR }}
+                className="flex-row items-center pt-4"
               >
-                Invested
-              </Text>
-              <Text
-                style={{ fontFamily: "Inter_500Medium" }}
-                className="text-[18px] leading-[22px] tracking-[-0.3px] text-white"
-              >
-                {PORTFOLIO_SUMMARY.investedValue}
-              </Text>
+                <View style={{ flex: 1, flexBasis: 0, paddingRight: 16 }} className="gap-1">
+                  <Text
+                    style={{ fontFamily: "Inter_400Regular" }}
+                    className="text-[12px] leading-[16px] text-[#8D929C]"
+                  >
+                    Invested
+                  </Text>
+                  <Text
+                    style={{ fontFamily: "Inter_500Medium" }}
+                    className="text-[18px] leading-[22px] tracking-[-0.3px] text-white"
+                  >
+                    {PORTFOLIO_SUMMARY.investedValue}
+                  </Text>
+                </View>
+
+                <View
+                  style={{
+                    width: 1,
+                    alignSelf: "stretch",
+                    backgroundColor: DIVIDER_COLOR,
+                  }}
+                />
+
+                <View style={{ flex: 1, flexBasis: 0, paddingLeft: 16 }} className="gap-1">
+                  <Text
+                    style={{ fontFamily: "Inter_400Regular" }}
+                    className="text-[12px] leading-[16px] text-[#8D929C]"
+                  >
+                    Available cash
+                  </Text>
+                  <Text
+                    style={{ fontFamily: "Inter_500Medium" }}
+                    className="text-[18px] leading-[22px] tracking-[-0.3px] text-white"
+                  >
+                    {PORTFOLIO_SUMMARY.availableCash}
+                  </Text>
+                </View>
+              </View>
             </View>
-
-            <View
-              style={{
-                width: 1,
-                alignSelf: "stretch",
-                backgroundColor: DIVIDER_COLOR,
-              }}
-            />
-
-            <View style={{ flex: 1, flexBasis: 0, paddingLeft: 16 }} className="gap-1">
-              <Text
-                style={{ fontFamily: "Inter_400Regular" }}
-                className="text-[12px] leading-[16px] text-[#8D929C]"
-              >
-                Available cash
-              </Text>
-              <Text
-                style={{ fontFamily: "Inter_500Medium" }}
-                className="text-[18px] leading-[22px] tracking-[-0.3px] text-white"
-              >
-                {PORTFOLIO_SUMMARY.availableCash}
-              </Text>
-            </View>
-          </View>
+          </Animated.View>
         </GradientCardFrame>
 
         {/* Inline Stock Search */}
@@ -842,6 +894,8 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
           <TextInput
             value={searchQuery}
             onChangeText={setSearchQuery}
+            onFocus={() => setIsSearchFocused(true)}
+            onBlur={() => setIsSearchFocused(false)}
             placeholder="Search NSE tickers or companies (e.g. RELIANCE, TCS)"
             placeholderTextColor="#7D828C"
             style={{ fontFamily: "Inter_400Regular" }}

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
+  Keyboard,
   LayoutChangeEvent,
   Pressable,
   ScrollView,
@@ -648,6 +649,7 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { nextSurface: sheetElevation } = useSurfaceElevation();
   const reducedMotion = useReducedMotion();
+  const searchInputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [portfolioDetailsHeight, setPortfolioDetailsHeight] = useState(0);
@@ -690,6 +692,22 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
       overflow: "hidden",
     };
   }, [portfolioDetailsHeight]);
+
+  const searchDismissSlotStyle = useAnimatedStyle(() => ({
+    width: interpolate(portfolioCollapseProgress.get(), [0, 1], [0, 56]),
+    marginLeft: interpolate(portfolioCollapseProgress.get(), [0, 1], [0, 10]),
+    opacity: interpolate(portfolioCollapseProgress.get(), [0, 0.35, 1], [0, 0, 1]),
+    transform: [
+      {
+        scale: interpolate(portfolioCollapseProgress.get(), [0, 1], [0.6, 1]),
+      },
+    ],
+  }));
+
+  const handleDismissSearch = (): void => {
+    searchInputRef.current?.blur();
+    Keyboard.dismiss();
+  };
 
   const handlePortfolioDetailsLayout = (event: LayoutChangeEvent): void => {
     const measuredHeight = event.nativeEvent.layout.height;
@@ -866,42 +884,77 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
           </Animated.View>
         </GradientCardFrame>
 
-        {/* Inline Stock Search */}
-        <GradientCardFrame
-          borderRadius={999}
-          colors={NEUTRAL_GRADIENT}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          fillHeight
-          style={{ height: 56 }}
-          gradientStyle={{
-            height: "100%",
-            flexDirection: "row",
-            alignItems: "center",
-            paddingHorizontal: 18,
-            gap: 10,
-          }}
-        >
-          <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
-            <Circle cx={11} cy={11} r={7} stroke="#8D929C" strokeWidth={1.8} />
-            <Path
-              d="M20 20L16.2 16.2"
-              stroke="#8D929C"
-              strokeWidth={1.8}
-              strokeLinecap="round"
+        {/* Inline Stock Search + Animated Circular Dismiss Button */}
+        <View className="flex-row items-center">
+          <GradientCardFrame
+            borderRadius={999}
+            colors={NEUTRAL_GRADIENT}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            fillHeight
+            style={{ flex: 1, height: 56 }}
+            gradientStyle={{
+              height: "100%",
+              flexDirection: "row",
+              alignItems: "center",
+              paddingHorizontal: 18,
+              gap: 10,
+            }}
+          >
+            <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
+              <Circle cx={11} cy={11} r={7} stroke="#8D929C" strokeWidth={1.8} />
+              <Path
+                d="M20 20L16.2 16.2"
+                stroke="#8D929C"
+                strokeWidth={1.8}
+                strokeLinecap="round"
+              />
+            </Svg>
+            <TextInput
+              ref={searchInputRef}
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+              onFocus={() => setIsSearchFocused(true)}
+              onBlur={() => setIsSearchFocused(false)}
+              placeholder="Search NSE tickers or companies (e.g. RELIANCE, TCS)"
+              placeholderTextColor="#7D828C"
+              style={{ fontFamily: "Inter_400Regular" }}
+              className="flex-1 text-[14px] text-white"
             />
-          </Svg>
-          <TextInput
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-            onFocus={() => setIsSearchFocused(true)}
-            onBlur={() => setIsSearchFocused(false)}
-            placeholder="Search NSE tickers or companies (e.g. RELIANCE, TCS)"
-            placeholderTextColor="#7D828C"
-            style={{ fontFamily: "Inter_400Regular" }}
-            className="flex-1 text-[14px] text-white"
-          />
-        </GradientCardFrame>
+          </GradientCardFrame>
+
+          <Animated.View
+            pointerEvents={isSearchFocused ? "auto" : "none"}
+            style={[{ height: 56, overflow: "hidden" }, searchDismissSlotStyle]}
+          >
+            <GradientCardFrame
+              pressable
+              onPress={handleDismissSearch}
+              borderRadius={999}
+              colors={NEUTRAL_GRADIENT}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              fillHeight
+              style={{ width: 56, height: 56 }}
+              gradientStyle={{
+                height: "100%",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+              className="active:opacity-80"
+            >
+              <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
+                <Path
+                  d="M18 6L6 18M6 6L18 18"
+                  stroke="#FFFFFF"
+                  strokeWidth={1.9}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </Svg>
+            </GradientCardFrame>
+          </Animated.View>
+        </View>
       </View>
 
       {/* Indian Market Indices Strip */}

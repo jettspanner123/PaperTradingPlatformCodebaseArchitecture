@@ -18,6 +18,7 @@ import Animated, {
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
+  withSpring,
   withTiming,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -249,17 +250,22 @@ export default function BottomSheetStandardComponent({
     .activeOffsetY([-4, 4])
     .failOffsetX([-20, 20])
     .onUpdate((event) => {
+      // Apply physical drag resistance so the sheet feels weighted rather than weightless.
       const nextY =
         event.translationY >= 0
-          ? event.translationY
-          : event.translationY * 0.15;
+          ? (event.translationY * 0.82) /
+            (1 + event.translationY / (resolvedHeight * 2.2))
+          : Math.max(-20, event.translationY * 0.1);
       translateY.set(nextY);
+      backdropOpacity.set(
+        Math.max(0, Math.min(1, 1 - Math.max(0, nextY) / resolvedHeight))
+      );
     })
     .onEnd((event) => {
       const currentY = Math.max(0, translateY.get());
       const shouldDismiss =
-        currentY > Math.min(resolvedHeight * 0.25, 130) ||
-        event.velocityY > 500;
+        currentY > Math.min(resolvedHeight * 0.22, 115) ||
+        event.velocityY > 520;
       if (shouldDismiss) {
         const remainingDistance = Math.max(resolvedHeight - currentY, 0);
         const speed = Math.max(event.velocityY, 650);
@@ -270,8 +276,16 @@ export default function BottomSheetStandardComponent({
         scheduleOnRN(animateCloseWithDuration, velocityDuration);
       } else {
         translateY.set(
-          withTiming(0, {
-            duration: animationDurationMs * 0.75,
+          withSpring(0, {
+            mass: 1.5,
+            damping: 22,
+            stiffness: 190,
+            velocity: event.velocityY,
+          })
+        );
+        backdropOpacity.set(
+          withTiming(1, {
+            duration: animationDurationMs * 0.6,
             easing: SHEET_EASE_OUT,
           })
         );

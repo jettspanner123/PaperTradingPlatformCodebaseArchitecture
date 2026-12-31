@@ -1,0 +1,36 @@
+import React from "react";
+import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import HomeScreenViewController from "../Features/HomeScreen/HomeScreenViewController";
+import UserPortfolioManagementScreenViewController from "../Features/UserPortfolioManagementScreen/UserPortfolioManagementScreenViewController";
+
+/**
+ * Route parameter map for the root native stack navigator.
+ */
+export type RootStackParamList = {
+  HomeScreen: undefined;
+  UserPortfolioManagementScreen: undefined;
+};
+
+const Stack = createNativeStackNavigator<RootStackParamList>();
+
+/**
+ * Root native stack navigator connecting the home tabs and detail screens.
+ */
+export default function ApplicationNavigationStack(): React.JSX.Element {
+  return (
+    <Stack.Navigator
+      initialRouteName="HomeScreen"
+      screenOptions={{
+        headerShown: false,
+        contentStyle: { backgroundColor: "#000000" },
+        animation: "default",
+      }}
+    >
+      <Stack.Screen name="HomeScreen" component={HomeScreenViewController} />
+      <Stack.Screen
+        name="UserPortfolioManagementScreen"
+        component={UserPortfolioManagementScreenViewController}
+      />
+    </Stack.Navigator>
+  );
+}

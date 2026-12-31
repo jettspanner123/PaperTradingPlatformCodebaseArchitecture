@@ -1,5 +1,6 @@
 import "./global.css";
 import React from "react";
+import { DarkTheme, NavigationContainer } from "@react-navigation/native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import {
@@ -8,18 +9,22 @@ import {
   useFonts,
 } from "@expo-google-fonts/inter";
 import GradientBackgroundView from "./GlobalComponents/GradientBackgroundView";
-import ApplicationRootScreenOptions from "./GlobalConstants/ApplicationRootScreenOptions";
-import ApplicationRootStateStore from "./GlobalStateStores/ApplicationRootStateStore";
-import LandingScreenViewController from "./Features/LandingScreen/LandingScreenViewController";
-import OnboardingScreenViewController from "./Features/OnboardingScreen/OnboardingScreenViewController";
-import HomeScreenViewController from "./Features/HomeScreen/HomeScreenViewController";
+import ApplicationNavigationStack from "./GlobalConfigurations/ApplicationNavigationStack";
+
+const APP_NAVIGATION_THEME = {
+  ...DarkTheme,
+  colors: {
+    ...DarkTheme.colors,
+    background: "#000000",
+    card: "#000000",
+  },
+};
 
 export default function App(): React.JSX.Element {
   const [fontsLoaded] = useFonts({
     Inter_400Regular,
     Inter_500Medium,
   });
-  const { CurrentRootScreen } = ApplicationRootStateStore();
 
   if (!fontsLoaded) {
     return <GradientBackgroundView />;
@@ -28,15 +33,9 @@ export default function App(): React.JSX.Element {
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: "#000000" }}>
       <SafeAreaProvider style={{ backgroundColor: "#000000" }}>
-        {CurrentRootScreen === ApplicationRootScreenOptions.LANDING && (
-          <LandingScreenViewController />
-        )}
-        {CurrentRootScreen === ApplicationRootScreenOptions.ONBOARDING && (
-          <OnboardingScreenViewController />
-        )}
-        {CurrentRootScreen === ApplicationRootScreenOptions.HOME && (
-          <HomeScreenViewController />
-        )}
+        <NavigationContainer theme={APP_NAVIGATION_THEME}>
+          <ApplicationNavigationStack />
+        </NavigationContainer>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

@@ -16,6 +16,8 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from "react-native-reanimated";
+import { useNavigation } from "@react-navigation/native";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, {
@@ -26,6 +28,10 @@ import Svg, {
   Path,
   Stop,
 } from "react-native-svg";
+import { RootStackParamList } from "../../../GlobalConfigurations/ApplicationNavigationStack";
+import ApplicationHapticFeedbackService, {
+  ApplicationHapticFeedbackType,
+} from "../../../GlobalServices/ApplicationHapticFeedbackService";
 import SegmentedControllerStandardComponent, {
   SegmentedControlOption,
 } from "../../../GlobalComponents/SegmentedControllerStandardComponent";
@@ -502,6 +508,7 @@ function GradientCardFrame({
   end = { x: 0.5, y: 1 },
   fillHeight = false,
   pressable = false,
+  onPress,
   style,
   gradientStyle,
   className,
@@ -513,6 +520,7 @@ function GradientCardFrame({
   end?: { x: number; y: number };
   fillHeight?: boolean;
   pressable?: boolean;
+  onPress?: () => void;
   style?: StyleProp<ViewStyle>;
   gradientStyle?: StyleProp<ViewStyle>;
   className?: string;
@@ -549,7 +557,7 @@ function GradientCardFrame({
 
   if (pressable) {
     return (
-      <Pressable style={frameStyle} className={className}>
+      <Pressable onPress={onPress} style={frameStyle} className={className}>
         {inner}
       </Pressable>
     );
@@ -636,6 +644,8 @@ function MoverGrid({ items }: { items: MoverItem[] }): React.JSX.Element {
 
 export default function HomeScreenStocksScreenView(): React.JSX.Element {
   const insets = useSafeAreaInsets();
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const reducedMotion = useReducedMotion();
   const [searchQuery, setSearchQuery] = useState("");
   const [moverTab, setMoverTab] = useState<MoverTab>("gainers");
@@ -698,6 +708,12 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
       <View className="gap-3">
         <GradientCardFrame
           pressable
+          onPress={() => {
+            ApplicationHapticFeedbackService.Current.Haptic(
+              ApplicationHapticFeedbackType.LIGHT
+            );
+            navigation.navigate("UserPortfolioManagementScreen");
+          }}
           colors={PORTFOLIO_SUMMARY.isPositive ? POSITIVE_GRADIENT : NEGATIVE_GRADIENT}
           start={{ x: 0.5, y: 0 }}
           end={{ x: 0.5, y: 1 }}

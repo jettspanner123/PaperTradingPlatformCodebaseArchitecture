@@ -1,16 +1,31 @@
-import React from "react";
-import { ScrollView, Text, View } from "react-native";
+import React, { useState } from "react";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import SidePageHeaderStandardComponent from "../../GlobalComponents/SidePageHeaderStandardComponent";
-import { USER_PORTFOLIO_MANAGEMENT_CONSTANTS } from "./UserPortfolioManagementScreenConstants";
+import {
+  PortfolioHoldingCategory,
+  USER_PORTFOLIO_MANAGEMENT_CONSTANTS,
+} from "./UserPortfolioManagementScreenConstants";
 
 /**
  * Screen for viewing and managing the user's paper trading portfolio.
  */
 export default function UserPortfolioManagementScreenViewController(): React.JSX.Element {
   const insets = useSafeAreaInsets();
-  const { ELEVATION } = USER_PORTFOLIO_MANAGEMENT_CONSTANTS;
+  const [selectedCategory, setSelectedCategory] =
+    useState<PortfolioHoldingCategory>("stocks");
+
+  const {
+    ELEVATION,
+    HOLDING_CATEGORY_CHIPS,
+    HOLDING_SUMMARIES,
+    POSITIVE_ACCENT,
+    NEGATIVE_ACCENT,
+    DIVIDER_COLOR,
+  } = USER_PORTFOLIO_MANAGEMENT_CONSTANTS;
+
+  const activeSummary = HOLDING_SUMMARIES[selectedCategory];
 
   return (
     <View
@@ -29,7 +44,48 @@ export default function UserPortfolioManagementScreenViewController(): React.JSX
           gap: 16,
         }}
       >
-        {/* Placeholder portfolio summary card */}
+        {/* Holding category filter chips */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={{ marginHorizontal: -16 }}
+          contentContainerStyle={{ paddingHorizontal: 16, gap: 10 }}
+        >
+          {HOLDING_CATEGORY_CHIPS.map((chip) => {
+            const isSelected = selectedCategory === chip.key;
+            return (
+              <Pressable
+                key={chip.key}
+                onPress={() => setSelectedCategory(chip.key)}
+                style={{
+                  height: 41,
+                  minWidth: 78,
+                  ...(isSelected
+                    ? {}
+                    : {
+                        borderWidth: 1,
+                        borderColor: ELEVATION.CARD_BORDER,
+                        backgroundColor: ELEVATION.CONTROL_SURFACE,
+                      }),
+                }}
+                className={`items-center justify-center rounded-full px-5 ${
+                  isSelected ? "bg-white" : ""
+                }`}
+              >
+                <Text
+                  style={{ fontFamily: "Inter_500Medium" }}
+                  className={`text-[13px] leading-[16px] ${
+                    isSelected ? "text-black" : "text-[#8D929C]"
+                  }`}
+                >
+                  {chip.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+
+        {/* Total Holdings summary card */}
         <View
           style={{
             borderRadius: 24,
@@ -42,26 +98,76 @@ export default function UserPortfolioManagementScreenViewController(): React.JSX
               colors={ELEVATION.CARD_GRADIENT}
               start={{ x: 0.5, y: 0 }}
               end={{ x: 0.5, y: 1 }}
-              style={{ padding: 20, gap: 8 }}
+              style={{ padding: 20, gap: 18 }}
             >
-              <Text
-                style={{ fontFamily: "Inter_400Regular" }}
-                className="text-[12.5px] leading-[16px] text-[#8D929C]"
+              <View className="gap-1">
+                <Text
+                  style={{ fontFamily: "Inter_400Regular" }}
+                  className="text-[12.5px] leading-[16px] text-[#8D929C]"
+                >
+                  {USER_PORTFOLIO_MANAGEMENT_CONSTANTS.TOTAL_HOLDINGS_LABEL}
+                </Text>
+                <Text
+                  style={{ fontFamily: "Inter_500Medium" }}
+                  className="text-[32px] leading-[38px] tracking-[-0.8px] text-white"
+                >
+                  {activeSummary.totalHoldings}
+                </Text>
+              </View>
+
+              <View
+                style={{ borderTopWidth: 1, borderTopColor: DIVIDER_COLOR }}
+                className="flex-row items-center pt-4"
               >
-                {USER_PORTFOLIO_MANAGEMENT_CONSTANTS.PLACEHOLDER_LABEL}
-              </Text>
-              <Text
-                style={{ fontFamily: "Inter_500Medium" }}
-                className="text-[32px] leading-[38px] tracking-[-0.8px] text-white"
-              >
-                {USER_PORTFOLIO_MANAGEMENT_CONSTANTS.PLACEHOLDER_VALUE}
-              </Text>
-              <Text
-                style={{ fontFamily: "Inter_400Regular" }}
-                className="mt-1 text-[13.5px] leading-[19px] text-[#8D929C]"
-              >
-                {USER_PORTFOLIO_MANAGEMENT_CONSTANTS.PLACEHOLDER_SUBTITLE}
-              </Text>
+                <View
+                  style={{ flex: 1, flexBasis: 0, paddingRight: 16 }}
+                  className="gap-1"
+                >
+                  <Text
+                    style={{ fontFamily: "Inter_400Regular" }}
+                    className="text-[12px] leading-[16px] text-[#8D929C]"
+                  >
+                    {USER_PORTFOLIO_MANAGEMENT_CONSTANTS.TOTAL_RETURNS_LABEL}
+                  </Text>
+                  <Text
+                    style={{
+                      fontFamily: "Inter_500Medium",
+                      color: activeSummary.isPositive
+                        ? POSITIVE_ACCENT
+                        : NEGATIVE_ACCENT,
+                    }}
+                    className="text-[15.5px] leading-[20px]"
+                  >
+                    {activeSummary.totalReturns}
+                  </Text>
+                </View>
+
+                <View
+                  style={{
+                    width: 1,
+                    alignSelf: "stretch",
+                    backgroundColor: DIVIDER_COLOR,
+                  }}
+                />
+
+                <View
+                  style={{ flex: 1, flexBasis: 0, paddingLeft: 16 }}
+                  className="gap-1"
+                >
+                  <Text
+                    style={{ fontFamily: "Inter_400Regular" }}
+                    className="text-[12px] leading-[16px] text-[#8D929C]"
+                  >
+                    {USER_PORTFOLIO_MANAGEMENT_CONSTANTS.INVESTED_LABEL}
+                  </Text>
+                  <Text
+                    style={{ fontFamily: "Inter_500Medium" }}
+                    className="text-[15.5px] leading-[20px] text-white"
+                  >
+                    {activeSummary.invested}
+                  </Text>
+                </View>
+              </View>
             </LinearGradient>
           </View>
         </View>

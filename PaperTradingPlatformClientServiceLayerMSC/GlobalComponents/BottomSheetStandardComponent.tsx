@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useState } from "react";
 import {
+  Keyboard,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   StyleProp,
@@ -70,6 +72,7 @@ export interface BottomSheetStandardComponentProps {
   dismissOnBackdropPress?: boolean;
   showDragHandle?: boolean;
   scrollable?: boolean;
+  avoidKeyboard?: boolean;
   animationDurationMs?: number;
   contentContainerStyle?: StyleProp<ViewStyle>;
   sheetStyle?: StyleProp<ViewStyle>;
@@ -127,6 +130,7 @@ export default function BottomSheetStandardComponent({
   dismissOnBackdropPress = true,
   showDragHandle = false,
   scrollable = true,
+  avoidKeyboard = true,
   animationDurationMs = 340,
   contentContainerStyle,
   sheetStyle,
@@ -147,12 +151,54 @@ export default function BottomSheetStandardComponent({
     maxHeight ?? windowHeight * heightRatio,
     windowHeight * 0.94
   );
+  const maxExpandedHeight = Math.max(
+    resolvedHeight,
+    windowHeight - insets.top - 12
+  );
+  const baseFooterBottom = Math.max(insets.bottom, 16);
   const resolvedBackground =
     backgroundColor ?? resolvedElevation.SCREEN_BACKGROUND;
 
   const [isMounted, setIsMounted] = useState(visible);
   const translateY = useSharedValue(resolvedHeight);
   const backdropOpacity = useSharedValue(0);
+  const keyboardHeight = useSharedValue(0);
+
+  useEffect(() => {
+    if (!avoidKeyboard || !visible) {
+      keyboardHeight.set(0);
+      return;
+    }
+
+    const showEvent =
+      Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
+    const hideEvent =
+      Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
+
+    const showSub = Keyboard.addListener(showEvent, (event) => {
+      const nextKbHeight = event.endCoordinates?.height ?? 0;
+      const duration = Math.max(event.duration || 260, 180);
+      keyboardHeight.set(
+        reducedMotion
+          ? nextKbHeight
+          : withTiming(nextKbHeight, { duration, easing: SHEET_EASE_OUT })
+      );
+    });
+
+    const hideSub = Keyboard.addListener(hideEvent, (event) => {
+      const duration = Math.max(event.duration || 240, 180);
+      keyboardHeight.set(
+        reducedMotion
+          ? 0
+          : withTiming(0, { duration, easing: SHEET_EASE_OUT })
+      );
+    });
+
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, [avoidKeyboard, visible, reducedMotion, keyboardHeight]);
 
   const finishClose = useCallback((): void => {
     setIsMounted(false);
@@ -161,8 +207,13 @@ export default function BottomSheetStandardComponent({
 
   const animateCloseWithDuration = useCallback(
     (durationMs: number): void => {
+      Keyboard.dismiss();
+      const dismissDistance = Math.min(
+        resolvedHeight + keyboardHeight.get(),
+        maxExpandedHeight
+      );
       if (reducedMotion) {
-        translateY.set(resolvedHeight);
+        translateY.set(dismissDistance);
         backdropOpacity.set(0);
         finishClose();
         return;
@@ -176,7 +227,7 @@ export default function BottomSheetStandardComponent({
       );
       translateY.set(
         withTiming(
-          resolvedHeight,
+          dismissDistance,
           { duration: durationMs, easing: SHEET_EASE_OUT },
           (finished) => {
             if (finished) {
@@ -189,6 +240,8 @@ export default function BottomSheetStandardComponent({
     [
       reducedMotion,
       resolvedHeight,
+      maxExpandedHeight,
+      keyboardHeight,
       translateY,
       backdropOpacity,
       finishClose,
@@ -294,9 +347,23 @@ export default function BottomSheetStandardComponent({
       }
     });
 
-  const sheetAnimatedStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: translateY.get() }],
-  }));
+  const sheetAnimatedStyle = useAnimatedStyle(() => {
+    const expandedHeight = Math.min(
+      resolvedHeight + keyboardHeight.get(),
+      maxExpandedHeight
+    );
+    return {
+      height: expandedHeight,
+      transform: [{ translateY: translateY.get() }],
+    };
+  }, [resolvedHeight, maxExpandedHeight]);
+
+  const footerAnimatedStyle = useAnimatedStyle(
+    () => ({
+      bottom: Math.max(keyboardHeight.get() + 12, baseFooterBottom),
+    }),
+    [baseFooterBottom]
+  );
 
   const backdropAnimatedStyle = useAnimatedStyle(() => ({
     opacity: backdropOpacity.get(),
@@ -340,7 +407,6 @@ export default function BottomSheetStandardComponent({
         <Animated.View
           style={[
             {
-              height: resolvedHeight,
               backgroundColor: resolvedBackground,
               borderTopLeftRadius: borderTopRadius,
               borderTopRightRadius: borderTopRadius,
@@ -367,6 +433,8 @@ export default function BottomSheetStandardComponent({
                 <ScrollView
                   style={{ flex: 1, backgroundColor: resolvedBackground }}
                   showsVerticalScrollIndicator={false}
+                  keyboardShouldPersistTaps="handled"
+                  keyboardDismissMode="interactive"
                   contentContainerStyle={[
                     {
                       paddingHorizontal: 16,
@@ -397,18 +465,20 @@ export default function BottomSheetStandardComponent({
               )}
 
               {footer && (
-                <View
+                <Animated.View
                   pointerEvents="box-none"
-                  style={{
-                    position: "absolute",
-                    left: 16,
-                    right: 16,
-                    bottom: Math.max(insets.bottom, 16),
-                    zIndex: 20,
-                  }}
+                  style={[
+                    {
+                      position: "absolute",
+                      left: 16,
+                      right: 16,
+                      zIndex: 20,
+                    },
+                    footerAnimatedStyle,
+                  ]}
                 >
                   {footer}
-                </View>
+                </Animated.View>
               )}
 
               {/* Draggable floating header with default "X" dismiss button */}

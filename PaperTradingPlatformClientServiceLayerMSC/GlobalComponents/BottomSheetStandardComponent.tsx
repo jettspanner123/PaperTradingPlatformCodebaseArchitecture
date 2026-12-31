@@ -113,7 +113,7 @@ export default function BottomSheetStandardComponent({
   headerProps,
   elevationSurface = ApplicationSurfaceElevationConstants.Z1_ELEVATED,
   backgroundColor,
-  backdropColor = "rgba(0, 0, 0, 0.68)",
+  backdropColor = "rgba(0, 0, 0, 0.78)",
   heightRatio = 0.85,
   maxHeight,
   borderTopRadius = 38,

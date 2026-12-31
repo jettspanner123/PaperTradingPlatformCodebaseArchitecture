@@ -1,3 +1,5 @@
+import ApplicationSurfaceElevationConstants from "../../GlobalConstants/ApplicationSurfaceElevationConstants";
+
 /**
  * Display constants for the User Portfolio Management screen.
  */
@@ -7,6 +9,5 @@ export const USER_PORTFOLIO_MANAGEMENT_CONSTANTS = {
   PLACEHOLDER_VALUE: "₹1,14,820.50",
   PLACEHOLDER_SUBTITLE:
     "Holdings, allocation, and virtual cash controls will live here.",
-  CARD_BORDER: "rgba(255, 255, 255, 0.12)",
-  NEUTRAL_GRADIENT: ["#18181B", "#151518", "#121214"] as const,
+  ELEVATION: ApplicationSurfaceElevationConstants.Z1_ELEVATED,
 } as const;

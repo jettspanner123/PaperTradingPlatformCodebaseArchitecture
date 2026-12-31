@@ -2,6 +2,7 @@ import React from "react";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import HomeScreenViewController from "../Features/HomeScreen/HomeScreenViewController";
 import UserPortfolioManagementScreenViewController from "../Features/UserPortfolioManagementScreen/UserPortfolioManagementScreenViewController";
+import ApplicationSurfaceElevationConstants from "../GlobalConstants/ApplicationSurfaceElevationConstants";
 
 /**
  * Route parameter map for the root native stack navigator.
@@ -30,6 +31,12 @@ export default function ApplicationNavigationStackConfiguration(): React.JSX.Ele
       <Stack.Screen
         name="UserPortfolioManagementScreen"
         component={UserPortfolioManagementScreenViewController}
+        options={{
+          contentStyle: {
+            backgroundColor:
+              ApplicationSurfaceElevationConstants.Z1_ELEVATED.SCREEN_BACKGROUND,
+          },
+        }}
       />
     </Stack.Navigator>
   );

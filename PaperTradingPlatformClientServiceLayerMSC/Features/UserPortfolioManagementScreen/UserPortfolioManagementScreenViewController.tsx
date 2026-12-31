@@ -21,11 +21,17 @@ export default function UserPortfolioManagementScreenViewController(): React.JSX
     navigation.goBack();
   };
 
+  const { ELEVATION } = USER_PORTFOLIO_MANAGEMENT_CONSTANTS;
+
   return (
-    <View className="relative flex-1 bg-black">
+    <View
+      style={{ backgroundColor: ELEVATION.SCREEN_BACKGROUND }}
+      className="relative flex-1"
+    >
       {/* Full-bleed scrollable content */}
       <ScrollView
-        className="flex-1 bg-black"
+        style={{ backgroundColor: ELEVATION.SCREEN_BACKGROUND }}
+        className="flex-1"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
           paddingHorizontal: 16,
@@ -39,12 +45,12 @@ export default function UserPortfolioManagementScreenViewController(): React.JSX
           style={{
             borderRadius: 24,
             borderWidth: 1,
-            borderColor: USER_PORTFOLIO_MANAGEMENT_CONSTANTS.CARD_BORDER,
+            borderColor: ELEVATION.CARD_BORDER,
           }}
         >
           <View style={{ borderRadius: 23, overflow: "hidden" }}>
             <LinearGradient
-              colors={USER_PORTFOLIO_MANAGEMENT_CONSTANTS.NEUTRAL_GRADIENT}
+              colors={ELEVATION.CARD_GRADIENT}
               start={{ x: 0.5, y: 0 }}
               end={{ x: 0.5, y: 1 }}
               style={{ padding: 20, gap: 8 }}
@@ -72,10 +78,10 @@ export default function UserPortfolioManagementScreenViewController(): React.JSX
         </View>
       </ScrollView>
 
-      {/* Dark top gradient matching the home navigation bar underlay */}
+      {/* Top gradient matching the elevated Z1 screen background */}
       <LinearGradient
         pointerEvents="none"
-        colors={["#000000", "rgba(0, 0, 0, 0.86)", "rgba(0, 0, 0, 0)"]}
+        colors={ELEVATION.TOP_GRADIENT_COLORS}
         locations={[0, 0.55, 1]}
         style={{
           position: "absolute",
@@ -109,8 +115,8 @@ export default function UserPortfolioManagementScreenViewController(): React.JSX
             height: 49,
             borderRadius: 999,
             borderWidth: 1,
-            borderColor: USER_PORTFOLIO_MANAGEMENT_CONSTANTS.CARD_BORDER,
-            backgroundColor: "#141416",
+            borderColor: ELEVATION.CARD_BORDER,
+            backgroundColor: ELEVATION.CONTROL_SURFACE,
             shadowColor: "#000000",
             shadowOffset: { width: 0, height: 10 },
             shadowOpacity: 0.35,

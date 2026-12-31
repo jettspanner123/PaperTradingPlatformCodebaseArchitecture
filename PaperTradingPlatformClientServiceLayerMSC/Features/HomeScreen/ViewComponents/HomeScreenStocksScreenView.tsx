@@ -1023,6 +1023,12 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
               <GradientCardFrame
                 key={stock.id}
                 pressable
+                onPress={() => {
+                  navigation.navigate("StockDetailsScreen", {
+                    stockName: stock.name,
+                    ticker: stock.ticker,
+                  });
+                }}
                 colors={stock.isPositive ? POSITIVE_GRADIENT : NEGATIVE_GRADIENT}
                 style={{ width: 264 }}
                 gradientStyle={{ padding: 18, gap: 14 }}

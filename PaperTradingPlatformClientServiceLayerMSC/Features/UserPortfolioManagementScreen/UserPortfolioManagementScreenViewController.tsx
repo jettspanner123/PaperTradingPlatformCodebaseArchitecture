@@ -1,12 +1,8 @@
 import React from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
-import { useNavigation } from "@react-navigation/native";
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { ScrollView, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Svg, { Path } from "react-native-svg";
-import { RootStackParamList } from "../../GlobalConfigurations/ApplicationNavigationStackConfiguration";
-import ApplicationZIndexConstants from "../../GlobalConstants/ApplicationZIndexConstants";
+import SidePageHeaderStandardComponent from "../../GlobalComponents/SidePageHeaderStandardComponent";
 import { USER_PORTFOLIO_MANAGEMENT_CONSTANTS } from "./UserPortfolioManagementScreenConstants";
 
 /**
@@ -14,13 +10,6 @@ import { USER_PORTFOLIO_MANAGEMENT_CONSTANTS } from "./UserPortfolioManagementSc
  */
 export default function UserPortfolioManagementScreenViewController(): React.JSX.Element {
   const insets = useSafeAreaInsets();
-  const navigation =
-    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-
-  const handleGoBack = (): void => {
-    navigation.goBack();
-  };
-
   const { ELEVATION } = USER_PORTFOLIO_MANAGEMENT_CONSTANTS;
 
   return (
@@ -78,74 +67,10 @@ export default function UserPortfolioManagementScreenViewController(): React.JSX
         </View>
       </ScrollView>
 
-      {/* Top gradient matching the elevated Z1 screen background */}
-      <LinearGradient
-        pointerEvents="none"
-        colors={ELEVATION.TOP_GRADIENT_COLORS}
-        locations={[0, 0.55, 1]}
-        style={{
-          position: "absolute",
-          left: 0,
-          right: 0,
-          top: 0,
-          height: insets.top + 96,
-          zIndex: ApplicationZIndexConstants.NAVIGATION_BAR_UNDERLAY_INDEX,
-        }}
+      <SidePageHeaderStandardComponent
+        title={USER_PORTFOLIO_MANAGEMENT_CONSTANTS.SCREEN_TITLE}
+        elevationSurface={ELEVATION}
       />
-
-      {/* Floating header pinned at top */}
-      <View
-        pointerEvents="box-none"
-        style={{
-          position: "absolute",
-          left: 16,
-          right: 16,
-          top: insets.top + 8,
-          height: 49,
-          zIndex: ApplicationZIndexConstants.NAVIGATION_BAR_INDEX,
-        }}
-        className="flex-row items-center justify-between"
-      >
-        <Pressable
-          onPress={handleGoBack}
-          accessibilityRole="button"
-          accessibilityLabel="Go back"
-          style={{
-            width: 49,
-            height: 49,
-            borderRadius: 999,
-            borderWidth: 1,
-            borderColor: ELEVATION.CARD_BORDER,
-            backgroundColor: ELEVATION.CONTROL_SURFACE,
-            shadowColor: "#000000",
-            shadowOffset: { width: 0, height: 10 },
-            shadowOpacity: 0.35,
-            shadowRadius: 18,
-            elevation: 10,
-          }}
-          className="items-center justify-center active:opacity-80"
-        >
-          <Svg width={22} height={22} viewBox="0 0 24 24" fill="none">
-            <Path
-              d="M15 6L9 12L15 18"
-              stroke="#FFFFFF"
-              strokeWidth={1.9}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </Svg>
-        </Pressable>
-
-        <Text
-          numberOfLines={1}
-          style={{ fontFamily: "Inter_500Medium" }}
-          className="flex-1 text-center text-[19px] leading-[24px] tracking-[-0.3px] text-white"
-        >
-          {USER_PORTFOLIO_MANAGEMENT_CONSTANTS.SCREEN_TITLE}
-        </Text>
-
-        <View pointerEvents="none" style={{ width: 49, height: 49 }} />
-      </View>
     </View>
   );
 }

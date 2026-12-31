@@ -123,7 +123,7 @@ function DefaultBackChevron({
 export default function SidePageHeaderStandardComponent({
   title,
   subtitle,
-  titleAlignment = "center",
+  titleAlignment,
   showBackButton = true,
   onBackPress,
   backButtonName = "Go back",
@@ -162,6 +162,9 @@ export default function SidePageHeaderStandardComponent({
   const navigation = useNavigation();
   const { surface: contextElevationSurface } = useSurfaceElevation();
   const resolvedElevationSurface = elevationSurface ?? contextElevationSurface;
+
+  const resolvedTitleAlignment =
+    titleAlignment ?? (trailingActions.length > 1 ? "left" : "center");
 
   const resolvedGradientColors =
     gradientColors ?? resolvedElevationSurface.TOP_GRADIENT_COLORS;
@@ -274,7 +277,8 @@ export default function SidePageHeaderStandardComponent({
   ) : title || subtitle ? (
     <View
       style={{
-        alignItems: titleAlignment === "center" ? "center" : "flex-start",
+        alignItems:
+          resolvedTitleAlignment === "center" ? "center" : "flex-start",
       }}
     >
       {Boolean(title) && (
@@ -287,7 +291,7 @@ export default function SidePageHeaderStandardComponent({
               lineHeight: 24,
               letterSpacing: -0.3,
               color: titleColor,
-              textAlign: titleAlignment === "center" ? "center" : "left",
+              textAlign: resolvedTitleAlignment === "center" ? "center" : "left",
             },
             titleStyle,
           ]}
@@ -304,7 +308,7 @@ export default function SidePageHeaderStandardComponent({
               fontSize: 12,
               lineHeight: 16,
               color: subtitleColor,
-              textAlign: titleAlignment === "center" ? "center" : "left",
+              textAlign: resolvedTitleAlignment === "center" ? "center" : "left",
             },
             subtitleStyle,
           ]}
@@ -392,7 +396,7 @@ export default function SidePageHeaderStandardComponent({
           )}
         </View>
 
-        {titleAlignment === "left" && (
+        {resolvedTitleAlignment === "left" && (
           <View
             pointerEvents="box-none"
             style={{ flex: 1, paddingHorizontal: 12 }}
@@ -413,7 +417,7 @@ export default function SidePageHeaderStandardComponent({
           {trailingActions.map((action) => renderAction(action, "trailing"))}
         </View>
 
-        {titleAlignment === "center" && titleContent && (
+        {resolvedTitleAlignment === "center" && titleContent && (
           <View
             pointerEvents="none"
             style={{

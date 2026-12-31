@@ -17,6 +17,9 @@ import SidePageHeaderStandardComponent, {
 } from "../../GlobalComponents/SidePageHeaderStandardComponent";
 import { RootStackParamList } from "../../GlobalConfigurations/ApplicationNavigationStackConfiguration";
 import { useSurfaceElevation } from "../../GlobalConfigurations/ApplicationSurfaceElevationContext";
+import ApplicationHapticFeedbackService, {
+  ApplicationHapticFeedbackType,
+} from "../../GlobalServices/ApplicationHapticFeedbackService";
 import {
   getStockDetailsProfile,
   STOCK_DETAILS_CONSTANTS,
@@ -399,10 +402,17 @@ export default function StockDetailsScreenViewController(): React.JSX.Element {
             return (
               <Pressable
                 key={chip.key}
-                onPress={() => setSelectedTimeframe(chip.key)}
+                onPress={() => {
+                  if (chip.key !== selectedTimeframe) {
+                    ApplicationHapticFeedbackService.Current.Haptic(
+                      ApplicationHapticFeedbackType.LIGHT
+                    );
+                    setSelectedTimeframe(chip.key);
+                  }
+                }}
                 style={{
                   height: 41,
-                  minWidth: 64,
+                  minWidth: 78,
                   ...(isSelected
                     ? {}
                     : {
@@ -411,7 +421,7 @@ export default function StockDetailsScreenViewController(): React.JSX.Element {
                         backgroundColor: elevation.CONTROL_SURFACE,
                       }),
                 }}
-                className={`items-center justify-center rounded-full px-4 ${
+                className={`items-center justify-center rounded-full px-5 ${
                   isSelected ? "bg-white" : ""
                 }`}
               >
@@ -488,46 +498,91 @@ export default function StockDetailsScreenViewController(): React.JSX.Element {
           </View>
         </View>
 
-        {/* 2 x 3 Market Stats Grid */}
-        <View className="flex-row flex-wrap justify-between gap-y-3">
-          {statCards.map((stat) => (
-            <View
-              key={stat.label}
-              style={{
-                width: "48.6%",
-                borderRadius: 20,
-                borderWidth: 1,
-                borderColor: elevation.CARD_BORDER,
-              }}
-            >
-              <View style={{ borderRadius: 19, overflow: "hidden" }}>
-                <LinearGradient
-                  colors={elevation.CARD_GRADIENT}
-                  start={{ x: 0.5, y: 0 }}
-                  end={{ x: 0.5, y: 1 }}
-                  style={{ padding: 16, gap: 8 }}
+        {/* 2 x 3 Market Stats Divider Grid */}
+        <View>
+          {[0, 2, 4].map((rowStart, rowIdx, rows) => {
+            const leftStat = statCards[rowStart];
+            const rightStat = statCards[rowStart + 1];
+            const isLastRow = rowIdx === rows.length - 1;
+
+            return (
+              <View
+                key={leftStat.label}
+                style={
+                  !isLastRow
+                    ? {
+                        borderBottomWidth: 1,
+                        borderBottomColor: STOCK_DETAILS_CONSTANTS.DIVIDER_COLOR,
+                      }
+                    : undefined
+                }
+                className="flex-row items-stretch"
+              >
+                <View
+                  style={{
+                    flex: 1,
+                    flexBasis: 0,
+                    paddingVertical: 16,
+                    paddingRight: 16,
+                  }}
+                  className="gap-1.5"
                 >
                   <Text
                     style={{ fontFamily: "Inter_400Regular" }}
                     className="text-[12px] leading-[16px] text-[#8D929C]"
                   >
-                    {stat.label}
+                    {leftStat.label}
                   </Text>
                   <NumberCounterStandardComponent
-                    value={stat.value}
-                    prefix={stat.prefix}
-                    minimumFractionDigits={stat.decimals}
-                    maximumFractionDigits={stat.decimals}
+                    value={leftStat.value}
+                    prefix={leftStat.prefix}
+                    minimumFractionDigits={leftStat.decimals}
+                    maximumFractionDigits={leftStat.decimals}
                     fontFamily="Inter_500Medium"
-                    fontSize={17}
+                    fontSize={18}
                     lineHeight={22}
                     letterSpacing={-0.2}
                     color="#FFFFFF"
                   />
-                </LinearGradient>
+                </View>
+
+                <View
+                  style={{
+                    width: 1,
+                    backgroundColor: STOCK_DETAILS_CONSTANTS.DIVIDER_COLOR,
+                  }}
+                />
+
+                <View
+                  style={{
+                    flex: 1,
+                    flexBasis: 0,
+                    paddingVertical: 16,
+                    paddingLeft: 16,
+                  }}
+                  className="gap-1.5"
+                >
+                  <Text
+                    style={{ fontFamily: "Inter_400Regular" }}
+                    className="text-[12px] leading-[16px] text-[#8D929C]"
+                  >
+                    {rightStat.label}
+                  </Text>
+                  <NumberCounterStandardComponent
+                    value={rightStat.value}
+                    prefix={rightStat.prefix}
+                    minimumFractionDigits={rightStat.decimals}
+                    maximumFractionDigits={rightStat.decimals}
+                    fontFamily="Inter_500Medium"
+                    fontSize={18}
+                    lineHeight={22}
+                    letterSpacing={-0.2}
+                    color="#FFFFFF"
+                  />
+                </View>
               </View>
-            </View>
-          ))}
+            );
+          })}
         </View>
       </ScrollView>
 

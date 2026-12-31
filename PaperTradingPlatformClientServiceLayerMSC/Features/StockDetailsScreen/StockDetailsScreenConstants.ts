@@ -47,14 +47,14 @@ export const STOCK_DETAILS_CONSTANTS = {
   PERFORMANCE_TITLE: "Performance",
   PERFORMANCE_SUBTITLE: "Price range",
   TIMEFRAME_CHIPS: [
-    { key: "1D", label: "1D" },
-    { key: "1W", label: "1W" },
-    { key: "1M", label: "1M" },
-    { key: "3M", label: "3M" },
-    { key: "6M", label: "6M" },
-    { key: "1Y", label: "1Y" },
-    { key: "5Y", label: "5Y" },
-    { key: "ALL", label: "All" },
+    { key: "1D", label: "1 Day" },
+    { key: "1W", label: "1 Week" },
+    { key: "1M", label: "1 Month" },
+    { key: "3M", label: "3 Months" },
+    { key: "6M", label: "6 Months" },
+    { key: "1Y", label: "1 Year" },
+    { key: "5Y", label: "5 Years" },
+    { key: "ALL", label: "All Time" },
   ] as readonly StockTimeframeChip[],
 } as const;
 

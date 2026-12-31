@@ -172,17 +172,22 @@ export default function UserPortfolioManagementScreenViewController(): React.JSX
                   >
                     {USER_PORTFOLIO_MANAGEMENT_CONSTANTS.TOTAL_RETURNS_LABEL}
                   </Text>
-                  <Text
-                    style={{
-                      fontFamily: "Inter_500Medium",
-                      color: activeSummary.isPositive
+                  <NumberCounterStandardComponent
+                    value={activeSummary.totalReturnsAmount}
+                    prefix={activeSummary.currencyPrefix}
+                    suffix={activeSummary.totalReturnsSuffix}
+                    locale={activeSummary.locale}
+                    showPositiveSign
+                    fontFamily="Inter_500Medium"
+                    fontSize={15}
+                    lineHeight={20}
+                    letterSpacing={0}
+                    color={
+                      activeSummary.isPositive
                         ? POSITIVE_ACCENT
-                        : NEGATIVE_ACCENT,
-                    }}
-                    className="text-[15px] leading-[20px]"
-                  >
-                    {activeSummary.totalReturns}
-                  </Text>
+                        : NEGATIVE_ACCENT
+                    }
+                  />
                 </View>
 
                 <View className="flex-row items-center justify-between gap-3">
@@ -192,12 +197,16 @@ export default function UserPortfolioManagementScreenViewController(): React.JSX
                   >
                     {USER_PORTFOLIO_MANAGEMENT_CONSTANTS.INVESTED_LABEL}
                   </Text>
-                  <Text
-                    style={{ fontFamily: "Inter_500Medium" }}
-                    className="text-[15px] leading-[20px] text-white"
-                  >
-                    {activeSummary.invested}
-                  </Text>
+                  <NumberCounterStandardComponent
+                    value={activeSummary.investedAmount}
+                    prefix={activeSummary.currencyPrefix}
+                    locale={activeSummary.locale}
+                    fontFamily="Inter_500Medium"
+                    fontSize={15}
+                    lineHeight={20}
+                    letterSpacing={0}
+                    color="#FFFFFF"
+                  />
                 </View>
               </View>
             </LinearGradient>

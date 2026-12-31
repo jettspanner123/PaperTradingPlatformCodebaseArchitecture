@@ -13,7 +13,10 @@ export interface PortfolioHoldingSummary {
   currencyPrefix: string;
   locale: string;
   totalReturns: string;
+  totalReturnsAmount: number;
+  totalReturnsSuffix: string;
   invested: string;
+  investedAmount: number;
   isPositive: boolean;
 }
 
@@ -53,7 +56,10 @@ export const USER_PORTFOLIO_MANAGEMENT_CONSTANTS = {
       currencyPrefix: "₹",
       locale: "en-IN",
       totalReturns: "+₹14,820.50 (+14.82%)",
+      totalReturnsAmount: 14820.5,
+      totalReturnsSuffix: " (+14.82%)",
       invested: "₹1,00,000.00",
+      investedAmount: 100000,
       isPositive: true,
     },
     us_stocks: {
@@ -62,7 +68,10 @@ export const USER_PORTFOLIO_MANAGEMENT_CONSTANTS = {
       currencyPrefix: "$",
       locale: "en-US",
       totalReturns: "+$480.40 (+12.64%)",
+      totalReturnsAmount: 480.4,
+      totalReturnsSuffix: " (+12.64%)",
       invested: "$3,800.00",
+      investedAmount: 3800,
       isPositive: true,
     },
     bonds: {
@@ -71,7 +80,10 @@ export const USER_PORTFOLIO_MANAGEMENT_CONSTANTS = {
       currencyPrefix: "₹",
       locale: "en-IN",
       totalReturns: "+₹2,400.00 (+4.80%)",
+      totalReturnsAmount: 2400,
+      totalReturnsSuffix: " (+4.80%)",
       invested: "₹50,000.00",
+      investedAmount: 50000,
       isPositive: true,
     },
   } as Record<PortfolioHoldingCategory, PortfolioHoldingSummary>,

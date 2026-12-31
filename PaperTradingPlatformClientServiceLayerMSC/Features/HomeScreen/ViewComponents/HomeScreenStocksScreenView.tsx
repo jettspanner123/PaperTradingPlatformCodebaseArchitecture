@@ -1142,8 +1142,8 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
                 key={chip.key}
                 onPress={() => setSelectedSector(chip.key)}
                 style={{
-                  height: 70,
-                  minWidth: 116,
+                  height: 35,
+                  minWidth: 72,
                   ...(isSelected
                     ? {}
                     : {
@@ -1152,7 +1152,7 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
                         backgroundColor: "#17181D",
                       }),
                 }}
-                className={`items-center justify-center rounded-full px-6 ${
+                className={`items-center justify-center rounded-full px-4 ${
                   isSelected ? "bg-white" : ""
                 }`}
               >

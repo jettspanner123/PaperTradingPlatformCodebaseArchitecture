@@ -46,7 +46,7 @@ export interface SidePageHeaderElevationSurface {
  */
 export interface SidePageHeaderStandardComponentProps {
   title?: string;
-  subtitle?: string;
+  subtitle?: React.ReactNode;
   titleAlignment?: "center" | "left";
   showBackButton?: boolean;
   onBackPress?: () => void;
@@ -299,23 +299,27 @@ export default function SidePageHeaderStandardComponent({
           {title}
         </Text>
       )}
-      {Boolean(subtitle) && (
-        <Text
-          numberOfLines={1}
-          style={[
-            {
-              fontFamily: "Inter_400Regular",
-              fontSize: 12,
-              lineHeight: 16,
-              color: subtitleColor,
-              textAlign: resolvedTitleAlignment === "center" ? "center" : "left",
-            },
-            subtitleStyle,
-          ]}
-        >
-          {subtitle}
-        </Text>
-      )}
+      {Boolean(subtitle) &&
+        (typeof subtitle === "string" || typeof subtitle === "number" ? (
+          <Text
+            numberOfLines={1}
+            style={[
+              {
+                fontFamily: "Inter_400Regular",
+                fontSize: 12,
+                lineHeight: 16,
+                color: subtitleColor,
+                textAlign:
+                  resolvedTitleAlignment === "center" ? "center" : "left",
+              },
+              subtitleStyle,
+            ]}
+          >
+            {subtitle}
+          </Text>
+        ) : (
+          subtitle
+        ))}
     </View>
   ) : null;
 

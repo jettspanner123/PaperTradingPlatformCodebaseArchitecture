@@ -50,7 +50,7 @@ export interface BottomSheetStandardComponentProps {
   visible: boolean;
   onDismiss: () => void;
   title?: string;
-  subtitle?: string;
+  subtitle?: React.ReactNode;
   titleAlignment?: "center" | "left";
   showDismissButton?: boolean;
   dismissButtonName?: string;
@@ -73,6 +73,7 @@ export interface BottomSheetStandardComponentProps {
   animationDurationMs?: number;
   contentContainerStyle?: StyleProp<ViewStyle>;
   sheetStyle?: StyleProp<ViewStyle>;
+  footer?: React.ReactNode;
   children: React.ReactNode;
   testID?: string;
 }
@@ -129,6 +130,7 @@ export default function BottomSheetStandardComponent({
   animationDurationMs = 340,
   contentContainerStyle,
   sheetStyle,
+  footer,
   children,
   testID,
 }: BottomSheetStandardComponentProps): React.JSX.Element | null {
@@ -391,6 +393,21 @@ export default function BottomSheetStandardComponent({
                   ]}
                 >
                   {children}
+                </View>
+              )}
+
+              {footer && (
+                <View
+                  pointerEvents="box-none"
+                  style={{
+                    position: "absolute",
+                    left: 16,
+                    right: 16,
+                    bottom: Math.max(insets.bottom, 16),
+                    zIndex: 20,
+                  }}
+                >
+                  {footer}
                 </View>
               )}
 

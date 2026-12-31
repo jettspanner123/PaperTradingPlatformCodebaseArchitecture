@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { RouteProp, useRoute } from "@react-navigation/native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -11,7 +11,11 @@ import Svg, {
   Path,
   Stop,
 } from "react-native-svg";
+import BottomSheetStandardComponent from "../../GlobalComponents/BottomSheetStandardComponent";
 import NumberCounterStandardComponent from "../../GlobalComponents/NumberCounterStandardComponent";
+import SegmentedControllerStandardComponent, {
+  SegmentedControlOption,
+} from "../../GlobalComponents/SegmentedControllerStandardComponent";
 import SidePageHeaderStandardComponent, {
   SidePageHeaderActionItem,
 } from "../../GlobalComponents/SidePageHeaderStandardComponent";
@@ -239,15 +243,28 @@ function RangeBarRow({
   );
 }
 
+type AlertNotifyFrequency = "every_time" | "once";
+
+const ALERT_NOTIFY_OPTIONS: readonly SegmentedControlOption<AlertNotifyFrequency>[] =
+  [
+    { value: "every_time", label: "Every time" },
+    { value: "once", label: "Once" },
+  ];
+
 /**
  * Screen for viewing an individual stock's details, performance ranges, and market stats.
  */
 export default function StockDetailsScreenViewController(): React.JSX.Element {
   const insets = useSafeAreaInsets();
   const route = useRoute<RouteProp<RootStackParamList, "StockDetailsScreen">>();
-  const { surface: elevation } = useSurfaceElevation();
+  const { surface: elevation, nextSurface: sheetElevation } =
+    useSurfaceElevation();
   const [selectedTimeframe, setSelectedTimeframe] =
     useState<StockTimeframeKey>("1D");
+  const [isAlertSheetVisible, setIsAlertSheetVisible] = useState(false);
+  const [targetPriceInput, setTargetPriceInput] = useState("");
+  const [notifyFrequency, setNotifyFrequency] =
+    useState<AlertNotifyFrequency>("every_time");
 
   const profile = useMemo(
     () =>
@@ -274,10 +291,13 @@ export default function StockDetailsScreenViewController(): React.JSX.Element {
         icon: (color, size) => (
           <ClockIcon color={color} size={Math.max(size - 2, 18)} />
         ),
-        onPress: () => {},
+        onPress: () => {
+          setTargetPriceInput(activeTimeframe.price.toFixed(2));
+          setIsAlertSheetVisible(true);
+        },
       },
     ],
-    []
+    [activeTimeframe.price]
   );
 
   const statCards = useMemo(
@@ -395,7 +415,7 @@ export default function StockDetailsScreenViewController(): React.JSX.Element {
           horizontal
           showsHorizontalScrollIndicator={false}
           style={{ marginHorizontal: -16 }}
-          contentContainerStyle={{ paddingHorizontal: 16, gap: 10 }}
+          contentContainerStyle={{ paddingHorizontal: 16, gap: 6 }}
         >
           {STOCK_DETAILS_CONSTANTS.TIMEFRAME_CHIPS.map((chip) => {
             const isSelected = selectedTimeframe === chip.key;
@@ -562,6 +582,115 @@ export default function StockDetailsScreenViewController(): React.JSX.Element {
         title={profile.name}
         trailingActions={trailingActions}
       />
+
+      <BottomSheetStandardComponent
+        visible={isAlertSheetVisible}
+        onDismiss={() => setIsAlertSheetVisible(false)}
+        heightRatio={0.56}
+        title={profile.name}
+        subtitle={
+          <View className="flex-row items-center gap-1.5">
+            <Text
+              style={{ fontFamily: "Inter_500Medium" }}
+              className="text-[12.5px] leading-[16px] text-[#8D929C]"
+            >
+              ₹
+              {activeTimeframe.price.toLocaleString("en-IN", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              })}
+            </Text>
+            <Text
+              style={{ fontFamily: "Inter_500Medium", color: activeAccent }}
+              className="text-[12.5px] leading-[16px]"
+            >
+              {activeTimeframe.changePercent >= 0 ? "+" : ""}
+              {activeTimeframe.changePercent.toFixed(2)}%
+            </Text>
+          </View>
+        }
+        contentContainerStyle={{ paddingBottom: 100, gap: 20 }}
+        footer={
+          <Pressable
+            onPress={() => {
+              ApplicationHapticFeedbackService.Current.Haptic(
+                ApplicationHapticFeedbackType.LIGHT
+              );
+              setIsAlertSheetVisible(false);
+            }}
+            style={{
+              height: 56,
+              shadowColor: "#000000",
+              shadowOffset: { width: 0, height: 10 },
+              shadowOpacity: 0.35,
+              shadowRadius: 18,
+              elevation: 10,
+            }}
+            className="w-full items-center justify-center rounded-full bg-white active:opacity-90"
+          >
+            <Text
+              style={{ fontFamily: "Inter_500Medium" }}
+              className="text-[16px] text-black"
+            >
+              Create Alert
+            </Text>
+          </Pressable>
+        }
+      >
+        {/* Target Price Input */}
+        <View className="gap-2">
+          <Text
+            style={{ fontFamily: "Inter_500Medium" }}
+            className="text-[13px] leading-[17px] text-[#8D929C]"
+          >
+            Target Price
+          </Text>
+          <View
+            style={{
+              height: 56,
+              borderRadius: 20,
+              borderWidth: 1,
+              borderColor: sheetElevation.CARD_BORDER,
+              backgroundColor: sheetElevation.CONTROL_SURFACE,
+              paddingHorizontal: 18,
+            }}
+            className="flex-row items-center gap-2"
+          >
+            <Text
+              style={{ fontFamily: "Inter_500Medium" }}
+              className="text-[18px] text-[#8D929C]"
+            >
+              ₹
+            </Text>
+            <TextInput
+              value={targetPriceInput}
+              onChangeText={setTargetPriceInput}
+              keyboardType="decimal-pad"
+              placeholder="0.00"
+              placeholderTextColor="#6B707A"
+              style={{ fontFamily: "Inter_500Medium" }}
+              className="flex-1 text-[18px] text-white"
+            />
+          </View>
+        </View>
+
+        {/* Notify Frequency */}
+        <View className="gap-2">
+          <Text
+            style={{ fontFamily: "Inter_500Medium" }}
+            className="text-[13px] leading-[17px] text-[#8D929C]"
+          >
+            Notify
+          </Text>
+          <SegmentedControllerStandardComponent
+            options={ALERT_NOTIFY_OPTIONS}
+            selectedValue={notifyFrequency}
+            onValueChange={setNotifyFrequency}
+            trackColor={sheetElevation.CONTROL_SURFACE}
+            trackBorderColor={sheetElevation.CARD_BORDER}
+          />
+        </View>
+      </BottomSheetStandardComponent>
     </View>
   );
 }

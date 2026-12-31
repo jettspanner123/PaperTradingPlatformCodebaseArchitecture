@@ -29,6 +29,8 @@ import Svg, {
   Stop,
 } from "react-native-svg";
 import { RootStackParamList } from "../../../GlobalConfigurations/ApplicationNavigationStackConfiguration";
+import BottomSheetStandardComponent from "../../../GlobalComponents/BottomSheetStandardComponent";
+import ApplicationSurfaceElevationConstants from "../../../GlobalConstants/ApplicationSurfaceElevationConstants";
 import SegmentedControllerStandardComponent, {
   SegmentedControlOption,
 } from "../../../GlobalComponents/SegmentedControllerStandardComponent";
@@ -647,6 +649,8 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
   const [searchQuery, setSearchQuery] = useState("");
   const [moverTab, setMoverTab] = useState<MoverTab>("gainers");
   const [selectedSector, setSelectedSector] = useState<SectorFilter>("all");
+  const [selectedMostBoughtStock, setSelectedMostBoughtStock] =
+    useState<MostBoughtItem | null>(null);
   const [moversViewportWidth, setMoversViewportWidth] = useState(0);
   const hasInitializedMovers = useRef(false);
   const moversTranslateX = useSharedValue(0);
@@ -1005,6 +1009,7 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
             {MOST_BOUGHT.map((item, idx) => (
               <Pressable
                 key={item.ticker}
+                onPress={() => setSelectedMostBoughtStock(item)}
                 style={{
                   paddingHorizontal: 18,
                   paddingVertical: 17,
@@ -1234,6 +1239,47 @@ export default function HomeScreenStocksScreenView(): React.JSX.Element {
             ))}
         </GradientCardFrame>
       </View>
+
+      <BottomSheetStandardComponent
+        visible={selectedMostBoughtStock !== null}
+        onDismiss={() => setSelectedMostBoughtStock(null)}
+        title={selectedMostBoughtStock?.ticker ?? ""}
+      >
+        {selectedMostBoughtStock && (
+          <View
+            style={{
+              borderRadius: 24,
+              borderWidth: 1,
+              borderColor:
+                ApplicationSurfaceElevationConstants.Z1_ELEVATED.CARD_BORDER,
+            }}
+          >
+            <View style={{ borderRadius: 23, overflow: "hidden" }}>
+              <LinearGradient
+                colors={
+                  ApplicationSurfaceElevationConstants.Z1_ELEVATED.CARD_GRADIENT
+                }
+                start={{ x: 0.5, y: 0 }}
+                end={{ x: 0.5, y: 1 }}
+                style={{ padding: 20, gap: 6 }}
+              >
+                <Text
+                  style={{ fontFamily: "Inter_400Regular" }}
+                  className="text-[12.5px] leading-[16px] text-[#8D929C]"
+                >
+                  {selectedMostBoughtStock.ticker}
+                </Text>
+                <Text
+                  style={{ fontFamily: "Inter_500Medium" }}
+                  className="text-[30px] leading-[36px] tracking-[-0.6px] text-white"
+                >
+                  {selectedMostBoughtStock.price}
+                </Text>
+              </LinearGradient>
+            </View>
+          </View>
+        )}
+      </BottomSheetStandardComponent>
     </ScrollView>
   );
 }

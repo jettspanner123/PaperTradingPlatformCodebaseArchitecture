@@ -1,10 +1,665 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stocks Home — PaperPulse</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+        darkMode: 'class',
+        theme: {
+            extend: {
+                colors: {
+                    'primary': '#5AF0B3',
+                    'on-primary': '#003825',
+                    'primary-container': '#1C503A',
+                    'on-primary-container': '#B8EFD1',
+                    'secondary': '#9DD2B6',
+                    'on-secondary': '#003825',
+                    'secondary-container': '#26332C',
+                    'on-secondary-container': '#D7E6DB',
+                    'cta': '#FFFFFF',
+                    'on-cta': '#000000',
+                    'error': '#FFB4AB',
+                    'on-error': '#690005',
+                    'error-container': '#4D161A',
+                    'on-error-container': '#FFDAD6',
+                    'background': '#000000',
+                    'on-background': '#F3F0F4',
+                    'surface': '#000000',
+                    'surface-container-lowest': '#000000',
+                    'surface-container-low': '#1B1B1E',
+                    'surface-container': '#1F1F22',
+                    'surface-container-high': '#2A2A2D',
+                    'surface-container-highest': '#353438',
+                    'on-surface': '#F3F0F4',
+                    'on-surface-variant': '#ACAAAE',
+                    'outline': '#78767A',
+                    'outline-variant': '#2E2E33',
+                },
+                borderRadius: {
+                    'sm': '8px',
+                    'DEFAULT': '12px',
+                    'md': '12px',
+                    'lg': '16px',
+                    'xl': '24px',
+                    'full': '9999px',
+                },
+                spacing: {
+                    'gutter-xs': '4px',
+                    'gutter-sm': '8px',
+                    'gutter-md': '12px',
+                    'gutter-lg': '16px',
+                    'gutter-xl': '24px',
+                    'section': '28px',
+                    'page-margin': '16px',
+                },
+                fontFamily: {
+                    'display': ['"Alatsi"', 'sans-serif'],
+                    'headline': ['"Alatsi"', 'sans-serif'],
+                    'title': ['"Instrument Sans"', 'sans-serif'],
+                    'body': ['"Instrument Sans"', 'sans-serif'],
+                    'label': ['"Instrument Sans"', 'sans-serif'],
+                    'mono': ['"Red Hat Mono"', 'monospace'],
+                },
+                fontSize: {
+                    'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+                    'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '400' }],
+                    'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '400' }],
+                    'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '400' }],
+                    'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+                    'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+                    'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+                    'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+                    'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+                    'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+                    'mono-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+                    'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+                },
+                transitionDuration: {
+                    'state-change': '120ms',
+                    'surface-enter': '220ms',
+                },
+                transitionDelay: {
+                    'state-change': '0ms',
+                    'surface-enter': '0ms',
+                },
+                transitionTimingFunction: {
+                    'state-change': 'ease-out',
+                    'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+                },
+            },
+        },
+    };
+    if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Alatsi&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+    <style>
+        .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+            display: inline-block;
+            width: 1em;
+            height: 1em;
+            line-height: 1 !important;
+            box-sizing: content-box;
+            overflow: hidden;
+            white-space: nowrap;
+            direction: ltr;
+            vertical-align: middle;
+        }
+        [hidden] { display: none !important; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
 </head>
-<body>
-$END$
-</body>
-</html>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+<main class="min-h-[884px] w-full max-w-md mx-auto px-page-margin py-gutter-xl flex flex-col gap-section" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Paper Trading Hero Snapshot (No Header / No Nav Bar) -->
+    <section aria-label="Paper trading account summary" class="flex flex-col gap-gutter-md">
+        <!-- COMPONENT: card-elevated -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="w-full rounded-xl bg-surface-container-low border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Available virtual money</span>
+                <!-- COMPONENT: typography-display -->
+                <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg-mobile" id="buying-power-display" class="font-headline text-display-lg-mobile text-on-surface tabular-nums">$100,000.00</h1>
+            </div>
+
+            <!-- Primary CTA -->
+            <div class="grid grid-cols-1 gap-gutter-sm">
+                <!-- COMPONENT: button-primary -->
+                <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" onclick="openBuyModal(&#39;NVDA&#39;, &#39;NVIDIA Corp.&#39;, 138.60, &#39;+4.12%&#39;)" class="w-full inline-flex items-center justify-center rounded-full bg-cta text-on-cta px-gutter-xl py-gutter-md font-label text-label-lg transition-opacity duration-state-change ease-state-change hover:opacity-90 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                    <span data-design-text-token="label-lg">Buy paper stocks</span>
+                </button>
+            </div>
+        </article>
+
+        <!-- Inline Stock Search -->
+        <div class="relative flex items-center">
+            <span class="material-symbols-outlined text-title-md text-on-surface-variant absolute left-4 pointer-events-none" aria-hidden="true">search</span>
+            <input id="stock-search" type="search" placeholder="Search US tickers or companies (e.g. AAPL, NVDA)" aria-label="Search US stocks" class="w-full rounded-full bg-surface-container-low border border-outline-variant pl-11 pr-gutter-lg py-gutter-md font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-0 focus:outline-none">
+        </div>
+    </section>
+
+    <!-- US Market Indices Strip -->
+    <section aria-label="US market indices" class="grid grid-cols-3 gap-gutter-sm items-stretch">
+        <div class="h-full rounded-lg bg-surface-container-low border border-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-xs">
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">S&amp;P 500</span>
+            <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">5,984.20</span>
+            <span class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">+0.84%</span>
+        </div>
+        <div class="h-full rounded-lg bg-surface-container-low border border-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-xs">
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">NASDAQ</span>
+            <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">19,642.10</span>
+            <span class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">+1.28%</span>
+        </div>
+        <div class="h-full rounded-lg bg-surface-container-low border border-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-xs">
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">DOW 30</span>
+            <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">43,120.55</span>
+            <span class="font-mono text-mono-sm text-error tabular-nums" data-design-text-token="mono-sm">-0.22%</span>
+        </div>
+    </section>
+
+    <!-- Popular US Stocks -->
+    <section aria-labelledby="popular-stocks-heading" class="flex flex-col gap-gutter-md">
+        <div class="flex items-baseline justify-between gap-gutter-sm">
+            <h2 id="popular-stocks-heading" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Popular US stocks</h2>
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Live paper quotes</span>
+        </div>
+
+        <div class="flex gap-gutter-md overflow-x-auto no-scrollbar pb-gutter-xs">
+            <!-- COMPONENT: card-interactive -->
+            <button type="button" onclick="openBuyModal(&#39;NVDA&#39;, &#39;NVIDIA Corp.&#39;, 138.60, &#39;+4.12%&#39;)" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="w-40 shrink-0 text-left rounded-lg bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-sm transition-colors duration-state-change ease-state-change hover:bg-surface-container-high focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                <div class="flex items-center justify-between gap-gutter-xs w-full">
+                    <span class="font-mono text-mono-md text-on-surface" data-design-text-token="mono-md">NVDA</span>
+                    <span class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">+4.12%</span>
+                </div>
+                <svg viewBox="0 0 120 28" class="w-full h-7" aria-hidden="true">
+                    <path d="M0,22 L20,19 L40,21 L60,14 L80,15 L100,8 L120,4" fill="none" stroke="#5AF0B3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
+                <div>
+                    <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">NVIDIA Corp.</p>
+                    <p class="font-title text-title-md text-on-surface tabular-nums mt-gutter-xs" data-design-text-token="title-md">$138.60</p>
+                </div>
+            </button>
+
+            <!-- COMPONENT: card-interactive -->
+            <button type="button" onclick="openBuyModal(&#39;AAPL&#39;, &#39;Apple Inc.&#39;, 228.45, &#39;+1.84%&#39;)" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="w-40 shrink-0 text-left rounded-lg bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-sm transition-colors duration-state-change ease-state-change hover:bg-surface-container-high focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                <div class="flex items-center justify-between gap-gutter-xs w-full">
+                    <span class="font-mono text-mono-md text-on-surface" data-design-text-token="mono-md">AAPL</span>
+                    <span class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">+1.84%</span>
+                </div>
+                <svg viewBox="0 0 120 28" class="w-full h-7" aria-hidden="true">
+                    <path d="M0,20 L20,18 L40,16 L60,17 L80,12 L100,10 L120,6" fill="none" stroke="#5AF0B3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
+                <div>
+                    <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Apple Inc.</p>
+                    <p class="font-title text-title-md text-on-surface tabular-nums mt-gutter-xs" data-design-text-token="title-md">$228.45</p>
+                </div>
+            </button>
+
+            <!-- COMPONENT: card-interactive -->
+            <button type="button" onclick="openBuyModal(&#39;MSFT&#39;, &#39;Microsoft Corp.&#39;, 428.90, &#39;+1.62%&#39;)" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="w-40 shrink-0 text-left rounded-lg bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-sm transition-colors duration-state-change ease-state-change hover:bg-surface-container-high focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                <div class="flex items-center justify-between gap-gutter-xs w-full">
+                    <span class="font-mono text-mono-md text-on-surface" data-design-text-token="mono-md">MSFT</span>
+                    <span class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">+1.62%</span>
+                </div>
+                <svg viewBox="0 0 120 28" class="w-full h-7" aria-hidden="true">
+                    <path d="M0,21 L20,22 L40,17 L60,15 L80,14 L100,11 L120,8" fill="none" stroke="#5AF0B3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
+                <div>
+                    <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Microsoft Corp.</p>
+                    <p class="font-title text-title-md text-on-surface tabular-nums mt-gutter-xs" data-design-text-token="title-md">$428.90</p>
+                </div>
+            </button>
+
+            <!-- COMPONENT: card-interactive-2 -->
+            <button type="button" onclick="openBuyModal(&#39;TSLA&#39;, &#39;Tesla Inc.&#39;, 412.18, &#39;-1.35%&#39;)" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="w-40 shrink-0 text-left rounded-lg bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-sm transition-colors duration-state-change ease-state-change hover:bg-surface-container-high focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                <div class="flex items-center justify-between gap-gutter-xs w-full">
+                    <span class="font-mono text-mono-md text-on-surface" data-design-text-token="mono-md">TSLA</span>
+                    <span class="font-mono text-mono-sm text-error tabular-nums" data-design-text-token="mono-sm">-1.35%</span>
+                </div>
+                <svg viewBox="0 0 120 28" class="w-full h-7" aria-hidden="true">
+                    <path d="M0,8 L20,10 L40,9 L60,15 L80,17 L100,20 L120,23" fill="none" stroke="#FFB4AB" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
+                <div>
+                    <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Tesla Inc.</p>
+                    <p class="font-title text-title-md text-on-surface tabular-nums mt-gutter-xs" data-design-text-token="title-md">$412.18</p>
+                </div>
+            </button>
+        </div>
+    </section>
+
+    <!-- Most Bought Today -->
+    <section aria-labelledby="most-bought-heading" class="flex flex-col gap-gutter-md">
+        <div class="flex items-baseline justify-between gap-gutter-sm">
+            <h2 id="most-bought-heading" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Most bought today</h2>
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Top paper orders</span>
+        </div>
+
+        <!-- COMPONENT: list-leading-icon -->
+        <ul data-component-id="list-leading-icon" data-component-type="list" data-component-variant="with-leading-icon" class="w-full rounded-lg bg-surface-container-low border border-outline-variant divide-y divide-outline-variant">
+            <li class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+                <div class="flex items-center gap-gutter-md">
+                    <span class="w-10 h-10 rounded-full bg-surface-container-high border border-outline-variant flex items-center justify-center font-mono text-mono-sm text-on-surface shrink-0" aria-hidden="true">NV</span>
+                    <div class="flex flex-col">
+                        <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">NVDA</span>
+                        <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">NVIDIA Corp. · 18.4k buys</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-gutter-md">
+                    <div class="flex flex-col items-end">
+                        <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">$138.60</span>
+                        <span class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">+4.12%</span>
+                    </div>
+                    <button type="button" onclick="openBuyModal(&#39;NVDA&#39;, &#39;NVIDIA Corp.&#39;, 138.60, &#39;+4.12%&#39;)" class="rounded-full bg-cta text-on-cta px-gutter-md py-gutter-xs font-label text-label-sm hover:opacity-90 active:scale-95 transition-opacity duration-state-change">
+                        <span data-design-text-token="label-sm">Buy</span>
+                    </button>
+                </div>
+            </li>
+
+            <li class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+                <div class="flex items-center gap-gutter-md">
+                    <span class="w-10 h-10 rounded-full bg-surface-container-high border border-outline-variant flex items-center justify-center font-mono text-mono-sm text-on-surface shrink-0" aria-hidden="true">PL</span>
+                    <div class="flex flex-col">
+                        <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">PLTR</span>
+                        <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Palantir Tech · 14.1k buys</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-gutter-md">
+                    <div class="flex flex-col items-end">
+                        <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">$78.40</span>
+                        <span class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">+6.85%</span>
+                    </div>
+                    <button type="button" onclick="openBuyModal(&#39;PLTR&#39;, &#39;Palantir Tech&#39;, 78.40, &#39;+6.85%&#39;)" class="rounded-full bg-cta text-on-cta px-gutter-md py-gutter-xs font-label text-label-sm hover:opacity-90 active:scale-95 transition-opacity duration-state-change">
+                        <span data-design-text-token="label-sm">Buy</span>
+                    </button>
+                </div>
+            </li>
+
+            <li class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+                <div class="flex items-center gap-gutter-md">
+                    <span class="w-10 h-10 rounded-full bg-surface-container-high border border-outline-variant flex items-center justify-center font-mono text-mono-sm text-on-surface shrink-0" aria-hidden="true">TS</span>
+                    <div class="flex flex-col">
+                        <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">TSLA</span>
+                        <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Tesla Inc. · 11.9k buys</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-gutter-md">
+                    <div class="flex flex-col items-end">
+                        <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">$412.18</span>
+                        <span class="font-mono text-mono-sm text-error tabular-nums" data-design-text-token="mono-sm">-1.35%</span>
+                    </div>
+                    <button type="button" onclick="openBuyModal(&#39;TSLA&#39;, &#39;Tesla Inc.&#39;, 412.18, &#39;-1.35%&#39;)" class="rounded-full bg-cta text-on-cta px-gutter-md py-gutter-xs font-label text-label-sm hover:opacity-90 active:scale-95 transition-opacity duration-state-change">
+                        <span data-design-text-token="label-sm">Buy</span>
+                    </button>
+                </div>
+            </li>
+
+            <li class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+                <div class="flex items-center gap-gutter-md">
+                    <span class="w-10 h-10 rounded-full bg-surface-container-high border border-outline-variant flex items-center justify-center font-mono text-mono-sm text-on-surface shrink-0" aria-hidden="true">MT</span>
+                    <div class="flex flex-col">
+                        <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">META</span>
+                        <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Meta Platforms · 9.6k buys</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-gutter-md">
+                    <div class="flex flex-col items-end">
+                        <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">$612.75</span>
+                        <span class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">+1.94%</span>
+                    </div>
+                    <button type="button" onclick="openBuyModal(&#39;META&#39;, &#39;Meta Platforms&#39;, 612.75, &#39;+1.94%&#39;)" class="rounded-full bg-cta text-on-cta px-gutter-md py-gutter-xs font-label text-label-sm hover:opacity-90 active:scale-95 transition-opacity duration-state-change">
+                        <span data-design-text-token="label-sm">Buy</span>
+                    </button>
+                </div>
+            </li>
+        </ul>
+    </section>
+
+    <!-- Top Movers (Gainers / Losers Switcher) -->
+    <section aria-labelledby="top-movers-heading" class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+            <h2 id="top-movers-heading" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Top movers</h2>
+            <div class="inline-flex rounded-full bg-surface-container-low border border-outline-variant p-gutter-xs gap-gutter-xs" role="tablist" aria-label="Mover direction">
+                <button id="tab-gainers" role="tab" aria-selected="true" type="button" onclick="switchMovers(&#39;gainers&#39;)" class="rounded-full bg-cta text-on-cta px-gutter-md py-gutter-xs font-label text-label-sm transition-colors duration-state-change">
+                    <span data-design-text-token="label-sm">Gainers</span>
+                </button>
+                <button id="tab-losers" role="tab" aria-selected="false" type="button" onclick="switchMovers(&#39;losers&#39;)" class="rounded-full text-on-surface-variant px-gutter-md py-gutter-xs font-label text-label-sm transition-colors duration-state-change hover:text-on-surface">
+                    <span data-design-text-token="label-sm">Losers</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Gainers Grid -->
+        <div id="panel-gainers" class="grid grid-cols-2 gap-gutter-sm items-stretch">
+            <button type="button" onclick="openBuyModal(&#39;APP&#39;, &#39;AppLovin Corp.&#39;, 342.15, &#39;+9.42%&#39;)" class="h-full text-left rounded-lg bg-surface-container-low border border-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-sm hover:bg-surface-container transition-colors duration-state-change">
+                <div class="flex items-center justify-between gap-gutter-xs w-full">
+                    <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">APP</span>
+                    <span class="rounded-full bg-primary-container text-on-primary-container px-gutter-sm py-gutter-xs font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">+9.42%</span>
+                </div>
+                <div>
+                    <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">AppLovin Corp.</p>
+                    <p class="font-mono text-mono-md text-on-surface tabular-nums mt-gutter-xs" data-design-text-token="mono-md">$342.15</p>
+                </div>
+            </button>
+
+            <button type="button" onclick="openBuyModal(&#39;PLTR&#39;, &#39;Palantir Tech&#39;, 78.40, &#39;+6.85%&#39;)" class="h-full text-left rounded-lg bg-surface-container-low border border-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-sm hover:bg-surface-container transition-colors duration-state-change">
+                <div class="flex items-center justify-between gap-gutter-xs w-full">
+                    <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">PLTR</span>
+                    <span class="rounded-full bg-primary-container text-on-primary-container px-gutter-sm py-gutter-xs font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">+6.85%</span>
+                </div>
+                <div>
+                    <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Palantir Tech</p>
+                    <p class="font-mono text-mono-md text-on-surface tabular-nums mt-gutter-xs" data-design-text-token="mono-md">$78.40</p>
+                </div>
+            </button>
+
+            <button type="button" onclick="openBuyModal(&#39;COIN&#39;, &#39;Coinbase Global&#39;, 298.70, &#39;+5.18%&#39;)" class="h-full text-left rounded-lg bg-surface-container-low border border-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-sm hover:bg-surface-container transition-colors duration-state-change">
+                <div class="flex items-center justify-between gap-gutter-xs w-full">
+                    <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">COIN</span>
+                    <span class="rounded-full bg-primary-container text-on-primary-container px-gutter-sm py-gutter-xs font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">+5.18%</span>
+                </div>
+                <div>
+                    <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Coinbase Global</p>
+                    <p class="font-mono text-mono-md text-on-surface tabular-nums mt-gutter-xs" data-design-text-token="mono-md">$298.70</p>
+                </div>
+            </button>
+
+            <button type="button" onclick="openBuyModal(&#39;SOFI&#39;, &#39;SoFi Technologies&#39;, 16.45, &#39;+4.77%&#39;)" class="h-full text-left rounded-lg bg-surface-container-low border border-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-sm hover:bg-surface-container transition-colors duration-state-change">
+                <div class="flex items-center justify-between gap-gutter-xs w-full">
+                    <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">SOFI</span>
+                    <span class="rounded-full bg-primary-container text-on-primary-container px-gutter-sm py-gutter-xs font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">+4.77%</span>
+                </div>
+                <div>
+                    <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">SoFi Technologies</p>
+                    <p class="font-mono text-mono-md text-on-surface tabular-nums mt-gutter-xs" data-design-text-token="mono-md">$16.45</p>
+                </div>
+            </button>
+        </div>
+
+        <!-- Losers Grid -->
+        <div id="panel-losers" hidden class="grid grid-cols-2 gap-gutter-sm items-stretch">
+            <button type="button" onclick="openBuyModal(&#39;INTC&#39;, &#39;Intel Corp.&#39;, 20.14, &#39;-4.60%&#39;)" class="h-full text-left rounded-lg bg-surface-container-low border border-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-sm hover:bg-surface-container transition-colors duration-state-change">
+                <div class="flex items-center justify-between gap-gutter-xs w-full">
+                    <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">INTC</span>
+                    <span class="rounded-full bg-error-container text-on-error-container px-gutter-sm py-gutter-xs font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">-4.60%</span>
+                </div>
+                <div>
+                    <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Intel Corp.</p>
+                    <p class="font-mono text-mono-md text-on-surface tabular-nums mt-gutter-xs" data-design-text-token="mono-md">$20.14</p>
+                </div>
+            </button>
+
+            <button type="button" onclick="openBuyModal(&#39;NKE&#39;, &#39;Nike Inc.&#39;, 76.82, &#39;-3.12%&#39;)" class="h-full text-left rounded-lg bg-surface-container-low border border-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-sm hover:bg-surface-container transition-colors duration-state-change">
+                <div class="flex items-center justify-between gap-gutter-xs w-full">
+                    <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">NKE</span>
+                    <span class="rounded-full bg-error-container text-on-error-container px-gutter-sm py-gutter-xs font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">-3.12%</span>
+                </div>
+                <div>
+                    <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Nike Inc.</p>
+                    <p class="font-mono text-mono-md text-on-surface tabular-nums mt-gutter-xs" data-design-text-token="mono-md">$76.82</p>
+                </div>
+            </button>
+
+            <button type="button" onclick="openBuyModal(&#39;BA&#39;, &#39;Boeing Co.&#39;, 172.30, &#39;-2.45%&#39;)" class="h-full text-left rounded-lg bg-surface-container-low border border-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-sm hover:bg-surface-container transition-colors duration-state-change">
+                <div class="flex items-center justify-between gap-gutter-xs w-full">
+                    <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">BA</span>
+                    <span class="rounded-full bg-error-container text-on-error-container px-gutter-sm py-gutter-xs font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">-2.45%</span>
+                </div>
+                <div>
+                    <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Boeing Co.</p>
+                    <p class="font-mono text-mono-md text-on-surface tabular-nums mt-gutter-xs" data-design-text-token="mono-md">$172.30</p>
+                </div>
+            </button>
+
+            <button type="button" onclick="openBuyModal(&#39;TSLA&#39;, &#39;Tesla Inc.&#39;, 412.18, &#39;-1.35%&#39;)" class="h-full text-left rounded-lg bg-surface-container-low border border-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-sm hover:bg-surface-container transition-colors duration-state-change">
+                <div class="flex items-center justify-between gap-gutter-xs w-full">
+                    <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">TSLA</span>
+                    <span class="rounded-full bg-error-container text-on-error-container px-gutter-sm py-gutter-xs font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">-1.35%</span>
+                </div>
+                <div>
+                    <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Tesla Inc.</p>
+                    <p class="font-mono text-mono-md text-on-surface tabular-nums mt-gutter-xs" data-design-text-token="mono-md">$412.18</p>
+                </div>
+            </button>
+        </div>
+    </section>
+
+    <!-- All US Stocks Live Prices -->
+    <section aria-labelledby="all-stocks-heading" class="flex flex-col gap-gutter-md">
+        <div class="flex items-baseline justify-between gap-gutter-sm">
+            <h2 id="all-stocks-heading" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">All US stocks</h2>
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Tap any stock to buy</span>
+        </div>
+
+        <!-- Sector Filter Chips -->
+        <div class="flex items-center gap-gutter-sm overflow-x-auto no-scrollbar" role="group" aria-label="Filter by sector">
+            <button type="button" data-sector="all" onclick="filterSector(&#39;all&#39;)" class="sector-chip rounded-full bg-cta text-on-cta px-gutter-md py-gutter-xs font-label text-label-sm shrink-0">
+                <span data-design-text-token="label-sm">All</span>
+            </button>
+            <button type="button" data-sector="tech" onclick="filterSector(&#39;tech&#39;)" class="sector-chip rounded-full bg-surface-container-low border border-outline-variant text-on-surface-variant px-gutter-md py-gutter-xs font-label text-label-sm shrink-0 hover:text-on-surface">
+                <span data-design-text-token="label-sm">Tech</span>
+            </button>
+            <button type="button" data-sector="finance" onclick="filterSector(&#39;finance&#39;)" class="sector-chip rounded-full bg-surface-container-low border border-outline-variant text-on-surface-variant px-gutter-md py-gutter-xs font-label text-label-sm shrink-0 hover:text-on-surface">
+                <span data-design-text-token="label-sm">Finance</span>
+            </button>
+            <button type="button" data-sector="consumer" onclick="filterSector(&#39;consumer&#39;)" class="sector-chip rounded-full bg-surface-container-low border border-outline-variant text-on-surface-variant px-gutter-md py-gutter-xs font-label text-label-sm shrink-0 hover:text-on-surface">
+                <span data-design-text-token="label-sm">Consumer</span>
+            </button>
+        </div>
+
+        <!-- COMPONENT: list-two-line -->
+        <ul id="all-stocks-list" data-component-id="list-two-line" data-component-type="list" data-component-variant="two-line" class="w-full rounded-lg bg-surface-container-low border border-outline-variant divide-y divide-outline-variant">
+            <li data-sector="tech" data-search="aapl apple">
+                <button type="button" onclick="openBuyModal(&#39;AAPL&#39;, &#39;Apple Inc.&#39;, 228.45, &#39;+1.84%&#39;)" class="w-full px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md text-left hover:bg-surface-container transition-colors duration-state-change">
+                    <div class="flex flex-col">
+                        <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">AAPL</span>
+                        <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Apple Inc.</span>
+                    </div>
+                    <div class="flex flex-col items-end">
+                        <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">$228.45</span>
+                        <span class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">+1.84%</span>
+                    </div>
+                </button>
+            </li>
+
+            <li data-sector="tech" data-search="googl alphabet google">
+                <button type="button" onclick="openBuyModal(&#39;GOOGL&#39;, &#39;Alphabet Inc.&#39;, 192.30, &#39;+2.05%&#39;)" class="w-full px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md text-left hover:bg-surface-container transition-colors duration-state-change">
+                    <div class="flex flex-col">
+                        <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">GOOGL</span>
+                        <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Alphabet Inc.</span>
+                    </div>
+                    <div class="flex flex-col items-end">
+                        <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">$192.30</span>
+                        <span class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">+2.05%</span>
+                    </div>
+                </button>
+            </li>
+
+            <li data-sector="consumer" data-search="amzn amazon">
+                <button type="button" onclick="openBuyModal(&#39;AMZN&#39;, &#39;Amazon.com Inc.&#39;, 214.30, &#39;+2.15%&#39;)" class="w-full px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md text-left hover:bg-surface-container transition-colors duration-state-change">
+                    <div class="flex flex-col">
+                        <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">AMZN</span>
+                        <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Amazon.com Inc.</span>
+                    </div>
+                    <div class="flex flex-col items-end">
+                        <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">$214.30</span>
+                        <span class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">+2.15%</span>
+                    </div>
+                </button>
+            </li>
+
+            <li data-sector="finance" data-search="jpm jpmorgan chase">
+                <button type="button" onclick="openBuyModal(&#39;JPM&#39;, &#39;JPMorgan Chase&#39;, 241.15, &#39;+0.92%&#39;)" class="w-full px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md text-left hover:bg-surface-container transition-colors duration-state-change">
+                    <div class="flex flex-col">
+                        <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">JPM</span>
+                        <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">JPMorgan Chase</span>
+                    </div>
+                    <div class="flex flex-col items-end">
+                        <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">$241.15</span>
+                        <span class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">+0.92%</span>
+                    </div>
+                </button>
+            </li>
+
+            <li data-sector="finance" data-search="v visa">
+                <button type="button" onclick="openBuyModal(&#39;V&#39;, &#39;Visa Inc.&#39;, 316.80, &#39;-0.38%&#39;)" class="w-full px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md text-left hover:bg-surface-container transition-colors duration-state-change">
+                    <div class="flex flex-col">
+                        <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">V</span>
+                        <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Visa Inc.</span>
+                    </div>
+                    <div class="flex flex-col items-end">
+                        <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">$316.80</span>
+                        <span class="font-mono text-mono-sm text-error tabular-nums" data-design-text-token="mono-sm">-0.38%</span>
+                    </div>
+                </button>
+            </li>
+
+            <li data-sector="consumer" data-search="cost costco">
+                <button type="button" onclick="openBuyModal(&#39;COST&#39;, &#39;Costco Wholesale&#39;, 948.50, &#39;+1.14%&#39;)" class="w-full px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md text-left hover:bg-surface-container transition-colors duration-state-change">
+                    <div class="flex flex-col">
+                        <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">COST</span>
+                        <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Costco Wholesale</span>
+                    </div>
+                    <div class="flex flex-col items-end">
+                        <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">$948.50</span>
+                        <span class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">+1.14%</span>
+                    </div>
+                </button>
+            </li>
+        </ul>
+    </section>
+
+</main>
+
+<!-- Quick Paper Buy Bottom Sheet (Hidden by Default) -->
+<div id="buy-modal" hidden class="fixed inset-0 z-50 bg-surface-container-lowest/80 flex items-end justify-center p-gutter-md" role="dialog" aria-modal="true" aria-labelledby="modal-stock-title">
+    <div class="w-full max-w-md rounded-xl bg-surface-container-low border border-outline-variant p-gutter-lg flex flex-col gap-gutter-lg">
+        <div class="flex items-start justify-between gap-gutter-md">
+            <div>
+                <h3 id="modal-stock-title" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Buy NVDA</h3>
+                <p id="modal-stock-subtitle" class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">NVIDIA Corp. · $138.60</p>
+            </div>
+            <button type="button" onclick="closeBuyModal()" aria-label="Close paper order sheet" class="w-8 h-8 rounded-full bg-surface-container-high border border-outline-variant flex items-center justify-center text-on-surface-variant hover:text-on-surface">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+            </button>
+        </div>
+
+        <div class="flex flex-col gap-gutter-sm">
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Order amount (paper USD)</span>
+            <div class="grid grid-cols-4 gap-gutter-sm">
+                <button type="button" onclick="selectAmount(100)" class="amount-btn rounded-full bg-surface-container-high border border-outline-variant py-gutter-sm font-mono text-mono-sm text-on-surface">$100</button>
+                <button type="button" onclick="selectAmount(500)" class="amount-btn rounded-full bg-cta text-on-cta py-gutter-sm font-mono text-mono-sm">$500</button>
+                <button type="button" onclick="selectAmount(1000)" class="amount-btn rounded-full bg-surface-container-high border border-outline-variant py-gutter-sm font-mono text-mono-sm text-on-surface">$1,000</button>
+                <button type="button" onclick="selectAmount(2500)" class="amount-btn rounded-full bg-surface-container-high border border-outline-variant py-gutter-sm font-mono text-mono-sm text-on-surface">$2,500</button>
+            </div>
+        </div>
+
+        <button type="button" onclick="confirmPaperBuy()" class="w-full rounded-full bg-cta text-on-cta py-gutter-md font-label text-label-lg hover:opacity-90 active:scale-95 transition-opacity duration-state-change">
+            <span id="confirm-buy-label" data-design-text-token="label-lg">Place $500 paper buy</span>
+        </button>
+    </div>
+</div>
+
+<!-- Confirmation Toast (Hidden by Default) -->
+<div id="order-toast" hidden role="status" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 rounded-full bg-primary-container border border-outline-variant text-on-primary-container px-gutter-lg py-gutter-sm font-label text-label-sm whitespace-nowrap">
+    Paper order filled
+</div>
+
+<script>
+    let currentTicker = 'NVDA';
+    let currentOrderAmount = 500;
+    let buyingPower = 100000;
+
+    function switchMovers(direction) {
+        const tabGainers = document.getElementById('tab-gainers');
+        const tabLosers = document.getElementById('tab-losers');
+        const panelGainers = document.getElementById('panel-gainers');
+        const panelLosers = document.getElementById('panel-losers');
+
+        if (direction === 'gainers') {
+            tabGainers.setAttribute('aria-selected', 'true');
+            tabLosers.setAttribute('aria-selected', 'false');
+            tabGainers.className = 'rounded-full bg-cta text-on-cta px-gutter-md py-gutter-xs font-label text-label-sm transition-colors duration-state-change';
+            tabLosers.className = 'rounded-full text-on-surface-variant px-gutter-md py-gutter-xs font-label text-label-sm transition-colors duration-state-change hover:text-on-surface';
+            panelGainers.hidden = false;
+            panelLosers.hidden = true;
+        } else {
+            tabGainers.setAttribute('aria-selected', 'false');
+            tabLosers.setAttribute('aria-selected', 'true');
+            tabLosers.className = 'rounded-full bg-cta text-on-cta px-gutter-md py-gutter-xs font-label text-label-sm transition-colors duration-state-change';
+            tabGainers.className = 'rounded-full text-on-surface-variant px-gutter-md py-gutter-xs font-label text-label-sm transition-colors duration-state-change hover:text-on-surface';
+            panelGainers.hidden = true;
+            panelLosers.hidden = false;
+        }
+    }
+
+    function filterSector(sector) {
+        const chips = document.querySelectorAll('.sector-chip');
+        chips.forEach((chip) => {
+            if (chip.dataset.sector === sector) {
+                chip.className = 'sector-chip rounded-full bg-cta text-on-cta px-gutter-md py-gutter-xs font-label text-label-sm shrink-0';
+            } else {
+                chip.className = 'sector-chip rounded-full bg-surface-container-low border border-outline-variant text-on-surface-variant px-gutter-md py-gutter-xs font-label text-label-sm shrink-0 hover:text-on-surface';
+            }
+        });
+
+        const items = document.querySelectorAll('#all-stocks-list > li');
+        items.forEach((item) => {
+            item.hidden = sector !== 'all' && item.dataset.sector !== sector;
+        });
+    }
+
+    document.getElementById('stock-search').addEventListener('input', function (e) {
+        const query = e.target.value.trim().toLowerCase();
+        const items = document.querySelectorAll('#all-stocks-list > li');
+        items.forEach((item) => {
+            const text = item.dataset.search || '';
+            item.hidden = query !== '' && !text.includes(query);
+        });
+    });
+
+    function openBuyModal(ticker, name, price, change) {
+        currentTicker = ticker;
+        document.getElementById('modal-stock-title').textContent = 'Buy ' + ticker;
+        document.getElementById('modal-stock-subtitle').textContent = name + ' · $' + price.toFixed(2) + ' (' + change + ')';
+        document.getElementById('confirm-buy-label').textContent = 'Place $' + currentOrderAmount.toLocaleString() + ' paper buy';
+        document.getElementById('buy-modal').hidden = false;
+    }
+
+    function closeBuyModal() {
+        document.getElementById('buy-modal').hidden = true;
+    }
+
+    function selectAmount(amount) {
+        currentOrderAmount = amount;
+        document.getElementById('confirm-buy-label').textContent = 'Place $' + amount.toLocaleString() + ' paper buy';
+        const buttons = document.querySelectorAll('.amount-btn');
+        buttons.forEach((btn) => {
+            if (btn.textContent.replace(/[^0-9]/g, '') === String(amount)) {
+                btn.className = 'amount-btn rounded-full bg-cta text-on-cta py-gutter-sm font-mono text-mono-sm';
+            } else {
+                btn.className = 'amount-btn rounded-full bg-surface-container-high border border-outline-variant py-gutter-sm font-mono text-mono-sm text-on-surface';
+            }
+        });
+    }
+
+    function confirmPaperBuy() {
+        if (buyingPower >= currentOrderAmount) {
+            buyingPower -= currentOrderAmount;
+            document.getElementById('buying-power-display').textContent = '$' + buyingPower.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+        closeBuyModal();
+        const toast = document.getElementById('order-toast');
+        toast.textContent = 'Bought $' + currentOrderAmount.toLocaleString() + ' of ' + currentTicker + ' (Paper)';
+        toast.hidden = false;
+        setTimeout(() => { toast.hidden = true; }, 2600);
+    }
+</script>
+
+
+</body></html>

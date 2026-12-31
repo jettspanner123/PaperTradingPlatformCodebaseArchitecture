@@ -1,5 +1,18 @@
-import React, { useState } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import React, { useEffect, useRef, useState } from "react";
+import {
+  LayoutChangeEvent,
+  Pressable,
+  ScrollView,
+  Text,
+  View,
+} from "react-native";
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+} from "react-native-reanimated";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
@@ -45,15 +58,129 @@ function HoldingMonogramBadge({
   );
 }
 
+const HOLDINGS_SLIDE_EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
+
+function HoldingsListCard({
+  holdings,
+  cardBorder,
+  cardGradient,
+  dividerColor,
+  positiveAccent,
+  negativeAccent,
+  onSelectHolding,
+}: {
+  holdings: readonly PortfolioHoldingItem[];
+  cardBorder: string;
+  cardGradient: readonly [string, string, ...string[]];
+  dividerColor: string;
+  positiveAccent: string;
+  negativeAccent: string;
+  onSelectHolding: (item: PortfolioHoldingItem) => void;
+}): React.JSX.Element {
+  return (
+    <View
+      style={{
+        borderRadius: 24,
+        borderWidth: 1,
+        borderColor: cardBorder,
+      }}
+    >
+      <View style={{ borderRadius: 23, overflow: "hidden" }}>
+        <LinearGradient
+          colors={cardGradient}
+          start={{ x: 0.5, y: 0 }}
+          end={{ x: 0.5, y: 1 }}
+        >
+          {holdings.map((item, idx) => (
+            <Pressable
+              key={item.ticker}
+              onPress={() => onSelectHolding(item)}
+              style={{
+                paddingHorizontal: 18,
+                paddingVertical: 17,
+                ...(idx < holdings.length - 1
+                  ? {
+                      borderBottomWidth: 1,
+                      borderBottomColor: dividerColor,
+                    }
+                  : {}),
+              }}
+              className="flex-row items-center justify-between gap-3 active:opacity-80"
+            >
+              <View className="flex-1 flex-row items-center gap-3.5">
+                <HoldingMonogramBadge
+                  monogram={item.monogram}
+                  colors={item.badgeColors}
+                  size={44}
+                />
+
+                <View className="flex-1 gap-0.5">
+                  <Text
+                    style={{ fontFamily: "Inter_500Medium" }}
+                    className="text-[15.5px] leading-[20px] text-white"
+                  >
+                    {item.ticker}
+                  </Text>
+                  <Text
+                    style={{ fontFamily: "Inter_400Regular" }}
+                    className="text-[12.5px] leading-[17px] text-[#7D828C]"
+                    numberOfLines={1}
+                  >
+                    {item.subtitle}
+                  </Text>
+                </View>
+              </View>
+
+              <View className="flex-row items-center gap-3">
+                <View className="items-end gap-0.5">
+                  <Text
+                    style={{ fontFamily: "Inter_500Medium" }}
+                    className="text-[15.5px] leading-[20px] text-white"
+                  >
+                    {item.currentValue}
+                  </Text>
+                  <Text
+                    style={{
+                      fontFamily: "Inter_500Medium",
+                      color: item.isPositive ? positiveAccent : negativeAccent,
+                    }}
+                    className="text-[12.5px] leading-[17px]"
+                  >
+                    {item.profitLoss}
+                  </Text>
+                </View>
+
+                <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
+                  <Path
+                    d="M9 6L15 12L9 18"
+                    stroke="#8D929C"
+                    strokeWidth={1.8}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </Svg>
+              </View>
+            </Pressable>
+          ))}
+        </LinearGradient>
+      </View>
+    </View>
+  );
+}
+
 /**
  * Screen for viewing and managing the user's paper trading portfolio.
  */
 export default function UserPortfolioManagementScreenViewController(): React.JSX.Element {
   const insets = useSafeAreaInsets();
+  const reducedMotion = useReducedMotion();
   const [selectedCategory, setSelectedCategory] =
     useState<PortfolioHoldingCategory>("stocks");
   const [selectedHolding, setSelectedHolding] =
     useState<PortfolioHoldingItem | null>(null);
+  const [holdingsViewportWidth, setHoldingsViewportWidth] = useState(0);
+  const hasInitializedHoldings = useRef(false);
+  const holdingsTranslateX = useSharedValue(0);
 
   const { surface: ELEVATION, nextSurface: sheetElevation } =
     useSurfaceElevation();
@@ -66,8 +193,43 @@ export default function UserPortfolioManagementScreenViewController(): React.JSX
     DIVIDER_COLOR,
   } = USER_PORTFOLIO_MANAGEMENT_CONSTANTS;
 
+  const activeCategoryIndex = Math.max(
+    0,
+    HOLDING_CATEGORY_CHIPS.findIndex((chip) => chip.key === selectedCategory)
+  );
   const activeSummary = HOLDING_SUMMARIES[selectedCategory];
   const activeHoldings = HOLDINGS_BY_CATEGORY[selectedCategory];
+
+  useEffect(() => {
+    if (holdingsViewportWidth <= 0) {
+      return;
+    }
+    const targetX = -activeCategoryIndex * holdingsViewportWidth;
+    if (!hasInitializedHoldings.current || reducedMotion) {
+      hasInitializedHoldings.current = true;
+      holdingsTranslateX.set(targetX);
+      return;
+    }
+    holdingsTranslateX.set(
+      withTiming(targetX, { duration: 480, easing: HOLDINGS_SLIDE_EASE_OUT })
+    );
+  }, [
+    activeCategoryIndex,
+    holdingsViewportWidth,
+    reducedMotion,
+    holdingsTranslateX,
+  ]);
+
+  const holdingsSliderStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: holdingsTranslateX.get() }],
+  }));
+
+  const handleHoldingsLayout = (event: LayoutChangeEvent): void => {
+    const measuredWidth = event.nativeEvent.layout.width;
+    if (measuredWidth > 0 && measuredWidth !== holdingsViewportWidth) {
+      setHoldingsViewportWidth(measuredWidth);
+    }
+  };
 
   return (
     <View
@@ -231,93 +393,54 @@ export default function UserPortfolioManagementScreenViewController(): React.JSX
           </View>
 
           <View
-            style={{
-              borderRadius: 24,
-              borderWidth: 1,
-              borderColor: ELEVATION.CARD_BORDER,
-            }}
+            onLayout={handleHoldingsLayout}
+            style={{ marginHorizontal: -16, overflow: "hidden" }}
           >
-            <View style={{ borderRadius: 23, overflow: "hidden" }}>
-              <LinearGradient
-                colors={ELEVATION.CARD_GRADIENT}
-                start={{ x: 0.5, y: 0 }}
-                end={{ x: 0.5, y: 1 }}
+            {holdingsViewportWidth > 0 ? (
+              <Animated.View
+                style={[
+                  {
+                    flexDirection: "row",
+                    alignItems: "flex-start",
+                    width:
+                      holdingsViewportWidth * HOLDING_CATEGORY_CHIPS.length,
+                  },
+                  holdingsSliderStyle,
+                ]}
               >
-                {activeHoldings.map((item, idx) => (
-                  <Pressable
-                    key={item.ticker}
-                    onPress={() => setSelectedHolding(item)}
+                {HOLDING_CATEGORY_CHIPS.map((chip) => (
+                  <View
+                    key={chip.key}
                     style={{
-                      paddingHorizontal: 18,
-                      paddingVertical: 17,
-                      ...(idx < activeHoldings.length - 1
-                        ? {
-                            borderBottomWidth: 1,
-                            borderBottomColor: DIVIDER_COLOR,
-                          }
-                        : {}),
+                      width: holdingsViewportWidth,
+                      paddingHorizontal: 16,
                     }}
-                    className="flex-row items-center justify-between gap-3 active:opacity-80"
                   >
-                    <View className="flex-1 flex-row items-center gap-3.5">
-                      <HoldingMonogramBadge
-                        monogram={item.monogram}
-                        colors={item.badgeColors}
-                        size={44}
-                      />
-
-                      <View className="flex-1 gap-0.5">
-                        <Text
-                          style={{ fontFamily: "Inter_500Medium" }}
-                          className="text-[15.5px] leading-[20px] text-white"
-                        >
-                          {item.ticker}
-                        </Text>
-                        <Text
-                          style={{ fontFamily: "Inter_400Regular" }}
-                          className="text-[12.5px] leading-[17px] text-[#7D828C]"
-                          numberOfLines={1}
-                        >
-                          {item.subtitle}
-                        </Text>
-                      </View>
-                    </View>
-
-                    <View className="flex-row items-center gap-3">
-                      <View className="items-end gap-0.5">
-                        <Text
-                          style={{ fontFamily: "Inter_500Medium" }}
-                          className="text-[15.5px] leading-[20px] text-white"
-                        >
-                          {item.currentValue}
-                        </Text>
-                        <Text
-                          style={{
-                            fontFamily: "Inter_500Medium",
-                            color: item.isPositive
-                              ? POSITIVE_ACCENT
-                              : NEGATIVE_ACCENT,
-                          }}
-                          className="text-[12.5px] leading-[17px]"
-                        >
-                          {item.profitLoss}
-                        </Text>
-                      </View>
-
-                      <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
-                        <Path
-                          d="M9 6L15 12L9 18"
-                          stroke="#8D929C"
-                          strokeWidth={1.8}
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </Svg>
-                    </View>
-                  </Pressable>
+                    <HoldingsListCard
+                      holdings={HOLDINGS_BY_CATEGORY[chip.key]}
+                      cardBorder={ELEVATION.CARD_BORDER}
+                      cardGradient={ELEVATION.CARD_GRADIENT}
+                      dividerColor={DIVIDER_COLOR}
+                      positiveAccent={POSITIVE_ACCENT}
+                      negativeAccent={NEGATIVE_ACCENT}
+                      onSelectHolding={setSelectedHolding}
+                    />
+                  </View>
                 ))}
-              </LinearGradient>
-            </View>
+              </Animated.View>
+            ) : (
+              <View className="px-4">
+                <HoldingsListCard
+                  holdings={activeHoldings}
+                  cardBorder={ELEVATION.CARD_BORDER}
+                  cardGradient={ELEVATION.CARD_GRADIENT}
+                  dividerColor={DIVIDER_COLOR}
+                  positiveAccent={POSITIVE_ACCENT}
+                  negativeAccent={NEGATIVE_ACCENT}
+                  onSelectHolding={setSelectedHolding}
+                />
+              </View>
+            )}
           </View>
         </View>
       </ScrollView>

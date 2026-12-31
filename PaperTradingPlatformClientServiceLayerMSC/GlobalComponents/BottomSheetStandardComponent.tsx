@@ -268,10 +268,10 @@ export default function BottomSheetStandardComponent({
         event.velocityY > 520;
       if (shouldDismiss) {
         const remainingDistance = Math.max(resolvedHeight - currentY, 0);
-        const speed = Math.max(event.velocityY, 650);
+        const dampedSpeed = Math.max(event.velocityY * 0.6, 480);
         const velocityDuration = Math.max(
-          130,
-          Math.min(animationDurationMs, (remainingDistance / speed) * 1000)
+          260,
+          Math.min(animationDurationMs, (remainingDistance / dampedSpeed) * 1000)
         );
         scheduleOnRN(animateCloseWithDuration, velocityDuration);
       } else {

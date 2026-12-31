@@ -498,94 +498,46 @@ export default function StockDetailsScreenViewController(): React.JSX.Element {
           </View>
         </View>
 
-        {/* 2 x 3 Market Stats Divider Grid */}
-        <View style={{ position: "relative" }}>
-          <View
-            pointerEvents="none"
-            style={{
-              position: "absolute",
-              left: "50%",
-              top: 0,
-              bottom: 0,
-              width: 1,
-              marginLeft: -0.5,
-              backgroundColor: STOCK_DETAILS_CONSTANTS.DIVIDER_COLOR,
-            }}
-          />
-          {[0, 2, 4].map((rowStart, rowIdx, rows) => {
-            const leftStat = statCards[rowStart];
-            const rightStat = statCards[rowStart + 1];
-            const isLastRow = rowIdx === rows.length - 1;
-
-            return (
-              <View
-                key={leftStat.label}
-                style={
-                  !isLastRow
-                    ? {
-                        borderBottomWidth: 1,
-                        borderBottomColor: STOCK_DETAILS_CONSTANTS.DIVIDER_COLOR,
-                      }
-                    : undefined
-                }
-                className="flex-row items-stretch"
-              >
-                <View
-                  style={{
-                    width: "50%",
-                    paddingVertical: 16,
-                    paddingRight: 16,
-                  }}
-                  className="gap-1.5"
+        {/* 2 x 3 Market Stats Grid */}
+        <View className="flex-row flex-wrap justify-between gap-y-3">
+          {statCards.map((stat) => (
+            <View
+              key={stat.label}
+              style={{
+                width: "48.6%",
+                borderRadius: 20,
+                borderWidth: 1,
+                borderColor: elevation.CARD_BORDER,
+              }}
+            >
+              <View style={{ borderRadius: 19, overflow: "hidden" }}>
+                <LinearGradient
+                  colors={elevation.CARD_GRADIENT}
+                  start={{ x: 0.5, y: 0 }}
+                  end={{ x: 0.5, y: 1 }}
+                  style={{ padding: 16, gap: 8 }}
                 >
                   <Text
                     style={{ fontFamily: "Inter_400Regular" }}
                     className="text-[12px] leading-[16px] text-[#8D929C]"
                   >
-                    {leftStat.label}
+                    {stat.label}
                   </Text>
                   <NumberCounterStandardComponent
-                    value={leftStat.value}
-                    prefix={leftStat.prefix}
-                    minimumFractionDigits={leftStat.decimals}
-                    maximumFractionDigits={leftStat.decimals}
+                    value={stat.value}
+                    prefix={stat.prefix}
+                    minimumFractionDigits={stat.decimals}
+                    maximumFractionDigits={stat.decimals}
                     fontFamily="Inter_500Medium"
-                    fontSize={18}
+                    fontSize={17}
                     lineHeight={22}
                     letterSpacing={-0.2}
                     color="#FFFFFF"
                   />
-                </View>
-
-                <View
-                  style={{
-                    width: "50%",
-                    paddingVertical: 16,
-                    paddingLeft: 16,
-                  }}
-                  className="gap-1.5"
-                >
-                  <Text
-                    style={{ fontFamily: "Inter_400Regular" }}
-                    className="text-[12px] leading-[16px] text-[#8D929C]"
-                  >
-                    {rightStat.label}
-                  </Text>
-                  <NumberCounterStandardComponent
-                    value={rightStat.value}
-                    prefix={rightStat.prefix}
-                    minimumFractionDigits={rightStat.decimals}
-                    maximumFractionDigits={rightStat.decimals}
-                    fontFamily="Inter_500Medium"
-                    fontSize={18}
-                    lineHeight={22}
-                    letterSpacing={-0.2}
-                    color="#FFFFFF"
-                  />
-                </View>
+                </LinearGradient>
               </View>
-            );
-          })}
+            </View>
+          ))}
         </View>
       </ScrollView>
 

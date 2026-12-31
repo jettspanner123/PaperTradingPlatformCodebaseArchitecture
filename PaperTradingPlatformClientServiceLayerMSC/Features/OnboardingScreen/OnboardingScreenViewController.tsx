@@ -146,7 +146,7 @@ export default function OnboardingScreenViewController(): React.JSX.Element {
       {step.isFullScreen ? (
           step.visual
         ) : (
-          <SafeAreaView className="flex-1 justify-between px-6 pb-3">
+          <SafeAreaView className="flex-1 justify-between px-6 pb-3 bg-black">
             {/* Top visual area: swaps per step without shifting bottom layout */}
             <View className="flex-1 items-center justify-center pb-4">
               {step.visual}

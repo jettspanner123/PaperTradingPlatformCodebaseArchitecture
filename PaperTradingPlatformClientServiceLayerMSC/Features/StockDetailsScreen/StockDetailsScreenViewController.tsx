@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { LayoutChangeEvent, Pressable, ScrollView, Text, View } from "react-native";
+import { LayoutChangeEvent, Pressable, ScrollView, StyleProp, Text, View, ViewStyle } from "react-native";
 import { RouteProp, useRoute } from "@react-navigation/native";
+import MaskedView from "@react-native-masked-view/masked-view";
+import { BlurView } from "expo-blur";
 import Animated, {
   Easing,
   Extrapolation,
@@ -35,6 +37,7 @@ import SidePageHeaderStandardComponent, {
 import TextFieldStandardComponent from "../../GlobalComponents/TextFieldStandardComponent";
 import { RootStackParamList } from "../../GlobalConfigurations/ApplicationNavigationStackConfiguration";
 import { useSurfaceElevation } from "../../GlobalConfigurations/ApplicationSurfaceElevationContext";
+import ApplicationZIndexConstants from "../../GlobalConstants/ApplicationZIndexConstants";
 import {
   FormValidationRules,
   useFormValidation,
@@ -88,6 +91,13 @@ function ClockIcon({
     </Svg>
   );
 }
+
+const TypedMaskedView = MaskedView as unknown as React.ComponentType<{
+  pointerEvents?: "none" | "box-none" | "box-only" | "auto";
+  style?: StyleProp<ViewStyle>;
+  maskElement: React.ReactElement;
+  children?: React.ReactNode;
+}>;
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
@@ -664,7 +674,7 @@ export default function StockDetailsScreenViewController(): React.JSX.Element {
         contentContainerStyle={{
           paddingHorizontal: 16,
           paddingTop: insets.top + 76,
-          paddingBottom: insets.bottom + 28,
+          paddingBottom: insets.bottom + 104,
           gap: 24,
         }}
       >
@@ -906,6 +916,112 @@ export default function StockDetailsScreenViewController(): React.JSX.Element {
         title={profile.name}
         trailingActions={trailingActions}
       />
+
+      {/* Bottom progressive blur + dark gradient underlay */}
+      <TypedMaskedView
+        pointerEvents="none"
+        style={{
+          position: "absolute",
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: insets.bottom + 108,
+          zIndex: ApplicationZIndexConstants.NAVIGATION_BAR_UNDERLAY_INDEX,
+        }}
+        maskElement={
+          <LinearGradient
+            colors={["rgba(0, 0, 0, 0)", "rgba(0, 0, 0, 0.78)", "#000000"]}
+            locations={[0, 0.45, 1]}
+            style={{ flex: 1 }}
+          />
+        }
+      >
+        <BlurView intensity={45} tint="dark" style={{ flex: 1 }} />
+      </TypedMaskedView>
+
+      <LinearGradient
+        pointerEvents="none"
+        colors={[
+          elevation.TOP_GRADIENT_COLORS[2],
+          elevation.TOP_GRADIENT_COLORS[1],
+          elevation.TOP_GRADIENT_COLORS[0],
+        ]}
+        locations={[0, 0.45, 1]}
+        style={{
+          position: "absolute",
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: insets.bottom + 108,
+          zIndex: ApplicationZIndexConstants.NAVIGATION_BAR_UNDERLAY_INDEX,
+        }}
+      />
+
+      {/* 50:50 Sell & Buy Floating Action Buttons */}
+      <View
+        pointerEvents="box-none"
+        style={{
+          position: "absolute",
+          left: 16,
+          right: 16,
+          bottom: insets.bottom + 8,
+          height: 56,
+          zIndex: ApplicationZIndexConstants.NAVIGATION_BAR_INDEX,
+        }}
+        className="flex-row items-center gap-2"
+      >
+        <Pressable
+          onPress={() => {}}
+          style={{
+            flex: 1,
+            height: 56,
+            backgroundColor: "#DC2626",
+            borderTopLeftRadius: 999,
+            borderBottomLeftRadius: 999,
+            borderTopRightRadius: 12,
+            borderBottomRightRadius: 12,
+            shadowColor: "#000000",
+            shadowOffset: { width: 0, height: 10 },
+            shadowOpacity: 0.35,
+            shadowRadius: 18,
+            elevation: 10,
+          }}
+          className="items-center justify-center active:opacity-90"
+        >
+          <Text
+            style={{ fontFamily: "Inter_500Medium" }}
+            className="text-[16px] text-white"
+          >
+            Sell
+          </Text>
+        </Pressable>
+
+        <Pressable
+          onPress={() => {}}
+          style={{
+            flex: 1,
+            height: 56,
+            backgroundColor: "#16A34A",
+            borderTopLeftRadius: 12,
+            borderBottomLeftRadius: 12,
+            borderTopRightRadius: 999,
+            borderBottomRightRadius: 999,
+            shadowColor: "#000000",
+            shadowOffset: { width: 0, height: 10 },
+            shadowOpacity: 0.35,
+            shadowRadius: 18,
+            elevation: 10,
+          }}
+          className="items-center justify-center active:opacity-90"
+        >
+          <Text
+            style={{ fontFamily: "Inter_500Medium" }}
+            className="text-[16px] text-white"
+          >
+            Buy
+          </Text>
+        </Pressable>
+      </View>
 
       <PriceAlertBottomSheet
         visible={isAlertSheetVisible}

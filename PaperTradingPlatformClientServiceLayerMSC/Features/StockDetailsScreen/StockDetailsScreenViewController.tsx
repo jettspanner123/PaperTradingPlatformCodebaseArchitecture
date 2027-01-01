@@ -86,7 +86,7 @@ function ClockIcon({
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 const STOCK_DETAIL_EASE_OUT = Easing.bezier(0.22, 1, 0.36, 1);
-const ENTRANCE_DELAY_MS = 180;
+const ENTRANCE_DELAY_MS = 60;
 const ENTRANCE_DURATION_MS = 850;
 
 function computePolylineLength(points: { x: number; y: number }[]): number {

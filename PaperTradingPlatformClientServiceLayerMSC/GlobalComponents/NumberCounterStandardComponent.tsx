@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from "react";
+import React, { useEffect, useMemo, useRef } from "react";
 import {
   StyleProp,
   Text,
@@ -53,6 +53,7 @@ function RollingDigitSlot({
   lineHeight,
   baseTextStyle,
   textStyle,
+  reducedMotion,
   animateOnMount,
   animationDelayMs,
   animationDurationMs,
@@ -62,12 +63,12 @@ function RollingDigitSlot({
   lineHeight: number;
   baseTextStyle: TextStyle;
   textStyle?: StyleProp<TextStyle>;
+  reducedMotion: boolean;
   animateOnMount: boolean;
   animationDelayMs: number;
   animationDurationMs: number;
   easing: WithTimingConfig["easing"];
 }): React.JSX.Element {
-  const reducedMotion = useReducedMotion();
   const translateY = useSharedValue(
     animateOnMount && !reducedMotion ? 0 : -digit * lineHeight
   );
@@ -152,6 +153,13 @@ export default function NumberCounterStandardComponent({
   accessibilityLabel,
   testID,
 }: NumberCounterStandardComponentProps): React.JSX.Element {
+  const reducedMotion = useReducedMotion();
+  const initialValueRef = useRef(value);
+  const hasValueChangedRef = useRef(false);
+  if (value !== initialValueRef.current) {
+    hasValueChangedRef.current = true;
+  }
+
   const formattedText = useMemo(() => {
     if (formatValue) {
       return formatValue(value);
@@ -191,6 +199,29 @@ export default function NumberCounterStandardComponent({
   );
 
   const characters = useMemo(() => Array.from(formattedText), [formattedText]);
+  const shouldUseStaticText =
+    reducedMotion || (!animateOnMount && !hasValueChangedRef.current);
+
+  if (shouldUseStaticText) {
+    return (
+      <View
+        testID={testID}
+        accessible
+        accessibilityRole="text"
+        accessibilityLabel={accessibilityLabel ?? formattedText}
+        style={[
+          {
+            flexDirection: "row",
+            alignItems: "center",
+            height: lineHeight,
+          },
+          containerStyle,
+        ]}
+      >
+        <Text style={[baseTextStyle, textStyle]}>{formattedText}</Text>
+      </View>
+    );
+  }
 
   return (
     <View
@@ -220,6 +251,7 @@ export default function NumberCounterStandardComponent({
               lineHeight={lineHeight}
               baseTextStyle={baseTextStyle}
               textStyle={textStyle}
+              reducedMotion={reducedMotion}
               animateOnMount={animateOnMount}
               animationDelayMs={animationDelayMs}
               animationDurationMs={animationDurationMs}

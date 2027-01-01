@@ -975,11 +975,8 @@ export default function StockDetailsScreenViewController(): React.JSX.Element {
           style={{
             flex: 1,
             height: 56,
-            backgroundColor: "#DC2626",
-            borderTopLeftRadius: 999,
-            borderBottomLeftRadius: 999,
-            borderTopRightRadius: 12,
-            borderBottomRightRadius: 12,
+            backgroundColor: STOCK_DETAILS_CONSTANTS.NEGATIVE_ACCENT,
+            borderRadius: 999,
             shadowColor: "#000000",
             shadowOffset: { width: 0, height: 10 },
             shadowOpacity: 0.35,
@@ -990,7 +987,7 @@ export default function StockDetailsScreenViewController(): React.JSX.Element {
         >
           <Text
             style={{ fontFamily: "Inter_500Medium" }}
-            className="text-[16px] text-white"
+            className="text-[16px] text-black"
           >
             Sell
           </Text>
@@ -1001,11 +998,8 @@ export default function StockDetailsScreenViewController(): React.JSX.Element {
           style={{
             flex: 1,
             height: 56,
-            backgroundColor: "#16A34A",
-            borderTopLeftRadius: 12,
-            borderBottomLeftRadius: 12,
-            borderTopRightRadius: 999,
-            borderBottomRightRadius: 999,
+            backgroundColor: STOCK_DETAILS_CONSTANTS.POSITIVE_ACCENT,
+            borderRadius: 999,
             shadowColor: "#000000",
             shadowOffset: { width: 0, height: 10 },
             shadowOpacity: 0.35,
@@ -1016,7 +1010,7 @@ export default function StockDetailsScreenViewController(): React.JSX.Element {
         >
           <Text
             style={{ fontFamily: "Inter_500Medium" }}
-            className="text-[16px] text-white"
+            className="text-[16px] text-black"
           >
             Buy
           </Text>

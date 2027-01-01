@@ -86,7 +86,7 @@ function ClockIcon({
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 const STOCK_DETAIL_EASE_OUT = Easing.bezier(0.22, 1, 0.36, 1);
-const ENTRANCE_DELAY_MS = 60;
+const ENTRANCE_DELAY_MS = 0;
 const ENTRANCE_DURATION_MS = 850;
 
 function computePolylineLength(points: { x: number; y: number }[]): number {
@@ -325,18 +325,21 @@ function RangeBarRow({
           >
             {lowLabel}
           </Text>
-          <NumberCounterStandardComponent
-            value={lowValue}
-            prefix="₹"
-            animateOnMount
-            animationDelayMs={ENTRANCE_DELAY_MS}
-            animationDurationMs={ENTRANCE_DURATION_MS}
-            fontFamily="Inter_500Medium"
-            fontSize={15}
-            lineHeight={20}
-            letterSpacing={0}
-            color="#FFFFFF"
-          />
+          <Text
+            style={{
+              fontFamily: "Inter_500Medium",
+              fontSize: 15,
+              lineHeight: 20,
+              color: "#FFFFFF",
+              fontVariant: ["tabular-nums"],
+            }}
+          >
+            ₹
+            {lowValue.toLocaleString("en-IN", {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            })}
+          </Text>
         </View>
 
         <View className="items-end gap-0.5">
@@ -346,18 +349,21 @@ function RangeBarRow({
           >
             {highLabel}
           </Text>
-          <NumberCounterStandardComponent
-            value={highValue}
-            prefix="₹"
-            animateOnMount
-            animationDelayMs={ENTRANCE_DELAY_MS}
-            animationDurationMs={ENTRANCE_DURATION_MS}
-            fontFamily="Inter_500Medium"
-            fontSize={15}
-            lineHeight={20}
-            letterSpacing={0}
-            color="#FFFFFF"
-          />
+          <Text
+            style={{
+              fontFamily: "Inter_500Medium",
+              fontSize: 15,
+              lineHeight: 20,
+              color: "#FFFFFF",
+              fontVariant: ["tabular-nums"],
+            }}
+          >
+            ₹
+            {highValue.toLocaleString("en-IN", {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            })}
+          </Text>
         </View>
       </View>
 
@@ -730,17 +736,22 @@ export default function StockDetailsScreenViewController(): React.JSX.Element {
                     >
                       {stat.label}
                     </Text>
-                    <NumberCounterStandardComponent
-                      value={stat.value}
-                      prefix={stat.prefix}
-                      minimumFractionDigits={stat.decimals}
-                      maximumFractionDigits={stat.decimals}
-                      fontFamily="Inter_500Medium"
-                      fontSize={17}
-                      lineHeight={22}
-                      letterSpacing={-0.2}
-                      color="#FFFFFF"
-                    />
+                    <Text
+                      style={{
+                        fontFamily: "Inter_500Medium",
+                        fontSize: 17,
+                        lineHeight: 22,
+                        letterSpacing: -0.2,
+                        color: "#FFFFFF",
+                        fontVariant: ["tabular-nums"],
+                      }}
+                    >
+                      {stat.prefix}
+                      {stat.value.toLocaleString("en-IN", {
+                        minimumFractionDigits: stat.decimals,
+                        maximumFractionDigits: stat.decimals,
+                      })}
+                    </Text>
                   </LinearGradient>
                 </View>
               </View>

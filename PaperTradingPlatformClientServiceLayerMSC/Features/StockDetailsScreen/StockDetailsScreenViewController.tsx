@@ -539,6 +539,10 @@ function PriceAlertBottomSheet({
           onPress={handleCreateAlert}
           errorText={alertFirstError}
           errorTriggerCount={alertValidationTriggerCount}
+          backgroundColor="#26A165"
+          textColor="#FFFFFF"
+          errorTextColor="#FFFFFF"
+          textStyle={{ fontWeight: "600" }}
         />
       }
     >

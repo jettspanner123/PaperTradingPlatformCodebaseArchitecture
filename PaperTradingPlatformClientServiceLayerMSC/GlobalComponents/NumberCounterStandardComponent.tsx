@@ -12,6 +12,7 @@ import Animated, {
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
+  withDelay,
   withTiming,
 } from "react-native-reanimated";
 
@@ -38,6 +39,7 @@ export interface NumberCounterStandardComponentProps {
   color?: string;
   tabularNums?: boolean;
   animateOnMount?: boolean;
+  animationDelayMs?: number;
   animationDurationMs?: number;
   easing?: WithTimingConfig["easing"];
   containerStyle?: StyleProp<ViewStyle>;
@@ -52,6 +54,7 @@ function RollingDigitSlot({
   baseTextStyle,
   textStyle,
   animateOnMount,
+  animationDelayMs,
   animationDurationMs,
   easing,
 }: {
@@ -60,6 +63,7 @@ function RollingDigitSlot({
   baseTextStyle: TextStyle;
   textStyle?: StyleProp<TextStyle>;
   animateOnMount: boolean;
+  animationDelayMs: number;
   animationDurationMs: number;
   easing: WithTimingConfig["easing"];
 }): React.JSX.Element {
@@ -74,13 +78,22 @@ function RollingDigitSlot({
       translateY.set(targetY);
       return;
     }
+    const timing = withTiming(targetY, {
+      duration: animationDurationMs,
+      easing,
+    });
     translateY.set(
-      withTiming(targetY, {
-        duration: animationDurationMs,
-        easing,
-      })
+      animationDelayMs > 0 ? withDelay(animationDelayMs, timing) : timing
     );
-  }, [digit, lineHeight, reducedMotion, animationDurationMs, easing, translateY]);
+  }, [
+    digit,
+    lineHeight,
+    reducedMotion,
+    animationDelayMs,
+    animationDurationMs,
+    easing,
+    translateY,
+  ]);
 
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: translateY.get() }],
@@ -131,6 +144,7 @@ export default function NumberCounterStandardComponent({
   color = "#FFFFFF",
   tabularNums = true,
   animateOnMount = false,
+  animationDelayMs = 0,
   animationDurationMs = 480,
   easing = DEFAULT_COUNTER_EASE_OUT,
   containerStyle,
@@ -207,6 +221,7 @@ export default function NumberCounterStandardComponent({
               baseTextStyle={baseTextStyle}
               textStyle={textStyle}
               animateOnMount={animateOnMount}
+              animationDelayMs={animationDelayMs}
               animationDurationMs={animationDurationMs}
               easing={easing}
             />

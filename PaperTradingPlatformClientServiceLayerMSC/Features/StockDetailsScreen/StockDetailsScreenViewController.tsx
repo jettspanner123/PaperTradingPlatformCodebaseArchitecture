@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { LayoutChangeEvent, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { RouteProp, useRoute } from "@react-navigation/native";
 import Animated, {
@@ -10,6 +10,7 @@ import Animated, {
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
+  withDelay,
   withTiming,
 } from "react-native-reanimated";
 import { LinearGradient } from "expo-linear-gradient";
@@ -84,8 +85,9 @@ function ClockIcon({
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
-const STOCK_DETAIL_EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
-const ENTRANCE_DURATION_MS = 650;
+const STOCK_DETAIL_EASE_OUT = Easing.bezier(0.22, 1, 0.36, 1);
+const ENTRANCE_DELAY_MS = 180;
+const ENTRANCE_DURATION_MS = 850;
 
 function computePolylineLength(points: { x: number; y: number }[]): number {
   let length = 0;
@@ -139,6 +141,7 @@ function StockDetailAreaChart({
   isPositive: boolean;
 }): React.JSX.Element {
   const reducedMotion = useReducedMotion();
+  const hasMountedOnce = useRef(false);
   const pathProgress = useSharedValue(reducedMotion ? 1 : 0);
 
   const accent = isPositive
@@ -165,12 +168,15 @@ function StockDetailAreaChart({
       pathProgress.set(1);
       return;
     }
+    const isInitialMount = !hasMountedOnce.current;
+    hasMountedOnce.current = true;
     pathProgress.set(0);
+    const timing = withTiming(1, {
+      duration: isInitialMount ? ENTRANCE_DURATION_MS : 650,
+      easing: STOCK_DETAIL_EASE_OUT,
+    });
     pathProgress.set(
-      withTiming(1, {
-        duration: ENTRANCE_DURATION_MS,
-        easing: STOCK_DETAIL_EASE_OUT,
-      })
+      isInitialMount ? withDelay(ENTRANCE_DELAY_MS, timing) : timing
     );
   }, [id, reducedMotion, pathProgress]);
 
@@ -229,7 +235,7 @@ function StockDetailAreaChart({
           strokeLinecap="round"
           strokeLinejoin="round"
           fill="none"
-          strokeDasharray={[totalLength, totalLength]}
+          strokeDasharray={totalLength}
           animatedProps={lineAnimatedProps}
         />
 
@@ -279,10 +285,13 @@ function RangeBarRow({
       return;
     }
     barProgress.set(
-      withTiming(targetProgress, {
-        duration: ENTRANCE_DURATION_MS,
-        easing: STOCK_DETAIL_EASE_OUT,
-      })
+      withDelay(
+        ENTRANCE_DELAY_MS,
+        withTiming(targetProgress, {
+          duration: ENTRANCE_DURATION_MS,
+          easing: STOCK_DETAIL_EASE_OUT,
+        })
+      )
     );
   }, [targetProgress, reducedMotion, barProgress]);
 
@@ -320,6 +329,7 @@ function RangeBarRow({
             value={lowValue}
             prefix="₹"
             animateOnMount
+            animationDelayMs={ENTRANCE_DELAY_MS}
             animationDurationMs={ENTRANCE_DURATION_MS}
             fontFamily="Inter_500Medium"
             fontSize={15}
@@ -340,6 +350,7 @@ function RangeBarRow({
             value={highValue}
             prefix="₹"
             animateOnMount
+            animationDelayMs={ENTRANCE_DELAY_MS}
             animationDurationMs={ENTRANCE_DURATION_MS}
             fontFamily="Inter_500Medium"
             fontSize={15}
@@ -522,6 +533,7 @@ export default function StockDetailsScreenViewController(): React.JSX.Element {
             value={activeTimeframe.price}
             prefix="₹"
             animateOnMount
+            animationDelayMs={ENTRANCE_DELAY_MS}
             animationDurationMs={ENTRANCE_DURATION_MS}
             fontFamily="Inter_500Medium"
             fontSize={34}
@@ -536,6 +548,7 @@ export default function StockDetailsScreenViewController(): React.JSX.Element {
               prefix="₹"
               showPositiveSign
               animateOnMount
+              animationDelayMs={ENTRANCE_DELAY_MS}
               animationDurationMs={ENTRANCE_DURATION_MS}
               fontFamily="Inter_500Medium"
               fontSize={14}
@@ -549,6 +562,7 @@ export default function StockDetailsScreenViewController(): React.JSX.Element {
                 `(${val >= 0 ? "+" : "-"}${Math.abs(val).toFixed(2)}%)`
               }
               animateOnMount
+              animationDelayMs={ENTRANCE_DELAY_MS}
               animationDurationMs={ENTRANCE_DURATION_MS}
               fontFamily="Inter_500Medium"
               fontSize={14}

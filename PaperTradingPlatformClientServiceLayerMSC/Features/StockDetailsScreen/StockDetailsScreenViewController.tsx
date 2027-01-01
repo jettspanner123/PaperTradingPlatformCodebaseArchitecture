@@ -23,6 +23,7 @@ import Svg, {
   Path,
   Stop,
 } from "react-native-svg";
+import ActionButtonStandardComponent from "../../GlobalComponents/ActionButtonStandardComponent";
 import BottomSheetStandardComponent from "../../GlobalComponents/BottomSheetStandardComponent";
 import NumberCounterStandardComponent from "../../GlobalComponents/NumberCounterStandardComponent";
 import SegmentedControllerStandardComponent, {
@@ -34,6 +35,10 @@ import SidePageHeaderStandardComponent, {
 import TextFieldStandardComponent from "../../GlobalComponents/TextFieldStandardComponent";
 import { RootStackParamList } from "../../GlobalConfigurations/ApplicationNavigationStackConfiguration";
 import { useSurfaceElevation } from "../../GlobalConfigurations/ApplicationSurfaceElevationContext";
+import {
+  FormValidationRules,
+  useFormValidation,
+} from "../../GlobalHelpers/ApplicationFormValidationHelper";
 import ApplicationHapticFeedbackService, {
   ApplicationHapticFeedbackType,
 } from "../../GlobalServices/ApplicationHapticFeedbackService";
@@ -446,6 +451,49 @@ export default function StockDetailsScreenViewController(): React.JSX.Element {
     ? STOCK_DETAILS_CONSTANTS.POSITIVE_ACCENT
     : STOCK_DETAILS_CONSTANTS.NEGATIVE_ACCENT;
 
+  const alertValidationSchema = useMemo(
+    () => ({
+      targetPrice: [
+        FormValidationRules.required<{ targetPrice: string }, "targetPrice">(
+          "Enter a target price"
+        ),
+        FormValidationRules.positiveNumber<
+          { targetPrice: string },
+          "targetPrice"
+        >("Target price must be greater than ₹0"),
+        FormValidationRules.notEqualNumber<
+          { targetPrice: string },
+          "targetPrice"
+        >(
+          activeTimeframe.price,
+          "Target price must differ from current price"
+        ),
+      ],
+    }),
+    [activeTimeframe.price]
+  );
+
+  const {
+    errors: alertErrors,
+    firstError: alertFirstError,
+    validationTriggerCount: alertValidationTriggerCount,
+    validateForm: validateAlertForm,
+    clearFieldError: clearAlertFieldError,
+    clearAllErrors: clearAllAlertErrors,
+  } = useFormValidation<{ targetPrice: string }>(alertValidationSchema);
+
+  const handleCreateAlert = (): void => {
+    const isValid = validateAlertForm({ targetPrice: targetPriceInput });
+    if (!isValid) {
+      return;
+    }
+    ApplicationHapticFeedbackService.Current.Haptic(
+      ApplicationHapticFeedbackType.LIGHT
+    );
+    clearAllAlertErrors();
+    setIsAlertSheetVisible(false);
+  };
+
   const trailingActions = useMemo<readonly SidePageHeaderActionItem[]>(
     () => [
       {
@@ -461,12 +509,13 @@ export default function StockDetailsScreenViewController(): React.JSX.Element {
           <ClockIcon color={color} size={Math.max(size - 2, 18)} />
         ),
         onPress: () => {
+          clearAllAlertErrors();
           setTargetPriceInput(activeTimeframe.price.toFixed(2));
           setIsAlertSheetVisible(true);
         },
       },
     ],
-    [activeTimeframe.price]
+    [activeTimeframe.price, clearAllAlertErrors]
   );
 
   const statCards = useMemo(
@@ -768,7 +817,10 @@ export default function StockDetailsScreenViewController(): React.JSX.Element {
 
       <BottomSheetStandardComponent
         visible={isAlertSheetVisible}
-        onDismiss={() => setIsAlertSheetVisible(false)}
+        onDismiss={() => {
+          clearAllAlertErrors();
+          setIsAlertSheetVisible(false);
+        }}
         heightRatio={0.56}
         title={profile.name}
         subtitle={
@@ -794,31 +846,12 @@ export default function StockDetailsScreenViewController(): React.JSX.Element {
         }
         contentContainerStyle={{ paddingBottom: 100, gap: 20 }}
         footer={
-          <Pressable
-            onPress={() => {
-              ApplicationHapticFeedbackService.Current.Haptic(
-                ApplicationHapticFeedbackType.LIGHT
-              );
-              setIsAlertSheetVisible(false);
-            }}
-            style={{
-              height: 56,
-              backgroundColor: "#335CFF",
-              shadowColor: "#000000",
-              shadowOffset: { width: 0, height: 10 },
-              shadowOpacity: 0.35,
-              shadowRadius: 18,
-              elevation: 10,
-            }}
-            className="w-full items-center justify-center rounded-full active:opacity-90"
-          >
-            <Text
-              style={{ fontFamily: "Inter_500Medium" }}
-              className="text-[16px] text-white"
-            >
-              Create Alert
-            </Text>
-          </Pressable>
+          <ActionButtonStandardComponent
+            label="Create Alert"
+            onPress={handleCreateAlert}
+            errorText={alertFirstError}
+            errorTriggerCount={alertValidationTriggerCount}
+          />
         }
       >
         {/* Target Price Input */}
@@ -826,7 +859,12 @@ export default function StockDetailsScreenViewController(): React.JSX.Element {
           label="Target Price"
           prefix="₹"
           value={targetPriceInput}
-          onChangeText={setTargetPriceInput}
+          onChangeText={(text) => {
+            setTargetPriceInput(text);
+            clearAlertFieldError("targetPrice");
+          }}
+          errorText={alertErrors.targetPrice}
+          showErrorMessage={false}
           keyboardType="decimal-pad"
           placeholder="0.00"
           elevationSurface={sheetElevation}

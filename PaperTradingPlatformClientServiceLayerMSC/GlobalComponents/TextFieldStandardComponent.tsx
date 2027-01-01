@@ -28,6 +28,7 @@ export interface TextFieldStandardComponentProps
   leadingSlot?: React.ReactNode;
   trailingSlot?: React.ReactNode;
   showClearButton?: boolean;
+  showErrorMessage?: boolean;
   onClear?: () => void;
   elevationSurface?: SurfaceElevationSurface;
   height?: number;
@@ -72,6 +73,7 @@ const TextFieldStandardComponent = forwardRef<
     leadingSlot,
     trailingSlot,
     showClearButton = false,
+    showErrorMessage = true,
     onClear,
     elevationSurface,
     height = 56,
@@ -145,7 +147,7 @@ const TextFieldStandardComponent = forwardRef<
               fontFamily: "Inter_500Medium",
               fontSize: 13,
               lineHeight: 17,
-              color: labelColor,
+              color: hasError ? errorColor : labelColor,
             },
             labelStyle,
           ]}
@@ -241,7 +243,7 @@ const TextFieldStandardComponent = forwardRef<
         {trailingSlot}
       </View>
 
-      {hasError ? (
+      {hasError && showErrorMessage ? (
         <Text
           style={[
             {

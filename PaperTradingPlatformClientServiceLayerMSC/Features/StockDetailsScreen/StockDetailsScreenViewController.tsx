@@ -975,7 +975,7 @@ export default function StockDetailsScreenViewController(): React.JSX.Element {
           style={{
             flex: 1,
             height: 56,
-            backgroundColor: "#E5484D",
+            backgroundColor: "#EF4444",
             borderRadius: 999,
             shadowColor: "#000000",
             shadowOffset: { width: 0, height: 10 },

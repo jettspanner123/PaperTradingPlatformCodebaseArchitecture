@@ -1,6 +1,17 @@
-import React, { useMemo, useState } from "react";
-import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import React, { useEffect, useMemo, useState } from "react";
+import { LayoutChangeEvent, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { RouteProp, useRoute } from "@react-navigation/native";
+import Animated, {
+  Easing,
+  Extrapolation,
+  SharedValue,
+  interpolate,
+  useAnimatedProps,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+} from "react-native-reanimated";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, {
@@ -71,6 +82,51 @@ function ClockIcon({
   );
 }
 
+const AnimatedPath = Animated.createAnimatedComponent(Path);
+const AnimatedCircle = Animated.createAnimatedComponent(Circle);
+const STOCK_DETAIL_EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
+const ENTRANCE_DURATION_MS = 650;
+
+function computePolylineLength(points: { x: number; y: number }[]): number {
+  let length = 0;
+  for (let i = 1; i < points.length; i++) {
+    const dx = points[i].x - points[i - 1].x;
+    const dy = points[i].y - points[i - 1].y;
+    length += Math.hypot(dx, dy);
+  }
+  return Math.max(length + 8, 1);
+}
+
+function AnimatedChartDot({
+  cx,
+  cy,
+  targetRadius,
+  fill,
+  threshold,
+  progress,
+}: {
+  cx: number;
+  cy: number;
+  targetRadius: number;
+  fill: string;
+  threshold: number;
+  progress: SharedValue<number>;
+}): React.JSX.Element {
+  const animatedProps = useAnimatedProps(() => {
+    const start = Math.max(0, threshold * 0.82);
+    const end = Math.min(1, start + 0.18);
+    const radius = interpolate(
+      progress.get(),
+      [start, end],
+      [0, targetRadius],
+      Extrapolation.CLAMP
+    );
+    return { r: radius };
+  }, [threshold, targetRadius]);
+
+  return <AnimatedCircle cx={cx} cy={cy} fill={fill} animatedProps={animatedProps} />;
+}
+
 function StockDetailAreaChart({
   id,
   points,
@@ -82,6 +138,9 @@ function StockDetailAreaChart({
   refY: number;
   isPositive: boolean;
 }): React.JSX.Element {
+  const reducedMotion = useReducedMotion();
+  const pathProgress = useSharedValue(reducedMotion ? 1 : 0);
+
   const accent = isPositive
     ? STOCK_DETAILS_CONSTANTS.POSITIVE_ACCENT
     : STOCK_DETAILS_CONSTANTS.NEGATIVE_ACCENT;
@@ -91,10 +150,45 @@ function StockDetailAreaChart({
 
   const firstX = points[0]?.x ?? 8;
   const lastX = points[points.length - 1]?.x ?? 312;
-  const linePath = points
-    .map((pt, i) => `${i === 0 ? "M" : "L"} ${pt.x} ${pt.y}`)
-    .join(" ");
+  const linePath = useMemo(
+    () =>
+      points
+        .map((pt, i) => `${i === 0 ? "M" : "L"} ${pt.x} ${pt.y}`)
+        .join(" "),
+    [points]
+  );
   const areaPath = `${linePath} L ${lastX} 120 L ${firstX} 120 Z`;
+  const totalLength = useMemo(() => computePolylineLength(points), [points]);
+
+  useEffect(() => {
+    if (reducedMotion) {
+      pathProgress.set(1);
+      return;
+    }
+    pathProgress.set(0);
+    pathProgress.set(
+      withTiming(1, {
+        duration: ENTRANCE_DURATION_MS,
+        easing: STOCK_DETAIL_EASE_OUT,
+      })
+    );
+  }, [id, reducedMotion, pathProgress]);
+
+  const lineAnimatedProps = useAnimatedProps(
+    () => ({
+      strokeDashoffset: totalLength * (1 - pathProgress.get()),
+    }),
+    [totalLength]
+  );
+
+  const areaAnimatedProps = useAnimatedProps(() => ({
+    fillOpacity: interpolate(
+      pathProgress.get(),
+      [0.2, 1],
+      [0, 1],
+      Extrapolation.CLAMP
+    ),
+  }));
 
   return (
     <View style={{ height: 164, width: "100%" }}>
@@ -122,24 +216,32 @@ function StockDetailAreaChart({
           strokeDasharray="4 4"
         />
 
-        <Path d={areaPath} fill={`url(#detailArea-${id})`} />
+        <AnimatedPath
+          d={areaPath}
+          fill={`url(#detailArea-${id})`}
+          animatedProps={areaAnimatedProps}
+        />
 
-        <Path
+        <AnimatedPath
           d={linePath}
           stroke={accent}
           strokeWidth={2}
           strokeLinecap="round"
           strokeLinejoin="round"
           fill="none"
+          strokeDasharray={[totalLength, totalLength]}
+          animatedProps={lineAnimatedProps}
         />
 
         {points.map((pt, idx) => (
-          <Circle
+          <AnimatedChartDot
             key={idx}
             cx={pt.x}
             cy={pt.y}
-            r={idx === points.length - 1 ? 3.8 : 2.4}
+            targetRadius={idx === points.length - 1 ? 3.8 : 2.4}
             fill={accentSoft}
+            threshold={idx / Math.max(points.length - 1, 1)}
+            progress={pathProgress}
           />
         ))}
       </Svg>
@@ -162,9 +264,47 @@ function RangeBarRow({
   currentValue: number;
   accentColor: string;
 }): React.JSX.Element {
+  const reducedMotion = useReducedMotion();
+  const [trackWidth, setTrackWidth] = useState(0);
   const span = Math.max(highValue - lowValue, 0.01);
-  const progress = Math.max(0.04, Math.min(0.96, (currentValue - lowValue) / span));
-  const percent = `${Math.round(progress * 100)}%`;
+  const targetProgress = Math.max(
+    0.04,
+    Math.min(0.96, (currentValue - lowValue) / span)
+  );
+  const barProgress = useSharedValue(reducedMotion ? targetProgress : 0);
+
+  useEffect(() => {
+    if (reducedMotion) {
+      barProgress.set(targetProgress);
+      return;
+    }
+    barProgress.set(
+      withTiming(targetProgress, {
+        duration: ENTRANCE_DURATION_MS,
+        easing: STOCK_DETAIL_EASE_OUT,
+      })
+    );
+  }, [targetProgress, reducedMotion, barProgress]);
+
+  const fillAnimatedStyle = useAnimatedStyle(() => ({
+    width: trackWidth > 0 ? barProgress.get() * trackWidth : 0,
+  }), [trackWidth]);
+
+  const dotAnimatedStyle = useAnimatedStyle(() => ({
+    transform: [
+      {
+        translateX: trackWidth > 0 ? barProgress.get() * trackWidth - 6 : -6,
+      },
+    ],
+    opacity: trackWidth > 0 ? 1 : 0,
+  }), [trackWidth]);
+
+  const handleTrackLayout = (event: LayoutChangeEvent): void => {
+    const measuredWidth = event.nativeEvent.layout.width;
+    if (measuredWidth > 0 && measuredWidth !== trackWidth) {
+      setTrackWidth(measuredWidth);
+    }
+  };
 
   return (
     <View className="gap-2.5">
@@ -179,6 +319,8 @@ function RangeBarRow({
           <NumberCounterStandardComponent
             value={lowValue}
             prefix="₹"
+            animateOnMount
+            animationDurationMs={ENTRANCE_DURATION_MS}
             fontFamily="Inter_500Medium"
             fontSize={15}
             lineHeight={20}
@@ -197,6 +339,8 @@ function RangeBarRow({
           <NumberCounterStandardComponent
             value={highValue}
             prefix="₹"
+            animateOnMount
+            animationDurationMs={ENTRANCE_DURATION_MS}
             fontFamily="Inter_500Medium"
             fontSize={15}
             lineHeight={20}
@@ -206,7 +350,10 @@ function RangeBarRow({
         </View>
       </View>
 
-      <View className="relative h-4 justify-center">
+      <View
+        onLayout={handleTrackLayout}
+        className="relative h-4 justify-center"
+      >
         <View
           style={{
             height: 5,
@@ -215,28 +362,32 @@ function RangeBarRow({
             overflow: "hidden",
           }}
         >
-          <View
-            style={{
-              width: percent as `${number}%`,
-              height: "100%",
-              borderRadius: 999,
-              backgroundColor: accentColor,
-            }}
+          <Animated.View
+            style={[
+              {
+                height: "100%",
+                borderRadius: 999,
+                backgroundColor: accentColor,
+              },
+              fillAnimatedStyle,
+            ]}
           />
         </View>
 
-        <View
-          style={{
-            position: "absolute",
-            left: percent as `${number}%`,
-            marginLeft: -6,
-            width: 12,
-            height: 12,
-            borderRadius: 999,
-            backgroundColor: "#FFFFFF",
-            borderWidth: 2,
-            borderColor: accentColor,
-          }}
+        <Animated.View
+          style={[
+            {
+              position: "absolute",
+              left: 0,
+              width: 12,
+              height: 12,
+              borderRadius: 999,
+              backgroundColor: "#FFFFFF",
+              borderWidth: 2,
+              borderColor: accentColor,
+            },
+            dotAnimatedStyle,
+          ]}
         />
       </View>
     </View>
@@ -370,6 +521,8 @@ export default function StockDetailsScreenViewController(): React.JSX.Element {
           <NumberCounterStandardComponent
             value={activeTimeframe.price}
             prefix="₹"
+            animateOnMount
+            animationDurationMs={ENTRANCE_DURATION_MS}
             fontFamily="Inter_500Medium"
             fontSize={34}
             lineHeight={40}
@@ -382,6 +535,8 @@ export default function StockDetailsScreenViewController(): React.JSX.Element {
               value={activeTimeframe.changeAmount}
               prefix="₹"
               showPositiveSign
+              animateOnMount
+              animationDurationMs={ENTRANCE_DURATION_MS}
               fontFamily="Inter_500Medium"
               fontSize={14}
               lineHeight={18}
@@ -393,6 +548,8 @@ export default function StockDetailsScreenViewController(): React.JSX.Element {
               formatValue={(val) =>
                 `(${val >= 0 ? "+" : "-"}${Math.abs(val).toFixed(2)}%)`
               }
+              animateOnMount
+              animationDurationMs={ENTRANCE_DURATION_MS}
               fontFamily="Inter_500Medium"
               fontSize={14}
               lineHeight={18}

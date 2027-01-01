@@ -37,6 +37,7 @@ export interface NumberCounterStandardComponentProps {
   fontFamily?: string;
   color?: string;
   tabularNums?: boolean;
+  animateOnMount?: boolean;
   animationDurationMs?: number;
   easing?: WithTimingConfig["easing"];
   containerStyle?: StyleProp<ViewStyle>;
@@ -50,6 +51,7 @@ function RollingDigitSlot({
   lineHeight,
   baseTextStyle,
   textStyle,
+  animateOnMount,
   animationDurationMs,
   easing,
 }: {
@@ -57,11 +59,14 @@ function RollingDigitSlot({
   lineHeight: number;
   baseTextStyle: TextStyle;
   textStyle?: StyleProp<TextStyle>;
+  animateOnMount: boolean;
   animationDurationMs: number;
   easing: WithTimingConfig["easing"];
 }): React.JSX.Element {
   const reducedMotion = useReducedMotion();
-  const translateY = useSharedValue(-digit * lineHeight);
+  const translateY = useSharedValue(
+    animateOnMount && !reducedMotion ? 0 : -digit * lineHeight
+  );
 
   useEffect(() => {
     const targetY = -digit * lineHeight;
@@ -125,6 +130,7 @@ export default function NumberCounterStandardComponent({
   fontFamily = "Inter_500Medium",
   color = "#FFFFFF",
   tabularNums = true,
+  animateOnMount = false,
   animationDurationMs = 480,
   easing = DEFAULT_COUNTER_EASE_OUT,
   containerStyle,
@@ -200,6 +206,7 @@ export default function NumberCounterStandardComponent({
               lineHeight={lineHeight}
               baseTextStyle={baseTextStyle}
               textStyle={textStyle}
+              animateOnMount={animateOnMount}
               animationDurationMs={animationDurationMs}
               easing={easing}
             />

@@ -824,7 +824,7 @@ export default function StockDetailsScreenViewController(): React.JSX.Element {
                   lowValue={profile.todaysLow}
                   highValue={profile.todaysHigh}
                   currentValue={activeTimeframe.price}
-                  accentColor={activeAccent}
+                  accentColor="#A1A1AA"
                 />
 
                 <View
@@ -840,7 +840,7 @@ export default function StockDetailsScreenViewController(): React.JSX.Element {
                   lowValue={profile.week52Low}
                   highValue={profile.week52High}
                   currentValue={activeTimeframe.price}
-                  accentColor={activeAccent}
+                  accentColor="#A1A1AA"
                 />
               </LinearGradient>
             </View>
@@ -975,7 +975,7 @@ export default function StockDetailsScreenViewController(): React.JSX.Element {
           style={{
             flex: 1,
             height: 56,
-            backgroundColor: STOCK_DETAILS_CONSTANTS.NEGATIVE_ACCENT,
+            backgroundColor: "#E5484D",
             borderRadius: 999,
             shadowColor: "#000000",
             shadowOffset: { width: 0, height: 10 },
@@ -986,8 +986,8 @@ export default function StockDetailsScreenViewController(): React.JSX.Element {
           className="items-center justify-center active:opacity-90"
         >
           <Text
-            style={{ fontFamily: "Inter_500Medium" }}
-            className="text-[16px] text-black"
+            style={{ fontFamily: "Inter_500Medium", fontWeight: "600" }}
+            className="text-[16px] text-white"
           >
             Sell
           </Text>
@@ -998,7 +998,7 @@ export default function StockDetailsScreenViewController(): React.JSX.Element {
           style={{
             flex: 1,
             height: 56,
-            backgroundColor: STOCK_DETAILS_CONSTANTS.POSITIVE_ACCENT,
+            backgroundColor: "#26A165",
             borderRadius: 999,
             shadowColor: "#000000",
             shadowOffset: { width: 0, height: 10 },
@@ -1009,8 +1009,8 @@ export default function StockDetailsScreenViewController(): React.JSX.Element {
           className="items-center justify-center active:opacity-90"
         >
           <Text
-            style={{ fontFamily: "Inter_500Medium" }}
-            className="text-[16px] text-black"
+            style={{ fontFamily: "Inter_500Medium", fontWeight: "600" }}
+            className="text-[16px] text-white"
           >
             Buy
           </Text>

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Keyboard,
   Modal,
@@ -191,75 +191,26 @@ export default function BottomSheetStandardComponent({
 
   const [isMounted, setIsMounted] = useState(visible);
   const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
+  const isKeyboardVisibleRef = useRef(false);
+  const pendingCloseRef = useRef<{
+    durationMs: number;
+    notifyOnDismiss: boolean;
+  } | null>(null);
+  const pendingCloseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null
+  );
   const translateY = useSharedValue(resolvedHeight);
   const backdropOpacity = useSharedValue(0);
   const keyboardHeight = useSharedValue(0);
   const keyboardActionProgress = useSharedValue(0);
-
-  useEffect(() => {
-    if (!avoidKeyboard || !visible) {
-      setIsKeyboardVisible(false);
-      keyboardHeight.set(0);
-      keyboardActionProgress.set(0);
-      return;
-    }
-
-    const showEvent =
-      Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
-    const hideEvent =
-      Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
-
-    const showSub = Keyboard.addListener(showEvent, (event) => {
-      const nextKbHeight = event.endCoordinates?.height ?? 0;
-      const duration = Math.max(event.duration || 260, 180);
-      setIsKeyboardVisible(true);
-      keyboardHeight.set(
-        reducedMotion
-          ? nextKbHeight
-          : withTiming(nextKbHeight, { duration, easing: SHEET_EASE_OUT })
-      );
-      keyboardActionProgress.set(
-        reducedMotion
-          ? 1
-          : withTiming(1, { duration: 240, easing: SHEET_EASE_OUT })
-      );
-    });
-
-    const hideSub = Keyboard.addListener(hideEvent, (event) => {
-      const duration = Math.max(event.duration || 240, 180);
-      setIsKeyboardVisible(false);
-      keyboardHeight.set(
-        reducedMotion
-          ? 0
-          : withTiming(0, { duration, easing: SHEET_EASE_OUT })
-      );
-      keyboardActionProgress.set(
-        reducedMotion
-          ? 0
-          : withTiming(0, { duration: 220, easing: SHEET_EASE_OUT })
-      );
-    });
-
-    return () => {
-      showSub.remove();
-      hideSub.remove();
-    };
-  }, [
-    avoidKeyboard,
-    visible,
-    reducedMotion,
-    keyboardHeight,
-    keyboardActionProgress,
-  ]);
 
   const finishClose = useCallback((): void => {
     setIsMounted(false);
     onDismiss();
   }, [onDismiss]);
 
-  const animateCloseWithDuration = useCallback(
-    (durationMs: number): void => {
-      ApplicationKeyboardHelper.Current.DismissKeyboard(true);
+  const performSheetClose = useCallback(
+    (durationMs: number, notifyOnDismiss: boolean): void => {
       const dismissDistance = Math.min(
         resolvedHeight + keyboardHeight.get(),
         maxExpandedHeight
@@ -267,7 +218,11 @@ export default function BottomSheetStandardComponent({
       if (reducedMotion) {
         translateY.set(dismissDistance);
         backdropOpacity.set(0);
-        finishClose();
+        if (notifyOnDismiss) {
+          finishClose();
+        } else {
+          setIsMounted(false);
+        }
         return;
       }
 
@@ -283,7 +238,7 @@ export default function BottomSheetStandardComponent({
           { duration: durationMs, easing: SHEET_EASE_OUT },
           (finished) => {
             if (finished) {
-              scheduleOnRN(finishClose);
+              scheduleOnRN(notifyOnDismiss ? finishClose : setIsMounted, false);
             }
           }
         )
@@ -300,12 +255,119 @@ export default function BottomSheetStandardComponent({
     ]
   );
 
+  const flushPendingClose = useCallback((): void => {
+    if (pendingCloseTimerRef.current) {
+      clearTimeout(pendingCloseTimerRef.current);
+      pendingCloseTimerRef.current = null;
+    }
+    const pending = pendingCloseRef.current;
+    if (pending) {
+      pendingCloseRef.current = null;
+      performSheetClose(pending.durationMs, pending.notifyOnDismiss);
+    }
+  }, [performSheetClose]);
+
+  useEffect(() => {
+    if (!avoidKeyboard || !isMounted) {
+      isKeyboardVisibleRef.current = false;
+      setIsKeyboardVisible(false);
+      keyboardHeight.set(0);
+      keyboardActionProgress.set(0);
+      return;
+    }
+
+    const showEvent =
+      Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
+    const hideEvent =
+      Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
+
+    const showSub = Keyboard.addListener(showEvent, (event) => {
+      const nextKbHeight = event.endCoordinates?.height ?? 0;
+      const duration = Math.max(event.duration || 260, 180);
+      isKeyboardVisibleRef.current = true;
+      setIsKeyboardVisible(true);
+      keyboardHeight.set(
+        reducedMotion
+          ? nextKbHeight
+          : withTiming(nextKbHeight, { duration, easing: SHEET_EASE_OUT })
+      );
+      keyboardActionProgress.set(
+        reducedMotion
+          ? 1
+          : withTiming(1, { duration: 240, easing: SHEET_EASE_OUT })
+      );
+    });
+
+    const hideSub = Keyboard.addListener(hideEvent, (event) => {
+      const duration = Math.max(event.duration || 240, 180);
+      isKeyboardVisibleRef.current = false;
+      setIsKeyboardVisible(false);
+      keyboardHeight.set(
+        reducedMotion
+          ? 0
+          : withTiming(0, { duration, easing: SHEET_EASE_OUT })
+      );
+      keyboardActionProgress.set(
+        reducedMotion
+          ? 0
+          : withTiming(0, { duration: 220, easing: SHEET_EASE_OUT })
+      );
+    });
+
+    const didHideSub = Keyboard.addListener("keyboardDidHide", () => {
+      flushPendingClose();
+    });
+
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+      didHideSub.remove();
+    };
+  }, [
+    avoidKeyboard,
+    isMounted,
+    reducedMotion,
+    keyboardHeight,
+    keyboardActionProgress,
+    flushPendingClose,
+  ]);
+
+  const scheduleSheetClose = useCallback(
+    (durationMs: number, notifyOnDismiss: boolean): void => {
+      if (isKeyboardVisibleRef.current && !reducedMotion) {
+        pendingCloseRef.current = { durationMs, notifyOnDismiss };
+        ApplicationKeyboardHelper.Current.DismissKeyboard(true);
+        if (pendingCloseTimerRef.current) {
+          clearTimeout(pendingCloseTimerRef.current);
+        }
+        pendingCloseTimerRef.current = setTimeout(() => {
+          flushPendingClose();
+        }, 320);
+        return;
+      }
+      performSheetClose(durationMs, notifyOnDismiss);
+    },
+    [reducedMotion, performSheetClose, flushPendingClose]
+  );
+
+  const animateCloseWithDuration = useCallback(
+    (durationMs: number): void => {
+      scheduleSheetClose(durationMs, true);
+    },
+    [scheduleSheetClose]
+  );
+
   const animateClose = useCallback((): void => {
     animateCloseWithDuration(animationDurationMs);
   }, [animateCloseWithDuration, animationDurationMs]);
 
   useEffect(() => {
     if (visible) {
+      pendingCloseRef.current = null;
+      if (pendingCloseTimerRef.current) {
+        clearTimeout(pendingCloseTimerRef.current);
+        pendingCloseTimerRef.current = null;
+      }
       setIsMounted(true);
       if (reducedMotion) {
         translateY.set(0);
@@ -321,26 +383,7 @@ export default function BottomSheetStandardComponent({
         withTiming(1, { duration: animationDurationMs, easing: SHEET_EASE_OUT })
       );
     } else if (isMounted) {
-      if (reducedMotion) {
-        translateY.set(resolvedHeight);
-        backdropOpacity.set(0);
-        setIsMounted(false);
-        return;
-      }
-      backdropOpacity.set(
-        withTiming(0, { duration: animationDurationMs * 0.85, easing: SHEET_EASE_OUT })
-      );
-      translateY.set(
-        withTiming(
-          resolvedHeight,
-          { duration: animationDurationMs, easing: SHEET_EASE_OUT },
-          (finished) => {
-            if (finished) {
-              scheduleOnRN(setIsMounted, false);
-            }
-          }
-        )
-      );
+      scheduleSheetClose(animationDurationMs, false);
     }
   }, [
     visible,
@@ -350,6 +393,7 @@ export default function BottomSheetStandardComponent({
     animationDurationMs,
     translateY,
     backdropOpacity,
+    scheduleSheetClose,
   ]);
 
   const panGesture = Gesture.Pan()

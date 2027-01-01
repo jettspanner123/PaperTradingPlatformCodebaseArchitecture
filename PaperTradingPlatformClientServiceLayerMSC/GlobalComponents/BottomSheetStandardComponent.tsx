@@ -31,6 +31,8 @@ import {
   useSurfaceElevation,
 } from "../GlobalConfigurations/ApplicationSurfaceElevationContext";
 import { SurfaceElevationSurface } from "../GlobalConstants/ApplicationSurfaceElevationConstants";
+import ApplicationZIndexConstants from "../GlobalConstants/ApplicationZIndexConstants";
+import ApplicationKeyboardHelper from "../GlobalHelpers/ApplicationKeyboardHelper";
 import SidePageHeaderStandardComponent, {
   SidePageHeaderActionItem,
   SidePageHeaderElevationSurface,
@@ -73,6 +75,7 @@ export interface BottomSheetStandardComponentProps {
   showDragHandle?: boolean;
   scrollable?: boolean;
   avoidKeyboard?: boolean;
+  showKeyboardDismissAction?: boolean;
   animationDurationMs?: number;
   contentContainerStyle?: StyleProp<ViewStyle>;
   sheetStyle?: StyleProp<ViewStyle>;
@@ -98,6 +101,32 @@ function DefaultCloseIcon({
         strokeWidth={1.9}
         strokeLinecap="round"
         strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
+function KeyboardDismissIcon({
+  color,
+  size,
+}: {
+  color: string;
+  size: number;
+}): React.JSX.Element {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M6 9L12 15L18 9"
+        stroke={color}
+        strokeWidth={1.9}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <Path
+        d="M6 19H18"
+        stroke={color}
+        strokeWidth={1.9}
+        strokeLinecap="round"
       />
     </Svg>
   );
@@ -131,6 +160,7 @@ export default function BottomSheetStandardComponent({
   showDragHandle = false,
   scrollable = true,
   avoidKeyboard = true,
+  showKeyboardDismissAction = true,
   animationDurationMs = 340,
   contentContainerStyle,
   sheetStyle,
@@ -160,13 +190,17 @@ export default function BottomSheetStandardComponent({
     backgroundColor ?? resolvedElevation.SCREEN_BACKGROUND;
 
   const [isMounted, setIsMounted] = useState(visible);
+  const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
   const translateY = useSharedValue(resolvedHeight);
   const backdropOpacity = useSharedValue(0);
   const keyboardHeight = useSharedValue(0);
+  const keyboardActionProgress = useSharedValue(0);
 
   useEffect(() => {
     if (!avoidKeyboard || !visible) {
+      setIsKeyboardVisible(false);
       keyboardHeight.set(0);
+      keyboardActionProgress.set(0);
       return;
     }
 
@@ -178,19 +212,31 @@ export default function BottomSheetStandardComponent({
     const showSub = Keyboard.addListener(showEvent, (event) => {
       const nextKbHeight = event.endCoordinates?.height ?? 0;
       const duration = Math.max(event.duration || 260, 180);
+      setIsKeyboardVisible(true);
       keyboardHeight.set(
         reducedMotion
           ? nextKbHeight
           : withTiming(nextKbHeight, { duration, easing: SHEET_EASE_OUT })
       );
+      keyboardActionProgress.set(
+        reducedMotion
+          ? 1
+          : withTiming(1, { duration: 240, easing: SHEET_EASE_OUT })
+      );
     });
 
     const hideSub = Keyboard.addListener(hideEvent, (event) => {
       const duration = Math.max(event.duration || 240, 180);
+      setIsKeyboardVisible(false);
       keyboardHeight.set(
         reducedMotion
           ? 0
           : withTiming(0, { duration, easing: SHEET_EASE_OUT })
+      );
+      keyboardActionProgress.set(
+        reducedMotion
+          ? 0
+          : withTiming(0, { duration: 220, easing: SHEET_EASE_OUT })
       );
     });
 
@@ -198,7 +244,13 @@ export default function BottomSheetStandardComponent({
       showSub.remove();
       hideSub.remove();
     };
-  }, [avoidKeyboard, visible, reducedMotion, keyboardHeight]);
+  }, [
+    avoidKeyboard,
+    visible,
+    reducedMotion,
+    keyboardHeight,
+    keyboardActionProgress,
+  ]);
 
   const finishClose = useCallback((): void => {
     setIsMounted(false);
@@ -207,7 +259,7 @@ export default function BottomSheetStandardComponent({
 
   const animateCloseWithDuration = useCallback(
     (durationMs: number): void => {
-      Keyboard.dismiss();
+      ApplicationKeyboardHelper.Current.DismissKeyboard(true);
       const dismissDistance = Math.min(
         resolvedHeight + keyboardHeight.get(),
         maxExpandedHeight
@@ -364,6 +416,15 @@ export default function BottomSheetStandardComponent({
     }),
     [baseFooterBottom]
   );
+
+  const keyboardActionAnimatedStyle = useAnimatedStyle(() => ({
+    opacity: keyboardActionProgress.get(),
+    transform: [
+      {
+        scale: 0.4 + keyboardActionProgress.get() * 0.6,
+      },
+    ],
+  }));
 
   const backdropAnimatedStyle = useAnimatedStyle(() => ({
     opacity: backdropOpacity.get(),
@@ -539,6 +600,47 @@ export default function BottomSheetStandardComponent({
                         }}
                       />
                     </View>
+                  )}
+
+                  {showKeyboardDismissAction && avoidKeyboard && (
+                    <Animated.View
+                      pointerEvents={isKeyboardVisible ? "auto" : "none"}
+                      style={[
+                        {
+                          position: "absolute",
+                          top: 18,
+                          right: 16,
+                          zIndex: ApplicationZIndexConstants.NAVIGATION_BAR_INDEX + 1,
+                        },
+                        keyboardActionAnimatedStyle,
+                      ]}
+                    >
+                      <Pressable
+                        onPress={() =>
+                          ApplicationKeyboardHelper.Current.DismissKeyboard(true)
+                        }
+                        accessibilityRole="button"
+                        accessibilityLabel="Dismiss keyboard"
+                        style={{
+                          width: 49,
+                          height: 49,
+                          borderRadius: 999,
+                          borderWidth: 1,
+                          borderColor: resolvedElevation.CARD_BORDER,
+                          backgroundColor: resolvedElevation.CONTROL_SURFACE,
+                          alignItems: "center",
+                          justifyContent: "center",
+                          shadowColor: "#000000",
+                          shadowOffset: { width: 0, height: 10 },
+                          shadowOpacity: 0.35,
+                          shadowRadius: 18,
+                          elevation: 10,
+                        }}
+                        className="active:opacity-80"
+                      >
+                        <KeyboardDismissIcon color="#FFFFFF" size={20} />
+                      </Pressable>
+                    </Animated.View>
                   )}
                 </View>
               </GestureDetector>

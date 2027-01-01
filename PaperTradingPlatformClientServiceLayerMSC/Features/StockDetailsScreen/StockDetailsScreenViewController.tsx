@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { LayoutChangeEvent, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { LayoutChangeEvent, Pressable, ScrollView, Text, View } from "react-native";
 import { RouteProp, useRoute } from "@react-navigation/native";
 import Animated, {
   Easing,
@@ -31,6 +31,7 @@ import SegmentedControllerStandardComponent, {
 import SidePageHeaderStandardComponent, {
   SidePageHeaderActionItem,
 } from "../../GlobalComponents/SidePageHeaderStandardComponent";
+import TextFieldStandardComponent from "../../GlobalComponents/TextFieldStandardComponent";
 import { RootStackParamList } from "../../GlobalConfigurations/ApplicationNavigationStackConfiguration";
 import { useSurfaceElevation } from "../../GlobalConfigurations/ApplicationSurfaceElevationContext";
 import ApplicationHapticFeedbackService, {
@@ -802,17 +803,18 @@ export default function StockDetailsScreenViewController(): React.JSX.Element {
             }}
             style={{
               height: 56,
+              backgroundColor: "#335CFF",
               shadowColor: "#000000",
               shadowOffset: { width: 0, height: 10 },
               shadowOpacity: 0.35,
               shadowRadius: 18,
               elevation: 10,
             }}
-            className="w-full items-center justify-center rounded-full bg-white active:opacity-90"
+            className="w-full items-center justify-center rounded-full active:opacity-90"
           >
             <Text
               style={{ fontFamily: "Inter_500Medium" }}
-              className="text-[16px] text-black"
+              className="text-[16px] text-white"
             >
               Create Alert
             </Text>
@@ -820,41 +822,15 @@ export default function StockDetailsScreenViewController(): React.JSX.Element {
         }
       >
         {/* Target Price Input */}
-        <View className="gap-2">
-          <Text
-            style={{ fontFamily: "Inter_500Medium" }}
-            className="text-[13px] leading-[17px] text-[#8D929C]"
-          >
-            Target Price
-          </Text>
-          <View
-            style={{
-              height: 56,
-              borderRadius: 20,
-              borderWidth: 1,
-              borderColor: sheetElevation.CARD_BORDER,
-              backgroundColor: sheetElevation.CONTROL_SURFACE,
-              paddingHorizontal: 18,
-            }}
-            className="flex-row items-center gap-2"
-          >
-            <Text
-              style={{ fontFamily: "Inter_500Medium" }}
-              className="text-[18px] text-[#8D929C]"
-            >
-              ₹
-            </Text>
-            <TextInput
-              value={targetPriceInput}
-              onChangeText={setTargetPriceInput}
-              keyboardType="decimal-pad"
-              placeholder="0.00"
-              placeholderTextColor="#6B707A"
-              style={{ fontFamily: "Inter_500Medium" }}
-              className="flex-1 text-[18px] text-white"
-            />
-          </View>
-        </View>
+        <TextFieldStandardComponent
+          label="Target Price"
+          prefix="₹"
+          value={targetPriceInput}
+          onChangeText={setTargetPriceInput}
+          keyboardType="decimal-pad"
+          placeholder="0.00"
+          elevationSurface={sheetElevation}
+        />
 
         {/* Notify Frequency */}
         <View className="gap-2">

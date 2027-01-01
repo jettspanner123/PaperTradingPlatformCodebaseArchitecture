@@ -191,6 +191,9 @@ export default function BottomSheetStandardComponent({
 
   const [isMounted, setIsMounted] = useState(visible);
   const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
+  const onDismissRef = useRef(onDismiss);
+  onDismissRef.current = onDismiss;
+  const wasVisibleRef = useRef(false);
   const isKeyboardVisibleRef = useRef(false);
   const pendingCloseRef = useRef<{
     durationMs: number;
@@ -206,8 +209,8 @@ export default function BottomSheetStandardComponent({
 
   const finishClose = useCallback((): void => {
     setIsMounted(false);
-    onDismiss();
-  }, [onDismiss]);
+    onDismissRef.current();
+  }, []);
 
   const performSheetClose = useCallback(
     (durationMs: number, notifyOnDismiss: boolean): void => {
@@ -362,6 +365,11 @@ export default function BottomSheetStandardComponent({
   }, [animateCloseWithDuration, animationDurationMs]);
 
   useEffect(() => {
+    if (visible === wasVisibleRef.current) {
+      return;
+    }
+    wasVisibleRef.current = visible;
+
     if (visible) {
       pendingCloseRef.current = null;
       if (pendingCloseTimerRef.current) {

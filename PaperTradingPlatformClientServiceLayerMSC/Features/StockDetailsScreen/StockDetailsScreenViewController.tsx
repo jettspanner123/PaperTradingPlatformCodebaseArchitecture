@@ -425,31 +425,25 @@ const ALERT_NOTIFY_OPTIONS: readonly SegmentedControlOption<AlertNotifyFrequency
     { value: "once", label: "Once" },
   ];
 
-/**
- * Screen for viewing an individual stock's details, performance ranges, and market stats.
- */
-export default function StockDetailsScreenViewController(): React.JSX.Element {
-  const insets = useSafeAreaInsets();
-  const route = useRoute<RouteProp<RootStackParamList, "StockDetailsScreen">>();
-  const { surface: elevation, nextSurface: sheetElevation } =
-    useSurfaceElevation();
-  const [selectedTimeframe, setSelectedTimeframe] =
-    useState<StockTimeframeKey>("1D");
-  const [isAlertSheetVisible, setIsAlertSheetVisible] = useState(false);
+function PriceAlertBottomSheet({
+  visible,
+  onDismiss,
+  stockName,
+  currentPrice,
+  changePercent,
+  accentColor,
+}: {
+  visible: boolean;
+  onDismiss: () => void;
+  stockName: string;
+  currentPrice: number;
+  changePercent: number;
+  accentColor: string;
+}): React.JSX.Element {
+  const { nextSurface: sheetElevation } = useSurfaceElevation();
   const [targetPriceInput, setTargetPriceInput] = useState("");
   const [notifyFrequency, setNotifyFrequency] =
     useState<AlertNotifyFrequency>("every_time");
-
-  const profile = useMemo(
-    () =>
-      getStockDetailsProfile(route.params.stockName, route.params.ticker),
-    [route.params.stockName, route.params.ticker]
-  );
-
-  const activeTimeframe = profile.timeframes[selectedTimeframe];
-  const activeAccent = activeTimeframe.isPositive
-    ? STOCK_DETAILS_CONSTANTS.POSITIVE_ACCENT
-    : STOCK_DETAILS_CONSTANTS.NEGATIVE_ACCENT;
 
   const alertValidationSchema = useMemo(
     () => ({
@@ -464,13 +458,10 @@ export default function StockDetailsScreenViewController(): React.JSX.Element {
         FormValidationRules.notEqualNumber<
           { targetPrice: string },
           "targetPrice"
-        >(
-          activeTimeframe.price,
-          "Target price must differ from current price"
-        ),
+        >(currentPrice, "Target price must differ from current price"),
       ],
     }),
-    [activeTimeframe.price]
+    [currentPrice]
   );
 
   const {
@@ -482,6 +473,13 @@ export default function StockDetailsScreenViewController(): React.JSX.Element {
     clearAllErrors: clearAllAlertErrors,
   } = useFormValidation<{ targetPrice: string }>(alertValidationSchema);
 
+  useEffect(() => {
+    if (visible) {
+      clearAllAlertErrors();
+      setTargetPriceInput(currentPrice.toFixed(2));
+    }
+  }, [visible, currentPrice, clearAllAlertErrors]);
+
   const handleCreateAlert = (): void => {
     const isValid = validateAlertForm({ targetPrice: targetPriceInput });
     if (!isValid) {
@@ -491,8 +489,104 @@ export default function StockDetailsScreenViewController(): React.JSX.Element {
       ApplicationHapticFeedbackType.LIGHT
     );
     clearAllAlertErrors();
-    setIsAlertSheetVisible(false);
+    onDismiss();
   };
+
+  return (
+    <BottomSheetStandardComponent
+      visible={visible}
+      onDismiss={() => {
+        clearAllAlertErrors();
+        onDismiss();
+      }}
+      heightRatio={0.56}
+      title={stockName}
+      subtitle={
+        <View className="flex-row items-center gap-1.5">
+          <Text
+            style={{ fontFamily: "Inter_500Medium" }}
+            className="text-[12.5px] leading-[16px] text-[#8D929C]"
+          >
+            ₹
+            {currentPrice.toLocaleString("en-IN", {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            })}
+          </Text>
+          <Text
+            style={{ fontFamily: "Inter_500Medium", color: accentColor }}
+            className="text-[12.5px] leading-[16px]"
+          >
+            {changePercent >= 0 ? "+" : ""}
+            {changePercent.toFixed(2)}%
+          </Text>
+        </View>
+      }
+      contentContainerStyle={{ paddingBottom: 100, gap: 20 }}
+      footer={
+        <ActionButtonStandardComponent
+          label="Create Alert"
+          onPress={handleCreateAlert}
+          errorText={alertFirstError}
+          errorTriggerCount={alertValidationTriggerCount}
+        />
+      }
+    >
+      <TextFieldStandardComponent
+        label="Target Price"
+        prefix="₹"
+        value={targetPriceInput}
+        onChangeText={(text) => {
+          setTargetPriceInput(text);
+          clearAlertFieldError("targetPrice");
+        }}
+        errorText={alertErrors.targetPrice}
+        showErrorMessage={false}
+        keyboardType="decimal-pad"
+        placeholder="0.00"
+        elevationSurface={sheetElevation}
+      />
+
+      <View className="gap-2">
+        <Text
+          style={{ fontFamily: "Inter_500Medium" }}
+          className="text-[13px] leading-[17px] text-[#8D929C]"
+        >
+          Notify
+        </Text>
+        <SegmentedControllerStandardComponent
+          options={ALERT_NOTIFY_OPTIONS}
+          selectedValue={notifyFrequency}
+          onValueChange={setNotifyFrequency}
+          trackColor={sheetElevation.CONTROL_SURFACE}
+          trackBorderColor={sheetElevation.CARD_BORDER}
+        />
+      </View>
+    </BottomSheetStandardComponent>
+  );
+}
+
+/**
+ * Screen for viewing an individual stock's details, performance ranges, and market stats.
+ */
+export default function StockDetailsScreenViewController(): React.JSX.Element {
+  const insets = useSafeAreaInsets();
+  const route = useRoute<RouteProp<RootStackParamList, "StockDetailsScreen">>();
+  const { surface: elevation } = useSurfaceElevation();
+  const [selectedTimeframe, setSelectedTimeframe] =
+    useState<StockTimeframeKey>("1D");
+  const [isAlertSheetVisible, setIsAlertSheetVisible] = useState(false);
+
+  const profile = useMemo(
+    () =>
+      getStockDetailsProfile(route.params.stockName, route.params.ticker),
+    [route.params.stockName, route.params.ticker]
+  );
+
+  const activeTimeframe = profile.timeframes[selectedTimeframe];
+  const activeAccent = activeTimeframe.isPositive
+    ? STOCK_DETAILS_CONSTANTS.POSITIVE_ACCENT
+    : STOCK_DETAILS_CONSTANTS.NEGATIVE_ACCENT;
 
   const trailingActions = useMemo<readonly SidePageHeaderActionItem[]>(
     () => [
@@ -509,13 +603,11 @@ export default function StockDetailsScreenViewController(): React.JSX.Element {
           <ClockIcon color={color} size={Math.max(size - 2, 18)} />
         ),
         onPress: () => {
-          clearAllAlertErrors();
-          setTargetPriceInput(activeTimeframe.price.toFixed(2));
           setIsAlertSheetVisible(true);
         },
       },
     ],
-    [activeTimeframe.price, clearAllAlertErrors]
+    []
   );
 
   const statCards = useMemo(
@@ -815,78 +907,14 @@ export default function StockDetailsScreenViewController(): React.JSX.Element {
         trailingActions={trailingActions}
       />
 
-      <BottomSheetStandardComponent
+      <PriceAlertBottomSheet
         visible={isAlertSheetVisible}
-        onDismiss={() => {
-          clearAllAlertErrors();
-          setIsAlertSheetVisible(false);
-        }}
-        heightRatio={0.56}
-        title={profile.name}
-        subtitle={
-          <View className="flex-row items-center gap-1.5">
-            <Text
-              style={{ fontFamily: "Inter_500Medium" }}
-              className="text-[12.5px] leading-[16px] text-[#8D929C]"
-            >
-              ₹
-              {activeTimeframe.price.toLocaleString("en-IN", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-              })}
-            </Text>
-            <Text
-              style={{ fontFamily: "Inter_500Medium", color: activeAccent }}
-              className="text-[12.5px] leading-[16px]"
-            >
-              {activeTimeframe.changePercent >= 0 ? "+" : ""}
-              {activeTimeframe.changePercent.toFixed(2)}%
-            </Text>
-          </View>
-        }
-        contentContainerStyle={{ paddingBottom: 100, gap: 20 }}
-        footer={
-          <ActionButtonStandardComponent
-            label="Create Alert"
-            onPress={handleCreateAlert}
-            errorText={alertFirstError}
-            errorTriggerCount={alertValidationTriggerCount}
-          />
-        }
-      >
-        {/* Target Price Input */}
-        <TextFieldStandardComponent
-          label="Target Price"
-          prefix="₹"
-          value={targetPriceInput}
-          onChangeText={(text) => {
-            setTargetPriceInput(text);
-            clearAlertFieldError("targetPrice");
-          }}
-          errorText={alertErrors.targetPrice}
-          showErrorMessage={false}
-          keyboardType="decimal-pad"
-          placeholder="0.00"
-          elevationSurface={sheetElevation}
-        />
-
-        {/* Notify Frequency */}
-        <View className="gap-2">
-          <Text
-            style={{ fontFamily: "Inter_500Medium" }}
-            className="text-[13px] leading-[17px] text-[#8D929C]"
-          >
-            Notify
-          </Text>
-          <SegmentedControllerStandardComponent
-            options={ALERT_NOTIFY_OPTIONS}
-            selectedValue={notifyFrequency}
-            onValueChange={setNotifyFrequency}
-            trackColor={sheetElevation.CONTROL_SURFACE}
-            trackBorderColor={sheetElevation.CARD_BORDER}
-          />
-        </View>
-      </BottomSheetStandardComponent>
+        onDismiss={() => setIsAlertSheetVisible(false)}
+        stockName={profile.name}
+        currentPrice={activeTimeframe.price}
+        changePercent={activeTimeframe.changePercent}
+        accentColor={activeAccent}
+      />
     </View>
   );
 }

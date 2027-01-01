@@ -6,6 +6,9 @@ import { BlurView } from "expo-blur";
 import Animated, {
   Easing,
   Extrapolation,
+  FadeInDown,
+  FadeOutUp,
+  LinearTransition,
   SharedValue,
   interpolate,
   useAnimatedProps,
@@ -36,16 +39,25 @@ import SidePageHeaderStandardComponent, {
 } from "../../GlobalComponents/SidePageHeaderStandardComponent";
 import TextFieldStandardComponent from "../../GlobalComponents/TextFieldStandardComponent";
 import { RootStackParamList } from "../../GlobalConfigurations/ApplicationNavigationStackConfiguration";
-import { useSurfaceElevation } from "../../GlobalConfigurations/ApplicationSurfaceElevationContext";
+import {
+  SurfaceElevationProvider,
+  useSurfaceElevation,
+} from "../../GlobalConfigurations/ApplicationSurfaceElevationContext";
 import ApplicationZIndexConstants from "../../GlobalConstants/ApplicationZIndexConstants";
 import {
   FormValidationRules,
   useFormValidation,
 } from "../../GlobalHelpers/ApplicationFormValidationHelper";
+import { StockPriceAlert } from "../../GlobalInterfaces/StockPriceAlert";
 import ApplicationHapticFeedbackService, {
   ApplicationHapticFeedbackType,
 } from "../../GlobalServices/ApplicationHapticFeedbackService";
 import ApplicationToastService from "../../GlobalServices/ApplicationToastService";
+import {
+  selectAlertsForTicker,
+  useApplicationPriceAlertStore,
+} from "../../GlobalStateStores/ApplicationPriceAlertStore";
+import { AlertNotifyFrequency } from "../../GlobalTypes/AlertNotifyFrequency";
 import {
   getStockDetailsProfile,
   STOCK_DETAILS_CONSTANTS,
@@ -428,26 +440,68 @@ function RangeBarRow({
   );
 }
 
-type AlertNotifyFrequency = "every_time" | "once";
-
 const ALERT_NOTIFY_OPTIONS: readonly SegmentedControlOption<AlertNotifyFrequency>[] =
   [
     { value: "every_time", label: "Every time" },
     { value: "once", label: "Once" },
   ];
 
-function PriceAlertBottomSheet({
-  visible,
+function ModifyAlertIcon({
+  color,
+  size = 16,
+}: {
+  color: string;
+  size?: number;
+}): React.JSX.Element {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5Z"
+        stroke={color}
+        strokeWidth={1.8}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
+function DeleteAlertIcon({
+  color,
+  size = 16,
+}: {
+  color: string;
+  size?: number;
+}): React.JSX.Element {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"
+        stroke={color}
+        strokeWidth={1.8}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
+function EditPriceAlertBottomSheet({
+  alert,
   onDismiss,
-  onAlertCreated,
+  onSave,
   stockName,
   currentPrice,
   changePercent,
   accentColor,
 }: {
-  visible: boolean;
+  alert: StockPriceAlert | null;
   onDismiss: () => void;
-  onAlertCreated: (targetPrice: number, frequency: AlertNotifyFrequency) => void;
+  onSave: (
+    alert: StockPriceAlert,
+    targetPrice: number,
+    frequency: AlertNotifyFrequency
+  ) => void;
   stockName: string;
   currentPrice: number;
   changePercent: number;
@@ -457,6 +511,169 @@ function PriceAlertBottomSheet({
   const [targetPriceInput, setTargetPriceInput] = useState("");
   const [notifyFrequency, setNotifyFrequency] =
     useState<AlertNotifyFrequency>("every_time");
+
+  const alertValidationSchema = useMemo(
+    () => ({
+      targetPrice: [
+        FormValidationRules.required<{ targetPrice: string }, "targetPrice">(
+          "Enter a target price"
+        ),
+        FormValidationRules.positiveNumber<
+          { targetPrice: string },
+          "targetPrice"
+        >("Target price must be greater than ₹0"),
+        FormValidationRules.notEqualNumber<
+          { targetPrice: string },
+          "targetPrice"
+        >(currentPrice, "Target price must differ from current price"),
+      ],
+    }),
+    [currentPrice]
+  );
+
+  const {
+    errors: editErrors,
+    firstError: editFirstError,
+    validationTriggerCount: editValidationTriggerCount,
+    validateForm: validateEditForm,
+    clearFieldError: clearEditFieldError,
+    clearAllErrors: clearAllEditErrors,
+  } = useFormValidation<{ targetPrice: string }>(alertValidationSchema);
+
+  useEffect(() => {
+    if (alert) {
+      setTargetPriceInput(alert.targetPrice.toFixed(2));
+      setNotifyFrequency(alert.frequency);
+      clearAllEditErrors();
+    }
+  }, [alert, clearAllEditErrors]);
+
+  const handleSaveChanges = (): void => {
+    if (!alert) {
+      return;
+    }
+    const isValid = validateEditForm({ targetPrice: targetPriceInput });
+    if (!isValid) {
+      return;
+    }
+    const parsedTargetPrice = Number.parseFloat(targetPriceInput.trim());
+    clearAllEditErrors();
+    onSave(alert, parsedTargetPrice, notifyFrequency);
+  };
+
+  return (
+    <BottomSheetStandardComponent
+      visible={Boolean(alert)}
+      onDismiss={() => {
+        clearAllEditErrors();
+        onDismiss();
+      }}
+      heightRatio={0.56}
+      title={`Edit ${stockName}`}
+      subtitle={
+        <View className="flex-row items-center gap-1.5">
+          <Text
+            style={{ fontFamily: "Inter_500Medium" }}
+            className="text-[12.5px] leading-[16px] text-[#8D929C]"
+          >
+            ₹
+            {currentPrice.toLocaleString("en-IN", {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            })}
+          </Text>
+          <Text
+            style={{ fontFamily: "Inter_500Medium", color: accentColor }}
+            className="text-[12.5px] leading-[16px]"
+          >
+            {changePercent >= 0 ? "+" : ""}
+            {changePercent.toFixed(2)}%
+          </Text>
+        </View>
+      }
+      contentContainerStyle={{ paddingBottom: 100, gap: 20 }}
+      footer={
+        <ActionButtonStandardComponent
+          label="Save Changes"
+          onPress={handleSaveChanges}
+          errorText={editFirstError}
+          errorTriggerCount={editValidationTriggerCount}
+          backgroundColor="#26A165"
+          textColor="#FFFFFF"
+          errorTextColor="#FFFFFF"
+          textStyle={{ fontWeight: "600" }}
+        />
+      }
+    >
+      <TextFieldStandardComponent
+        label="Target Price"
+        prefix="₹"
+        value={targetPriceInput}
+        onChangeText={(text) => {
+          setTargetPriceInput(text);
+          clearEditFieldError("targetPrice");
+        }}
+        errorText={editErrors.targetPrice}
+        showErrorMessage={false}
+        keyboardType="decimal-pad"
+        placeholder="0.00"
+        elevationSurface={sheetElevation}
+      />
+
+      <View className="gap-2">
+        <Text
+          style={{ fontFamily: "Inter_500Medium" }}
+          className="text-[13px] leading-[17px] text-[#8D929C]"
+        >
+          Notify
+        </Text>
+        <SegmentedControllerStandardComponent
+          options={ALERT_NOTIFY_OPTIONS}
+          selectedValue={notifyFrequency}
+          onValueChange={setNotifyFrequency}
+          trackColor={sheetElevation.CONTROL_SURFACE}
+          trackBorderColor={sheetElevation.CARD_BORDER}
+        />
+      </View>
+    </BottomSheetStandardComponent>
+  );
+}
+
+function PriceAlertBottomSheet({
+  visible,
+  onDismiss,
+  alerts,
+  onAlertCreated,
+  onAlertUpdated,
+  onAlertDeleted,
+  stockName,
+  currentPrice,
+  changePercent,
+  accentColor,
+}: {
+  visible: boolean;
+  onDismiss: () => void;
+  alerts: readonly StockPriceAlert[];
+  onAlertCreated: (targetPrice: number, frequency: AlertNotifyFrequency) => void;
+  onAlertUpdated: (
+    alert: StockPriceAlert,
+    targetPrice: number,
+    frequency: AlertNotifyFrequency
+  ) => void;
+  onAlertDeleted: (alert: StockPriceAlert) => void;
+  stockName: string;
+  currentPrice: number;
+  changePercent: number;
+  accentColor: string;
+}): React.JSX.Element {
+  const reducedMotion = useReducedMotion();
+  const { nextSurface: sheetElevation } = useSurfaceElevation();
+  const [targetPriceInput, setTargetPriceInput] = useState("");
+  const [notifyFrequency, setNotifyFrequency] =
+    useState<AlertNotifyFrequency>("every_time");
+  const [editingAlert, setEditingAlert] = useState<StockPriceAlert | null>(
+    null
+  );
 
   const alertValidationSchema = useMemo(
     () => ({
@@ -508,10 +725,11 @@ function PriceAlertBottomSheet({
     <BottomSheetStandardComponent
       visible={visible}
       onDismiss={() => {
+        setEditingAlert(null);
         clearAllAlertErrors();
         onDismiss();
       }}
-      heightRatio={0.56}
+      heightRatio={alerts.length > 0 ? 0.78 : 0.56}
       title={stockName}
       subtitle={
         <View className="flex-row items-center gap-1.5">
@@ -578,6 +796,160 @@ function PriceAlertBottomSheet({
           trackBorderColor={sheetElevation.CARD_BORDER}
         />
       </View>
+
+      {alerts.length > 0 && (
+        <Animated.View
+          entering={
+            reducedMotion ? undefined : FadeInDown.duration(220)
+          }
+          exiting={reducedMotion ? undefined : FadeOutUp.duration(180)}
+          layout={
+            reducedMotion
+              ? undefined
+              : LinearTransition.springify().damping(22).stiffness(240)
+          }
+          className="mt-2 gap-3"
+        >
+          <View className="flex-row items-center justify-between">
+            <Text
+              style={{ fontFamily: "Inter_500Medium" }}
+              className="text-[18px] leading-[22px] text-white"
+            >
+              Active Alerts
+            </Text>
+            <Text
+              style={{ fontFamily: "Inter_400Regular" }}
+              className="text-[12.5px] leading-[16px] text-[#8D929C]"
+            >
+              {alerts.length} {alerts.length === 1 ? "set" : "set"}
+            </Text>
+          </View>
+
+          <View
+            style={{
+              borderRadius: 20,
+              borderWidth: 1,
+              borderColor: sheetElevation.CARD_BORDER,
+              overflow: "hidden",
+            }}
+          >
+            <LinearGradient
+              colors={sheetElevation.CARD_GRADIENT}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+            >
+              {alerts.map((alertItem, index) => {
+                const formattedPrice = alertItem.targetPrice.toLocaleString(
+                  "en-IN",
+                  {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  }
+                );
+                const frequencyLabel =
+                  alertItem.frequency === "every_time"
+                    ? "Every time"
+                    : "Once";
+
+                return (
+                  <Animated.View
+                    key={alertItem.id}
+                    entering={
+                      reducedMotion ? undefined : FadeInDown.duration(200)
+                    }
+                    exiting={
+                      reducedMotion ? undefined : FadeOutUp.duration(160)
+                    }
+                    layout={
+                      reducedMotion
+                        ? undefined
+                        : LinearTransition.springify().damping(22).stiffness(240)
+                    }
+                    style={{
+                      borderTopWidth: index === 0 ? 0 : 1,
+                      borderTopColor: "rgba(255, 255, 255, 0.08)",
+                    }}
+                    className="flex-row items-center justify-between px-4 py-3.5"
+                  >
+                    <View className="flex-1 pr-3">
+                      <Text
+                        style={{ fontFamily: "Inter_500Medium" }}
+                        className="text-[16px] leading-[21px] text-white"
+                      >
+                        ₹{formattedPrice}
+                      </Text>
+                      <Text
+                        style={{ fontFamily: "Inter_400Regular" }}
+                        className="mt-0.5 text-[12.5px] leading-[16px] text-[#8D929C]"
+                      >
+                        {frequencyLabel}
+                      </Text>
+                    </View>
+
+                    <View className="flex-row items-center gap-2">
+                      <Pressable
+                        onPress={() => {
+                          ApplicationHapticFeedbackService.Current.Haptic(
+                            ApplicationHapticFeedbackType.LIGHT
+                          );
+                          setEditingAlert(alertItem);
+                        }}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Modify alert for ₹${formattedPrice}`}
+                        style={{
+                          height: 36,
+                          width: 36,
+                          borderRadius: 999,
+                          borderWidth: 1,
+                          borderColor: sheetElevation.CARD_BORDER,
+                          backgroundColor: sheetElevation.CONTROL_SURFACE,
+                        }}
+                        className="items-center justify-center active:opacity-80"
+                      >
+                        <ModifyAlertIcon color="#FFFFFF" size={15} />
+                      </Pressable>
+
+                      <Pressable
+                        onPress={() => {
+                          onAlertDeleted(alertItem);
+                        }}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Delete alert for ₹${formattedPrice}`}
+                        style={{
+                          height: 36,
+                          width: 36,
+                          borderRadius: 999,
+                          borderWidth: 1,
+                          borderColor: "rgba(239, 68, 68, 0.35)",
+                          backgroundColor: "rgba(239, 68, 68, 0.14)",
+                        }}
+                        className="items-center justify-center active:opacity-80"
+                      >
+                        <DeleteAlertIcon color="#F87171" size={15} />
+                      </Pressable>
+                    </View>
+                  </Animated.View>
+                );
+              })}
+            </LinearGradient>
+          </View>
+        </Animated.View>
+      )}
+
+      <SurfaceElevationProvider stepUp>
+        <EditPriceAlertBottomSheet
+          alert={editingAlert}
+          onDismiss={() => setEditingAlert(null)}
+          onSave={(alertToSave, targetPrice, frequency) => {
+            onAlertUpdated(alertToSave, targetPrice, frequency);
+            setEditingAlert(null);
+          }}
+          stockName={stockName}
+          currentPrice={currentPrice}
+          changePercent={changePercent}
+          accentColor={accentColor}
+        />
+      </SurfaceElevationProvider>
     </BottomSheetStandardComponent>
   );
 }
@@ -592,13 +964,26 @@ export default function StockDetailsScreenViewController(): React.JSX.Element {
   const [selectedTimeframe, setSelectedTimeframe] =
     useState<StockTimeframeKey>("1D");
   const [isAlertSheetVisible, setIsAlertSheetVisible] = useState(false);
-  const [hasActiveAlert, setHasActiveAlert] = useState(false);
 
   const profile = useMemo(
     () =>
       getStockDetailsProfile(route.params.stockName, route.params.ticker),
     [route.params.stockName, route.params.ticker]
   );
+
+  const alerts = useApplicationPriceAlertStore(
+    selectAlertsForTicker(profile.ticker)
+  );
+  const createAlert = useApplicationPriceAlertStore(
+    (state) => state.createAlert
+  );
+  const updateAlert = useApplicationPriceAlertStore(
+    (state) => state.updateAlert
+  );
+  const deleteAlert = useApplicationPriceAlertStore(
+    (state) => state.deleteAlert
+  );
+  const hasActiveAlert = alerts.length > 0;
 
   const activeTimeframe = profile.timeframes[selectedTimeframe];
   const activeAccent = activeTimeframe.isPositive
@@ -1029,8 +1414,14 @@ export default function StockDetailsScreenViewController(): React.JSX.Element {
       <PriceAlertBottomSheet
         visible={isAlertSheetVisible}
         onDismiss={() => setIsAlertSheetVisible(false)}
-        onAlertCreated={(targetPrice) => {
-          setHasActiveAlert(true);
+        alerts={alerts}
+        onAlertCreated={(targetPrice, frequency) => {
+          createAlert({
+            ticker: profile.ticker,
+            stockName: profile.name,
+            targetPrice,
+            frequency,
+          });
           const formattedPrice = targetPrice.toLocaleString("en-IN", {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2,
@@ -1038,6 +1429,25 @@ export default function StockDetailsScreenViewController(): React.JSX.Element {
           ApplicationToastService.Current.ShowSuccess(
             `Alert set for ₹${formattedPrice}`
           );
+        }}
+        onAlertUpdated={(alertToUpdate, targetPrice, frequency) => {
+          updateAlert({
+            ticker: profile.ticker,
+            id: alertToUpdate.id,
+            targetPrice,
+            frequency,
+          });
+          const formattedPrice = targetPrice.toLocaleString("en-IN", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          });
+          ApplicationToastService.Current.ShowSuccess(
+            `Alert updated to ₹${formattedPrice}`
+          );
+        }}
+        onAlertDeleted={(alertToDelete) => {
+          deleteAlert(profile.ticker, alertToDelete.id);
+          ApplicationToastService.Current.ShowMessage("Alert deleted");
         }}
         stockName={profile.name}
         currentPrice={activeTimeframe.price}

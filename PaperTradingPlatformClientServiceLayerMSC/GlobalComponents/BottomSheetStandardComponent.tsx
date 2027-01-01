@@ -203,9 +203,21 @@ export default function BottomSheetStandardComponent({
     null
   );
   const translateY = useSharedValue(resolvedHeight);
+  const animatedBaseHeight = useSharedValue(resolvedHeight);
   const backdropOpacity = useSharedValue(0);
   const keyboardHeight = useSharedValue(0);
   const keyboardActionProgress = useSharedValue(0);
+
+  useEffect(() => {
+    animatedBaseHeight.set(
+      reducedMotion
+        ? resolvedHeight
+        : withTiming(resolvedHeight, {
+            duration: 280,
+            easing: SHEET_EASE_OUT,
+          })
+    );
+  }, [resolvedHeight, reducedMotion, animatedBaseHeight]);
 
   const finishClose = useCallback((): void => {
     setIsMounted(false);
@@ -453,14 +465,14 @@ export default function BottomSheetStandardComponent({
 
   const sheetAnimatedStyle = useAnimatedStyle(() => {
     const expandedHeight = Math.min(
-      resolvedHeight + keyboardHeight.get(),
+      animatedBaseHeight.get() + keyboardHeight.get(),
       maxExpandedHeight
     );
     return {
       height: expandedHeight,
       transform: [{ translateY: translateY.get() }],
     };
-  }, [resolvedHeight, maxExpandedHeight]);
+  }, [maxExpandedHeight]);
 
   const footerAnimatedStyle = useAnimatedStyle(
     () => ({

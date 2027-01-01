@@ -29,6 +29,8 @@ export interface SidePageHeaderActionItem {
   accessibilityLabel?: string;
   buttonStyle?: StyleProp<ViewStyle>;
   labelStyle?: StyleProp<TextStyle>;
+  badgeDot?: boolean;
+  badgeColor?: string;
   testID?: string;
 }
 
@@ -253,6 +255,22 @@ export default function SidePageHeaderStandardComponent({
         className="active:opacity-80"
       >
         {resolvedIcon}
+        {action.badgeDot && (
+          <View
+            pointerEvents="none"
+            style={{
+              position: "absolute",
+              top: 3,
+              right: 3,
+              width: 9,
+              height: 9,
+              borderRadius: 999,
+              backgroundColor: action.badgeColor ?? "#26A165",
+              borderWidth: 1.5,
+              borderColor: "#0B0B0D",
+            }}
+          />
+        )}
         {isPill && (
           <Text
             numberOfLines={1}

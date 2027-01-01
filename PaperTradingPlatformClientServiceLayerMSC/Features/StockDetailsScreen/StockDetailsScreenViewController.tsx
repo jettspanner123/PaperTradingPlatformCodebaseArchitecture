@@ -45,6 +45,7 @@ import {
 import ApplicationHapticFeedbackService, {
   ApplicationHapticFeedbackType,
 } from "../../GlobalServices/ApplicationHapticFeedbackService";
+import ApplicationToastService from "../../GlobalServices/ApplicationToastService";
 import {
   getStockDetailsProfile,
   STOCK_DETAILS_CONSTANTS,
@@ -438,6 +439,7 @@ const ALERT_NOTIFY_OPTIONS: readonly SegmentedControlOption<AlertNotifyFrequency
 function PriceAlertBottomSheet({
   visible,
   onDismiss,
+  onAlertCreated,
   stockName,
   currentPrice,
   changePercent,
@@ -445,6 +447,7 @@ function PriceAlertBottomSheet({
 }: {
   visible: boolean;
   onDismiss: () => void;
+  onAlertCreated: (targetPrice: number, frequency: AlertNotifyFrequency) => void;
   stockName: string;
   currentPrice: number;
   changePercent: number;
@@ -495,11 +498,10 @@ function PriceAlertBottomSheet({
     if (!isValid) {
       return;
     }
-    ApplicationHapticFeedbackService.Current.Haptic(
-      ApplicationHapticFeedbackType.LIGHT
-    );
+    const parsedTargetPrice = Number.parseFloat(targetPriceInput.trim());
     clearAllAlertErrors();
     onDismiss();
+    onAlertCreated(parsedTargetPrice, notifyFrequency);
   };
 
   return (
@@ -590,6 +592,7 @@ export default function StockDetailsScreenViewController(): React.JSX.Element {
   const [selectedTimeframe, setSelectedTimeframe] =
     useState<StockTimeframeKey>("1D");
   const [isAlertSheetVisible, setIsAlertSheetVisible] = useState(false);
+  const [hasActiveAlert, setHasActiveAlert] = useState(false);
 
   const profile = useMemo(
     () =>
@@ -616,12 +619,14 @@ export default function StockDetailsScreenViewController(): React.JSX.Element {
         icon: (color, size) => (
           <ClockIcon color={color} size={Math.max(size - 2, 18)} />
         ),
+        badgeDot: hasActiveAlert,
+        badgeColor: "#26A165",
         onPress: () => {
           setIsAlertSheetVisible(true);
         },
       },
     ],
-    []
+    [hasActiveAlert]
   );
 
   const statCards = useMemo(
@@ -1024,6 +1029,16 @@ export default function StockDetailsScreenViewController(): React.JSX.Element {
       <PriceAlertBottomSheet
         visible={isAlertSheetVisible}
         onDismiss={() => setIsAlertSheetVisible(false)}
+        onAlertCreated={(targetPrice) => {
+          setHasActiveAlert(true);
+          const formattedPrice = targetPrice.toLocaleString("en-IN", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          });
+          ApplicationToastService.Current.ShowSuccess(
+            `Alert set for ₹${formattedPrice}`
+          );
+        }}
         stockName={profile.name}
         currentPrice={activeTimeframe.price}
         changePercent={activeTimeframe.changePercent}

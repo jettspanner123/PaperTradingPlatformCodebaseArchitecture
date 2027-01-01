@@ -12,6 +12,7 @@ import GradientBackgroundView from "./GlobalComponents/GradientBackgroundView";
 import ApplicationCoreConstants from "./GlobalConstants/ApplicationCoreConstants";
 import ApplicationNavigationStackConfiguration from "./GlobalConfigurations/ApplicationNavigationStackConfiguration";
 import { SurfaceElevationProvider } from "./GlobalConfigurations/ApplicationSurfaceElevationContext";
+import ToastStandardComponent from "./GlobalComponents/ToastStandardComponent";
 
 export default function App(): React.JSX.Element {
   const [fontsLoaded] = useFonts({
@@ -31,6 +32,7 @@ export default function App(): React.JSX.Element {
             <ApplicationNavigationStackConfiguration />
           </SurfaceElevationProvider>
         </NavigationContainer>
+        <ToastStandardComponent />
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
